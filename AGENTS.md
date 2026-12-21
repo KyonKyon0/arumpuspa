@@ -65,3 +65,26 @@ Always read and follow the approved product documents before implementing or mod
 - Run TypeScript check (`npx tsc --noEmit`) and production build (`npm run build`).
 - Verify changed UI flows remain responsive (`375px`, `768px`, `1024px`, `1440px`) without horizontal overflow.
 - Cross-check affected acceptance scenarios (`TS-01`–`TS-12`) in `06-spec.md`.
+- Complete the post-task documentation & ownership update in Section 5 below before declaring the task done.
+
+## 5. Documentation, ADRs & Ownership (Mandatory After Every Task)
+After completing **every** task, read and follow `.agents/skills/documentation-and-adrs/SKILL.md` so all docs stay accurate, traceable, and clearly attributed to its owner (`Hakim`–`Ridho` per `tasks/plan.md` — add name/Git handle when known):
+
+1. **Always record who owns the work (`Owner`):**
+   - Every task update, changelog entry, and ADR **MUST** explicitly state who completed/owns that part (`Hakim`, `Hana`, `Oscar`, or `Ridho`, plus Task ID e.g. `P1-Oscar-2`). Never leave ownership anonymous or blank.
+2. **Task Board (`tasks/todo.md`):**
+   - Mark the completed task `[x]` and note the `Owner`, date (`YYYY-MM-DD`), and brief verification evidence (command/test/screen check run).
+3. **Append-Only Changelog (`docs/CHANGELOG.md`):**
+   - Append a dated entry (create `docs/CHANGELOG.md` on first completed task; **never** rewrite or collapse earlier entries) recording:
+     - `Date` · `Task ID` · `Owner (Hakim–Ridho)`
+     - Category (`Added` / `Changed` / `Fixed` / `Docs`)
+     - Brief *what* + *why*, and files/endpoints/UI routes affected.
+4. **Architecture Decision Records (`docs/decisions/ADR-XXX-<slug>.md`):**
+   - Write a new ADR (sequential numbering, never delete old ADRs; mark replaced ones `Superseded by ADR-XXX`) whenever a task changes architecture, dependencies, DB schema, auth strategy, API contracts, or any hard-to-reverse choice.
+   - Include: `Status`, `Date`, `Owner`, `Context`, `Decision`, `Alternatives Considered`, and `Consequences`.
+5. **Inline, API, & Drift Rules:**
+   - Comment *why* and known gotchas inline (not *what* the code already says); add brief JSDoc with parameter/return details for public APIs, `shared/` helpers, and `server/domain/` functions.
+   - Remove dead/commented-out code instead of leaving it behind.
+   - If code changes make an existing doc (`06-spec.md`, `README.md`, `tasks/plan.md`, etc.) outdated, update the doc and **append** a dated changelog entry explaining why.
+   - Never assume a doc is up to date without checking git history; if commit order cannot be determined (untracked, renamed, shallow boundary), report `"can't tell"`.
+   - Do not fabricate facts, benchmarks, or test results in documentation.
