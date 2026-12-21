@@ -10,13 +10,13 @@
 **Skills Phase:** `planning-and-task-breakdown`, `api-and-interface-design`, `design-taste-frontend`, `code-review-and-quality`
 
 ### D1 — Frontend Core, Design System & Shell
-- [ ] **P0-D1-1:** Configure `index.html` (Google Fonts `Lora`, `Plus Jakarta Sans`, `JetBrains Mono` + viewport meta) & move `theme.ts` to `src/theme.ts`.
+- [x] **P0-D1-1:** Configure `index.html` (Google Fonts `Lora`, `Plus Jakarta Sans`, `JetBrains Mono` + viewport meta) & move `theme.ts` to `src/theme.ts`.
   - **Acceptance criteria:** Fonts loaded without layout shift; `system` token Soft Garden exported cleanly; no Tailwind CSS installed.
   - **Verification:** `npm run build` succeeds; inspect fonts in browser devtools.
   - **Dependencies:** None (start immediately; coordinate `package.json` with D3).
   - **Files:** `index.html`, `src/theme.ts`, `src/main.tsx`
   - **Scope:** Small (3 files) · **Skills:** `design-taste-frontend`
-- [ ] **P0-D1-2:** Build typed same-origin API client (`src/api/client.ts`) with `VITE_USE_MOCKS` toggle & error shape parser.
+- [x] **P0-D1-2:** Build typed same-origin API client (`src/api/client.ts`) with `VITE_USE_MOCKS` toggle & error shape parser.
   - **Acceptance criteria:** Supports Bearer JWT header injection, standard `{ ok: false, error }` parsing, and mock adapter switch.
   - **Verification:** `npx tsc --noEmit` passes with zero `any`.
   - **Dependencies:** Coordinate DTO types with `shared/` draft.
@@ -86,19 +86,19 @@
 **Coverage:** `FR-01`, `UC2`, `UC10`, `TS-01` · **Skills Phase:** `api-and-interface-design`, `design-taste-frontend`, `emil-design-eng`, `mobile-native`, `antislop`, `antislop-copywriting`, `code-review-and-quality`
 
 ### D1
-- [ ] **P1-D1-1:** Build `StatusBadge` (always Lucide icon + text, WCAG-safe pairs) & `KpiRing` (`ProgressCircle` Chakra v3) + `Toaster`.
+- [x] **P1-D1-1:** Build `StatusBadge` (always Lucide icon + text, WCAG-safe pairs) & `KpiRing` (`ProgressCircle` Chakra v3) + `Toaster`.
   - **Acceptance criteria:** All status variants match `05-design.md` §2.3; zero white text on `#8EA66B`/`#D8A2A2`.
   - **Verification:** Visual check on `/login` & dev harness at `375px` and `1440px`.
   - **Dependencies:** P0-D1-1 (mock-independent).
   - **Files:** `src/components/ui/StatusBadge.tsx`, `src/components/ui/KpiRing.tsx`, `src/components/ui/Toaster.tsx`
   - **Scope:** Small (3 files) · **Skills:** `design-taste-frontend`, `antislop`
-- [ ] **P1-D1-2:** Build `AppShell` (Sidebar `240px` desktop + BottomNav `64px` mobile with safe-area + `CopyOrderLinkButton` + `ResetDemoDialog`) & `src/router.tsx`.
+- [x] **P1-D1-2:** Build `AppShell` (Sidebar `240px` desktop + BottomNav `64px` mobile with safe-area + `CopyOrderLinkButton` + `ResetDemoDialog`) & `src/router.tsx`.
   - **Acceptance criteria:** Touch targets `>= 44px`; auth guard redirects unauthenticated users to `/login`.
   - **Verification:** Resize check `375px`, `768px`, `1024px`, `1440px` — no horizontal overflow.
   - **Dependencies:** P1-D1-1.
   - **Files:** `src/components/layout/AppShell.tsx`, `src/components/layout/Sidebar.tsx`, `src/components/layout/BottomNav.tsx`, `src/router.tsx`
   - **Scope:** Medium (4 files) · **Skills:** `design-taste-frontend`, `mobile-native`, `emil-design-eng`
-- [ ] **P1-D1-3:** Build `LoginPage` (`SoftGardenHeroCard`, `1-Click Demo Login`, tabs `Masuk` / `Daftar Toko Baru`) + `src/api/hooks/auth.ts`.
+- [x] **P1-D1-3:** Build `LoginPage` (`SoftGardenHeroCard`, `1-Click Demo Login`, tabs `Masuk` / `Daftar Toko Baru`) + `src/api/hooks/auth.ts`.
   - **Acceptance criteria:** Clear Indonesian copy; works with `VITE_USE_MOCKS=true` and live `/api/auth/*`.
   - **Verification:** Form validation & mock login/register flows tested in browser.
   - **Dependencies:** P0-D1-2.
@@ -167,7 +167,7 @@
 **Coverage:** `FR-02`, `FR-03`, `UC1`, `UC3`, `TS-02`, `TS-03` · **Skills Phase:** `api-and-interface-design`, `design-taste-frontend`, `emil-design-eng`, `mobile-native`, `antislop`, `antislop-copywriting`, `code-review-and-quality`
 
 ### D1
-- [ ] **P2-D1-1:** Build `/order/:storeSlug` (`PublicOrderPage`, `CatalogHintCards`, `PublicOrderForm`, `OrderReceiptConfirmation`, friendly 404).
+- [x] **P2-D1-1:** Build `/order/:storeSlug` (`PublicOrderPage`, `CatalogHintCards`, `PublicOrderForm`, `OrderReceiptConfirmation`, friendly 404).
   - **Acceptance criteria:** Mobile-first `max-w 560px`, `Lora` heading, inputs `>= 16px` with visible labels, shows reference code *"Sedang ditinjau penjual"*.
   - **Verification:** Test valid/invalid slug at `375px` & `1440px` (no horizontal scroll or iOS zoom).
   - **Dependencies:** P1-D1-1 (mock-ready).

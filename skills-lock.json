@@ -56,6 +56,13 @@
       "source": "emilkowalski/skills",
       "sourceType": "github"
     },
+    "logo-design": {
+      "commit": "9e92d677c1c4b971c13f492d62d81a3de7d27442",
+      "computedHash": "1e43981509936ee4ba378f9cff590f5e547a6ed3d8b9a65ece6a43473b671ed1",
+      "skillPath": "skills/logo-design/SKILL.md",
+      "source": "kaankiziltug/logo-design-skill",
+      "sourceType": "github"
+    },
     "mobile-native": {
       "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
       "computedHash": "5a0abd703e9dbe3fa2da28e839097454bafeaac60a6d804be372af5c92f72768",
@@ -68,6 +75,13 @@
       "computedHash": "fcce61a29cf1364e78761639c0eaddd97c033e64531749f62b000c9d0a257f21",
       "skillPath": "skills/planning-and-task-breakdown/SKILL.md",
       "source": "addyosmani/agent-skills",
+      "sourceType": "github"
+    },
+    "ui-ux-pro-max": {
+      "commit": "52f80ca2a9afda6bd8496ef2dfc51185c6f89034",
+      "computedHash": "8b0f4b45ae55d577dd8fb0322fabc0d09c1ec7c1b31e1982aa13376712521b4b",
+      "skillPath": ".claude/skills/ui-ux-pro-max/SKILL.md",
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
       "sourceType": "github"
     }
   },

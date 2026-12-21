@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><title>Arumpuspa</title><rect width="256" height="256" rx="57.6" fill="#1E241B"/><g transform="translate(14.85 16.43) scale(0.884)">
+  <title id="title">Arumpuspa mark (small size)</title>
+  <!-- Small-size cut (transparent, no tile): wider center channel & Soft Petal Blush bud for dark #1E241B tile -->
+  <path fill="#FFDCDC" d="
+    M 128 22
+    C 158 50, 166 78, 160 100
+    C 157 114, 144 124, 128 124
+    C 112 124, 99 114, 96 100
+    C 90 78, 98 50, 128 22
+    Z
+  "/>
+  <path fill="#8EA66B" d="
+    M 32 98
+    C 28 86, 42 78, 54 88
+    L 110 136
+    C 115 140, 117 148, 117 156
+    L 112 220
+    C 112 228, 102 234, 94 228
+    C 70 210, 46 164, 32 98
+    Z
+  "/>
+  <path fill="#8EA66B" d="
+    M 224 98
+    C 228 86, 214 78, 202 88
+    L 146 136
+    C 141 140, 139 148, 139 156
+    L 144 220
+    C 144 228, 154 234, 162 228
+    C 186 210, 210 164, 224 98
+    Z
+  "/>
+</g></svg>

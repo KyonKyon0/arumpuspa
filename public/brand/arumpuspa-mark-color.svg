@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"
+     role="img" aria-labelledby="title">
+  <title id="title">Arumpuspa logo</title>
+  <!-- Soft Garden master mark: Dusty Rose bud cradled by Sage Leaf wrapping folds -->
+  <path fill="#D8A2A2" d="
+    M 128 24
+    C 154 52, 162 78, 158 100
+    C 155 114, 142 122, 128 122
+    C 114 122, 101 114, 98 100
+    C 94 78, 102 52, 128 24
+    Z
+  "/>
+  <path fill="#8EA66B" d="
+    M 38 98
+    C 34 88, 46 80, 56 88
+    L 116 138
+    C 121 142, 122 148, 122 156
+    L 118 220
+    C 118 228, 110 232, 102 228
+    C 80 212, 54 166, 38 98
+    Z
+  "/>
+  <path fill="#8EA66B" d="
+    M 218 98
+    C 222 88, 210 80, 200 88
+    L 140 138
+    C 135 142, 134 148, 134 156
+    L 138 220
+    C 138 228, 146 232, 154 228
+    C 176 212, 202 166, 218 98
+    Z
+  "/>
+</svg>

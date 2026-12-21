@@ -1,0 +1,85 @@
+import { Badge, Box, Flex, Text } from "@chakra-ui/react"
+import { NavLink } from "react-router-dom"
+import { WORKSPACE_NAV_ITEMS } from "./Sidebar"
+
+export interface BottomNavProps {
+  pendingApprovalCount: number
+}
+
+export function BottomNav({ pendingApprovalCount }: BottomNavProps) {
+  return (
+    <Box
+      as="nav"
+      aria-label="Navigasi bawah"
+      display={{ base: "block", lg: "none" }}
+      position="fixed"
+      bottom={0}
+      left={0}
+      right={0}
+      zIndex={30}
+      bg="bg.surface"
+      borderTopWidth="1px"
+      borderColor="border.subtle"
+      boxShadow="0 -4px 18px rgba(30, 36, 27, 0.05)"
+      pb="env(safe-area-inset-bottom)"
+    >
+      <Flex h="64px" align="center" justify="space-around" px={2}>
+        {WORKSPACE_NAV_ITEMS.map(({ to, mobileLabel, Icon }) => {
+          const showBadge = to === "/admin/approvals" && pendingApprovalCount > 0
+          return (
+            <NavLink
+              key={to}
+              to={to}
+              style={{ textDecoration: "none", flex: 1, display: "flex", justifyContent: "center" }}
+            >
+              {({ isActive }) => (
+                <Flex
+                  position="relative"
+                  direction="column"
+                  align="center"
+                  justify="center"
+                  gap={0.5}
+                  minW="64px"
+                  minH="48px"
+                  px={3}
+                  borderRadius="pill"
+                  bg={isActive ? "status.safe.bg" : "transparent"}
+                  color={isActive ? "status.safe.fg" : "fg.muted"}
+                  transition="background-color 150ms cubic-bezier(0.23, 1, 0.32, 1)"
+                >
+                  <Icon size={20} strokeWidth={1.75} aria-hidden="true" />
+                  <Text fontSize="11px" fontWeight={isActive ? "700" : "500"} lineHeight="1.2">
+                    {mobileLabel}
+                  </Text>
+                  {showBadge && (
+                    <Badge
+                      position="absolute"
+                      top="4px"
+                      right="10px"
+                      minW="18px"
+                      h="18px"
+                      px={1}
+                      rounded="full"
+                      display="flex"
+                      alignItems="center"
+                      justifyContent="center"
+                      bg="status.warn.bg"
+                      color="status.warn.fg"
+                      borderWidth="1px"
+                      borderColor="status.warn.border"
+                      fontSize="10px"
+                      fontWeight="700"
+                      className="tabular-nums"
+                    >
+                      {pendingApprovalCount}
+                    </Badge>
+                  )}
+                </Flex>
+              )}
+            </NavLink>
+          )
+        })}
+      </Flex>
+    </Box>
+  )
+}
