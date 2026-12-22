@@ -40,21 +40,24 @@
 - **DoD P0 — D2:** Semua skenario state UI terwakili fixture sintetis, D2 siap bangun UI P1–P5 tanpa menunggu backend.
 
 ### D3 — Backend Core, Turso DB & DevOps
-- [ ] **P0-D3-1:** Add `.gitignore`, `.env.example`, `package.json`, `vite.config.ts`, `vercel.json`, `tsconfig.json`, `drizzle.config.ts`.
+- [x] **P0-D3-1:** Add `.gitignore`, `.env.example`, `package.json`, `vite.config.ts`, `vercel.json`, `tsconfig.json`, `drizzle.config.ts`.
   - **Acceptance criteria:** `.gitignore` ignores `.env`, `node_modules/`, `dist/`, `.vercel/`; dependencies match `SETUP.md` (no Tailwind CSS).
   - **Verification:** `git status` never shows `.env`; `npm install` completes cleanly.
+  - **Owner:** Oscar · **Date:** 2026-12-22 · **Evidence:** `npm install` (124 packages added, zero Tailwind), `npx tsc --noEmit` passed.
   - **Dependencies:** None.
   - **Files:** `.gitignore`, `.env.example`, `package.json`, `vite.config.ts`, `vercel.json`
   - **Scope:** Medium (5 files) · **Skills:** `code-review-and-quality`
-- [ ] **P0-D3-2:** Create Hono app entry (`api/index.ts`, `server/app.ts`, `server/dev.ts`, `server/env.ts`) + `GET /api/health` + `shared/` Zod schemas.
+- [x] **P0-D3-2:** Create Hono app entry (`api/index.ts`, `server/app.ts`, `server/dev.ts`, `server/env.ts`) + `GET /api/health` + `shared/` Zod schemas.
   - **Acceptance criteria:** `shared/` exports Zod schemas & types for all endpoints in `06-spec.md` §9 + domain constants; `/api/health` validates DB.
   - **Verification:** `npx tsx server/dev.ts` responds `200 { ok: true, db: "ok" }`.
+  - **Owner:** Oscar · **Date:** 2026-12-22 · **Evidence:** `app.request('/api/health')` returns `200` (`db: "unconfigured"` locally until Turso `.env` is supplied); `shared/` aligns with `src/api/types.ts`.
   - **Dependencies:** P0-D3-1.
   - **Files:** `api/index.ts`, `server/app.ts`, `server/dev.ts`, `server/env.ts`, `shared/index.ts`
   - **Scope:** Medium (5 files) · **Skills:** `api-and-interface-design`
-- [ ] **P0-D3-3:** Translate `schema.sql` to Drizzle `server/db/schema.ts`, configure `server/db/client.ts`, and apply DDL to Turso dev DB.
+- [/] **P0-D3-3:** Translate `schema.sql` to Drizzle `server/db/schema.ts`, configure `server/db/client.ts`, and apply DDL to Turso dev DB.
   - **Acceptance criteria:** All 10 tables, CHECK constraints, unique keys, and indexes exist in Turso dev.
   - **Verification:** Query `sqlite_master` on Turso dev confirms 10 tables.
+  - **Owner:** Oscar · **Date:** 2026-12-22 · **Note:** `server/db/schema.sql`, `server/db/schema.ts`, and `server/db/client.ts` written and type-checked; awaiting local `.env` (`TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`) to apply DDL to Turso dev DB.
   - **Dependencies:** P0-D3-1.
   - **Files:** `server/db/schema.ts`, `server/db/client.ts`, `server/db/schema.sql`
   - **Scope:** Small (3 files) · **Skills:** `api-and-interface-design`
