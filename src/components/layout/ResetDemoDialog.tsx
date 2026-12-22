@@ -77,7 +77,7 @@ export function ResetDemoDialog({ compact = false }: ResetDemoDialogProps) {
       </Dialog.Trigger>
 
       <Portal>
-        <Dialog.Backdrop bg="rgba(30, 36, 27, 0.35)" />
+        <Dialog.Backdrop className="glass-backdrop" />
         <Dialog.Positioner px={4}>
           <Dialog.Content
             bg="bg.surface"

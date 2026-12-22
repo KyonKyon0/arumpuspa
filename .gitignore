@@ -11,6 +11,10 @@ dist-ssr/
 .env.*
 !.env.example
 
+# Raw media source folder (large HEIC/MOV originals)
+Bouquet/
+__pycache__/
+
 # Vercel & editor caches
 .vercel/
 .DS_Store

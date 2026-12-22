@@ -52,6 +52,39 @@ function isApiErrorBody(value: unknown): value is ApiErrorBody {
   return typeof err.code === "string" && typeof err.message === "string"
 }
 
+const HTTP_FALLBACK_MESSAGES: Record<number, string> = {
+  400: "Permintaan tidak valid. Periksa kembali isian Anda.",
+  401: "Sesi Anda berakhir. Silakan masuk kembali.",
+  403: "Anda tidak memiliki akses untuk tindakan ini.",
+  404: "Data tidak ditemukan atau tidak tersedia untuk toko ini.",
+  409: "Tindakan belum dapat diproses karena konflik status atau harga item belum lengkap.",
+  429: "Terlalu banyak permintaan dalam waktu singkat. Tunggu sebentar lalu coba lagi.",
+  502: "Layanan AI sedang sibuk atau tidak merespons. Silakan coba lagi.",
+  503: "Layanan sedang tidak tersedia sementara. Silakan coba lagi sebentar.",
+  504: "Waktu tunggu server habis. Silakan coba lagi.",
+}
+
+function resolveHttpFallbackMessage(status: number): string {
+  return (
+    HTTP_FALLBACK_MESSAGES[status] ??
+    "Terjadi kendala saat menghubungi server. Silakan coba lagi."
+  )
+}
+
+function handleUnauthorizedRedirect(path: string, skipAuth?: boolean): void {
+  if (skipAuth) return
+  const cleanPath = path.split("?")[0]
+  if (cleanPath.startsWith("/auth/") || cleanPath.startsWith("/public/")) return
+
+  setAuthToken(null)
+  const { pathname, search } = window.location
+  // Redirect only from protected admin routes so public buyers are never kicked to login.
+  if (pathname.startsWith("/admin") && pathname !== "/admin/login") {
+    const next = encodeURIComponent(`${pathname}${search}`)
+    window.location.replace(`/admin/login?next=${next}`)
+  }
+}
+
 function buildUrl(path: string): string {
   const base = (import.meta.env.VITE_API_BASE_URL ?? "/api").replace(/\/$/, "")
   const normalizedPath = path.startsWith("/") ? path : `/${path}`
@@ -120,6 +153,9 @@ export async function apiRequest<T>(
     }
 
     if (!response.ok) {
+      if (response.status === 401) {
+        handleUnauthorizedRedirect(path, options.skipAuth)
+      }
       if (isApiErrorBody(parsed)) {
         throw new ApiClientError(
           parsed.error.code,
@@ -130,7 +166,7 @@ export async function apiRequest<T>(
       }
       throw new ApiClientError(
         `HTTP_${response.status}`,
-        "Terjadi kendala saat menghubungi server. Silakan coba lagi.",
+        resolveHttpFallbackMessage(response.status),
         response.status
       )
     }

@@ -24,7 +24,7 @@ export function Toaster() {
             borderWidth="1px"
             borderColor="border.subtle"
             boxShadow="floating"
-            bg="bg.surface"
+            className="glass-light"
             color="fg.default"
           >
             {toast.type === "loading" ? (

@@ -17,10 +17,10 @@ export function BottomNav({ pendingApprovalCount }: BottomNavProps) {
       left={0}
       right={0}
       zIndex={30}
-      bg="bg.surface"
+      className="glass-light"
       borderTopWidth="1px"
       borderColor="border.subtle"
-      boxShadow="0 -4px 18px rgba(30, 36, 27, 0.05)"
+      boxShadow="0 -4px 18px rgba(30, 36, 27, 0.06)"
       pb="env(safe-area-inset-bottom)"
     >
       <Flex h="64px" align="center" justify="space-around" px={2}>
@@ -30,6 +30,7 @@ export function BottomNav({ pendingApprovalCount }: BottomNavProps) {
             <NavLink
               key={to}
               to={to}
+              aria-label={showBadge ? `${mobileLabel}, ${pendingApprovalCount} menunggu persetujuan` : mobileLabel}
               style={{ textDecoration: "none", flex: 1, display: "flex", justifyContent: "center" }}
             >
               {({ isActive }) => (

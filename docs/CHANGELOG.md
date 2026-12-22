@@ -1,6 +1,6 @@
 # Changelog — Arumpuspa
 
-> Append-only record of completed tasks. Never rewrite or delete earlier entries.
+> Append-only record of completed tasks per `AGENTS.md` §5. Never rewrite or collapse earlier entries.
 
 ## 2026-12-22
 
@@ -14,3 +14,75 @@
   - Database layer: `server/db/schema.sql`, `server/db/schema.ts`, `server/db/client.ts`.
 - **Pending:** Apply `server/db/schema.sql` / `npm run db:push` to Turso dev DB once `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` are configured in local `.env`.
 - **ADR:** [ADR-001-single-repo-backend-foundation.md](./decisions/ADR-001-single-repo-backend-foundation.md)
+
+## 2026-12-22 · DOCS-D1-GLASS · Owner: Hakim
+- **Category:** Docs
+- **What & Why:** Menambahkan spesifikasi **Soft Garden Glassmorphism** (§2.5, pembaruan v1.2) ke `docs/05-design.md` berdasarkan hasil panduan skill `ui-ux-pro-max` (`style: glassmorphism` dan `ux` kontras/fokus/overlay) agar *navbar*, *bottom/sticky bar*, tombol sekunder/melayang, *toast*, dan *modal backdrop* memiliki aturan token, kontras WCAG `≥ 4.5:1`, *fallback* Safari/`prefers-reduced-transparency`, serta batasan elemen yang harus tetap solid.
+- **Note:** Token `glass.*` belum ditambahkan ke `src/theme.ts` (perubahan kode UI menyusul saat implementasi).
+- **Files:** `docs/05-design.md`, `docs/CHANGELOG.md`
+
+## 2026-12-22 · P3-D1-1 · Owner: Hakim
+- **Category:** Added / Changed
+- **What & Why:** Menyelesaikan slice Phase 3 untuk track D1 (`Hakim`): utilitas format terpusat (`formatRupiah`, `formatDecimal`, `formatQuantity`, `formatPercent`, `formatDateTimeID`, `formatDateID`, `formatDurationMs`), penguatan `src/api/client.ts` (pesan ramah Bahasa Indonesia untuk HTTP `400/401/403/404/409/429/502/503/504` dan redirect `401` khusus rute `/admin/*` tanpa mengusir pembeli di `/` atau `/order/*`), serta komponen `SummaryMetricCards.tsx` untuk `/ledger`.
+- **Verification:** `npx tsc --noEmit && vite build` hijau (`11.59s`); seluruh assertion Node 24 pada `src/utils/format.ts` lulus.
+- **Files:** `src/utils/format.ts`, `src/api/client.ts`, `src/pages/Ledger/SummaryMetricCards.tsx`, `tasks/todo.md`, `docs/CHANGELOG.md`
+
+## 2026-12-22 · P4-D1-1 · Owner: Hakim
+- **Category:** Added / Changed
+- **What & Why:** Menyelesaikan slice Phase 4 untuk track D1 (`Hakim`): menambahkan `aria-label` aksesibilitas jumlah antrean `PENDING_APPROVAL` pada `Sidebar.tsx` dan `BottomNav.tsx`, serta membangun komponen `LedgerEntriesTable.tsx` (tabel desktop solid + *card fallback* mobile, opsional slot `orderById` untuk `Nota PDF` & `Kirim Ulang Email`) dan `ProductionSlotsPanel.tsx` (progress bar `bookedBouquets` & `bookedMinutes` memakai `Progress.Root` Chakra UI v3 dengan `StatusBadge`).
+- **Verification:** `npx tsc --noEmit && vite build` hijau (`6.84s`); seluruh file `< 500` baris. Uji visual browser dijadwalkan saat dirakit ke `LedgerPage.tsx` (Phase 5) & audit Phase 6.
+- **Files:** `src/components/layout/Sidebar.tsx`, `src/components/layout/BottomNav.tsx`, `src/pages/Ledger/LedgerEntriesTable.tsx`, `src/pages/Ledger/ProductionSlotsPanel.tsx`, `tasks/todo.md`, `docs/CHANGELOG.md`
+
+## 2026-12-22 · P5-D1-1 · Owner: Hakim
+- **Category:** Added / Changed
+- **What & Why:** Menyelesaikan slice Phase 5 untuk track D1 (`Hakim`): menambahkan hook `src/api/hooks/ledger.ts` (`useLedgerSummary`, `useLedgerOrders`, `useResendOrderEmail` dengan invalidasi lintas query `["ledger"]` & `["orders"]`, serta `downloadOrderInvoicePdf` Bearer Blob tanpa JWT di URL), merakit `LedgerPage.tsx` (header + tombol Muat Ulang, `SummaryMetricCards`, `LedgerEntriesTable`, `ProductionSlotsPanel`, error banner + Retry, toast notifikasi), mengganti placeholder `/admin/ledger` di `src/router.tsx`, dan menambahkan fixture sintetis `ord_confirmed_01` (`PAID` + `EMAIL_FAILED`) serta mock `POST /orders/:id/resend-email` & filter `?status=` pada `GET /orders`.
+- **Verification:** `npx tsc --noEmit && vite build` hijau (`7.25s`); seluruh 8 file terkait `< 500` baris. Pengujian end-to-end backend nyata menunggu endpoint Oscar/Ridho (`TS-09`–`TS-11`).
+- **Files:** `src/api/hooks/ledger.ts`, `src/pages/Ledger/LedgerPage.tsx`, `src/router.tsx`, `src/api/mocks/data.ts`, `src/api/mocks/index.ts`, `tasks/todo.md`, `docs/CHANGELOG.md`
+
+## 2026-12-22 · P6-D1-1 (Partial: Glassmorphism + WCAG/Static Audit) · Owner: Hakim
+- **Category:** Added / Changed / Fixed
+- **What & Why:** Menerapkan **Soft Garden Glassmorphism** (`docs/05-design.md` v1.2 §2.5) melalui token `src/theme.ts` dan utility CSS murni `src/styles/glass.css` (dengan `-webkit-backdrop-filter`, fallback `@supports`, dan `prefers-reduced-transparency: reduce`) pada *navbar* hero (`glass-nav-dark`), tombol `Lihat Katalog` (`glass-btn-media`), kartu melayang hero (`glass-card-float`), *sticky mobile header* (`AppShell`), `BottomNav`, `Toaster`, `Dialog.Backdrop` (`glass-backdrop`), tombol tutup modal & `Muat Ulang` (`glass-btn-light`), filter katalog, dan pill bunga satuan (`glass-sage`), sementara Primary CTA, tabel `/ledger`, form `<input>`, dan peringatan tetap solid. Menaikkan target sentuh tombol sekunder ke `minH="44px"`, memperbarui rasio kontras `#4E5649` terverifikasi di `docs/05-design.md` (`7.63:1` di `#FFFFFF`, `7.25:1` di `#FAF9F5`).
+- **Verification:** WCAG 2.1 math 14/14 pasangan inti + 6/6 komposit kaca lulus (`>= 4.5:1`); audit `src/` (`0` file `>= 500` baris, `0` Tailwind, `0` emoji); `npx tsc --noEmit && vite build` lulus (`7.37s`). Pengecekan browser live (`375px`–`1440px`) tertahan karena remote debugging Chrome belum aktif (`DevToolsActivePort` ENOENT).
+- **Files:** `src/styles/glass.css`, `src/theme.ts`, `src/main.tsx`, `src/pages/PublicOrder/PublicOrderHero.tsx`, `src/pages/PublicOrder/CatalogHintCards.tsx`, `src/pages/PublicOrder/CatalogDetailDialog.tsx`, `src/components/layout/AppShell.tsx`, `src/components/layout/BottomNav.tsx`, `src/components/layout/ResetDemoDialog.tsx`, `src/components/ui/Toaster.tsx`, `src/pages/Ledger/LedgerPage.tsx`, `src/pages/Ledger/LedgerEntriesTable.tsx`, `src/pages/Login/LoginPage.tsx`, `docs/05-design.md`, `tasks/todo.md`, `docs/CHANGELOG.md`
+
+## 2026-12-22 · P2-D1-CUSTOM · Owner: Hakim
+- **Category:** Added / Changed
+- **What & Why:** Menambahkan alur **Rakit Custom Bouquet** dengan kontainer penyimpanan sementara (`CustomBouquetTray.tsx`) dan pemilih warna bunga per tangkai/pack (`CustomFlowerDialog.tsx`) tanpa memilih wrapping di level bunga; warna wrapping (+ kartu ucapan gratis opsional) baru dipilih setelah semua bunga masuk ke rakitan sementara, lalu menekan **Masukkan ke Detail Pesanan** hanya mengisi kotak `Detail Pesanan` (tidak langsung submit) dan mengosongkan kontainer agar pembeli bisa menambah buket/custom lain. Memotong 10 foto bunga satuan dari 2 gambar pricelist ke `public/catalog/stems/` (`7,9–10,6 KB`/file) dan memperbarui `MOCK_CATALOG` (4 Bunga Utama + 6 Filler = 10 bunga custom, total 22 item katalog).
+- **Verification:** `npx tsc --noEmit && vite build` lulus (`7.35s`); seluruh file `< 500` baris (`CustomBouquetTray.tsx`: 443, `CatalogHintCards.tsx`: 430, `PublicOrderPage.tsx`: 366, `CustomFlowerDialog.tsx`: 360, `catalog.ts`: 298).
+- **Files:** `public/catalog/stems/*`, `src/api/mocks/catalog.ts`, `src/pages/PublicOrder/CustomFlowerDialog.tsx`, `src/pages/PublicOrder/CustomBouquetTray.tsx`, `src/pages/PublicOrder/CatalogHintCards.tsx`, `src/pages/PublicOrder/PublicOrderPage.tsx`, `docs/CHANGELOG.md`
+
+## 2026-12-23 · P2-D1-CART · Owner: Hakim
+- **Category:** Added / Changed
+- **What & Why:** Memisahkan halaman publik menjadi 2 rute terpisah (**Katalog** `/` & `/order/:storeSlug` vs **Keranjang & Checkout** `/keranjang` & `/order/:storeSlug/keranjang`) sesuai pola referensi Fiorisce Cart. Menambahkan `PublicFloatingNavbar.tsx` (floating glass sticky; `glass-nav-dark` di atas hero video lalu berganti ke `glass-light` saat digulir atau di halaman keranjang), `cartContext.tsx` (persist `localStorage`, menyatukan paket jadi, rakitan custom bouquet sementara + committed, dan request budget, serta `serializeCartToRawMessage` agar kontrak `POST /api/public/stores/:slug/orders` tetap utuh tanpa ubah backend), `PublicCartPage.tsx`, `CartItemRow.tsx`, dan `CartCheckoutForm.tsx`. Menghapus form pesanan bawah dari halaman Katalog serta file mati `PublicOrderForm.tsx`.
+- **Verification:** `npx tsc --noEmit && vite build` lulus (`10.84s`); seluruh 13 file `src/pages/PublicOrder/` berada di bawah 500 baris (tertinggi `CustomBouquetTray.tsx`: 443 baris, `PublicCartPage.tsx`: 370 baris).
+- **Files:** `src/pages/PublicOrder/cartContext.tsx`, `src/pages/PublicOrder/PublicFloatingNavbar.tsx`, `src/pages/PublicOrder/PublicCartPage.tsx`, `src/pages/PublicOrder/CartItemRow.tsx`, `src/pages/PublicOrder/CartCheckoutForm.tsx`, `src/pages/PublicOrder/PublicOrderHero.tsx`, `src/pages/PublicOrder/PublicOrderPage.tsx`, `src/pages/PublicOrder/CatalogHintCards.tsx`, `src/pages/PublicOrder/CatalogDetailDialog.tsx`, `src/pages/PublicOrder/CustomBouquetTray.tsx`, `src/router.tsx`, `docs/CHANGELOG.md` (menghapus `src/pages/PublicOrder/PublicOrderForm.tsx`)
+
+## 2026-12-23 · P2-D1-NAV-POPUP · Owner: Hakim
+- **Category:** Changed
+- **What & Why:** Mengembalikan navigasi atas menyatu di dalam video hero pada posisi paling atas (`PublicOrderHero.tsx`), mengubah `PublicFloatingNavbar.tsx` pada halaman Katalog menjadi *popup floating glass* yang *fade-in* (`AnimatePresence`, `opacity`/`y` GPU-only) baru saat `scrollY > 360` (tetap `mode="always"` di `/keranjang`), serta menghapus tombol kotak ikon tas keranjang karena tautan teks **Keranjang** (+ badge jumlah) sudah ada di navbar.
+- **Verification:** `npx tsc --noEmit && vite build` lulus (`11.66s`); seluruh file `< 500` baris (`PublicOrderHero.tsx`: 419, `PublicCartPage.tsx`: 370, `PublicOrderPage.tsx`: 360, `PublicFloatingNavbar.tsx`: 255).
+- **Files:** `src/pages/PublicOrder/PublicFloatingNavbar.tsx`, `src/pages/PublicOrder/PublicOrderHero.tsx`, `src/pages/PublicOrder/PublicOrderPage.tsx`, `src/pages/PublicOrder/PublicCartPage.tsx`, `docs/CHANGELOG.md`
+
+## 2026-12-23 · P2-D1-NAV-SPRING · Owner: Hakim
+- **Category:** Changed / Fixed
+- **What & Why:** Menghilangkan *dead zone* saat scroll tanggung dengan mengganti threshold `scrollY > 360` menjadi `IntersectionObserver` langsung pada `#hero-top-nav` (`rootMargin: "-8px 0px 0px 0px"`), mengadopsi animasi *spring* Apple (`type: "spring", duration: 0.5, bounce: 0.24`, masuk dari `scale(0.94)` bukan `0`, keluar lebih cepat `0.18s` `cubic-bezier(0.23, 1, 0.32, 1)` + `useReducedMotion()`), serta menambahkan kelas `.glass-navbar-float` dan `.glass-nav-rail` (`blur(22px) saturate(185%)`, gradasi transparan `0.68→0.54`, *specular highlight* `inset`, dan fallback solid) di `src/styles/glass.css`.
+- **Verification:** Rasio kontras WCAG `#1E241B` di atas `glass-navbar-float` terverifikasi `15.48:1` (kanvas `#FAF9F5`), `6.04:1–8.45:1` (hero gelap `#2A3324`), dan `8.88:1–10.70:1` (foto tengah `#787A75`); `npx tsc --noEmit && vite build` lulus (`10.67s`).
+- **Files:** `src/styles/glass.css`, `src/pages/PublicOrder/PublicFloatingNavbar.tsx`, `src/pages/PublicOrder/PublicOrderHero.tsx`, `docs/CHANGELOG.md`
+
+## 2026-12-23 · P2-D1-HERO-CLEAN · Owner: Hakim
+- **Category:** Changed
+- **What & Why:** Menyederhanakan `PublicOrderHero.tsx` dengan menghapus 3 elemen yang kurang perlu (kartu melayang `Custom Bouquet Mulai Rp17.000`, baris teks *shield* bawah di dalam hero, serta paragraf panjang dan pill `Crochet · Pipewire · Artificial` di strip putih), menyisakan tagline terpusat `Bunga Pilihan, Terukur Harganya.`, serta memperbarui subjudul hero menjadi lebih puitis dan estetik.
+- **Verification:** `npx tsc --noEmit && vite build` lulus (`11.58s`); `PublicOrderHero.tsx` 306 baris, `PublicOrderPage.tsx` 346 baris.
+- **Files:** `src/pages/PublicOrder/PublicOrderHero.tsx`, `src/pages/PublicOrder/PublicOrderPage.tsx`, `docs/CHANGELOG.md`
+
+## 2026-12-23 · DOCS-D1-TAGLINE · Owner: Hakim
+- **Category:** Changed / Docs
+- **What & Why:** Menetapkan tagline resmi Arumpuspa (**Harumnya Bunga, Hangatnya Cerita.**) di `docs/04-prd.md` (v1.2), memperbarui `<title>` tab browser dan memuat italic `Lora` di `index.html`, mengganti seluruh kemunculan `Arumpuspa Demo Studio` menjadi `Arumpuspa` (`data.ts`, `PublicCartPage.tsx`), menampilkan `~Harumnya Bunga, Hangatnya Cerita` tepat di bawah judul hero, serta mencegah duplikasi subtitle merek di navbar hero & floating navbar.
+- **Verification:** `0` kemunculan tersisa di `src/`, `index.html`, dan `docs/04-prd.md` (2 kemunculan historis hanya di teks entri `docs/CHANGELOG.md` ini); `npx tsc --noEmit && vite build` lulus (`11.55s`).
+- **Files:** `index.html`, `docs/04-prd.md`, `src/api/mocks/data.ts`, `src/pages/PublicOrder/PublicCartPage.tsx`, `src/pages/PublicOrder/PublicOrderHero.tsx`, `src/pages/PublicOrder/PublicFloatingNavbar.tsx`, `docs/CHANGELOG.md`
+
+## 2026-12-23 · P2-D1-FOOTER · Owner: Hakim
+- **Category:** Added / Changed
+- **What & Why:** Menambahkan footer full-bleed `PublicFooter.tsx` berlatar `garden.sageDeep` (`#4A5A35`, kontras teks putih `7.49:1` WCAG AA) mengikuti komposisi referensi Fiorisce (blok teks kiri saja, kanan kosong, garis divider tipis, baris hak cipta, tanpa tautan `Masuk Penjual`) pada halaman Katalog dan Keranjang, serta mengubah tagline strip bawah hero menjadi **Pipewire & Artificial Bouquet.**
+- **Verification:** `npx tsc --noEmit && vite build` lulus (`12.48s`); seluruh file `< 500` baris (`PublicFooter.tsx`: 47, `PublicOrderHero.tsx`: 321, `PublicOrderPage.tsx`: 334, `PublicCartPage.tsx`: 385).
+- **Files:** `src/pages/PublicOrder/PublicFooter.tsx`, `src/pages/PublicOrder/PublicOrderHero.tsx`, `src/pages/PublicOrder/PublicOrderPage.tsx`, `src/pages/PublicOrder/PublicCartPage.tsx`, `docs/CHANGELOG.md`

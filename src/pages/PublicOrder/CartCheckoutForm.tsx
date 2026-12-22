@@ -5,18 +5,20 @@ import {
   Card,
   Field,
   Flex,
+  Heading,
   Input,
   SimpleGrid,
   Stack,
   Text,
   Textarea,
 } from "@chakra-ui/react"
-import { AlertCircle, ArrowRight } from "lucide-react"
+import { AlertCircle, ArrowLeft, ArrowRight } from "lucide-react"
 import { motion } from "motion/react"
 import { useRef, useState, type FormEvent } from "react"
 import { ApiClientError } from "../../api/client"
 import { useCreatePublicOrder } from "../../api/hooks/publicOrder"
 import type { PublicOrderResponse } from "../../api/types"
+import { serializeCartToRawMessage, type CartEntry } from "./cartContext"
 
 const MotionButton = motion.create(Button)
 
@@ -32,15 +34,12 @@ function getDefaultPickupLocalValue(): string {
 
 function toIsoWithLocalOffset(localValue: string): string {
   const date = new Date(localValue)
-  if (Number.isNaN(date.getTime())) {
-    return localValue
-  }
+  if (Number.isNaN(date.getTime())) return localValue
   const offsetMinutes = -date.getTimezoneOffset()
   const sign = offsetMinutes >= 0 ? "+" : "-"
   const abs = Math.abs(offsetMinutes)
   const pad = (n: number) => String(n).padStart(2, "0")
-  const tz = `${sign}${pad(Math.floor(abs / 60))}:${pad(abs % 60)}`
-  return `${localValue}:00${tz}`
+  return `${localValue}:00${sign}${pad(Math.floor(abs / 60))}:${pad(abs % 60)}`
 }
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -49,29 +48,32 @@ interface FieldErrors {
   customerName?: string
   customerEmail?: string
   pickupDatetime?: string
-  rawMessage?: string
 }
 
-export interface PublicOrderFormProps {
+export interface CartCheckoutFormProps {
   storeSlug: string
-  rawMessage: string
-  onRawMessageChange: (value: string) => void
-  onSuccess: (receipt: PublicOrderResponse, summary: { customerName: string; pickupDatetime: string }) => void
+  selectedItems: CartEntry[]
+  onBack: () => void
+  onSuccess: (
+    receipt: PublicOrderResponse,
+    summary: { customerName: string; pickupDatetime: string }
+  ) => void
 }
 
-export function PublicOrderForm({
+export function CartCheckoutForm({
   storeSlug,
-  rawMessage,
-  onRawMessageChange,
+  selectedItems,
+  onBack,
   onSuccess,
-}: PublicOrderFormProps) {
+}: CartCheckoutFormProps) {
   const createOrder = useCreatePublicOrder(storeSlug)
-  const errorSummaryRef = useRef<HTMLDivElement>(null)
+  const errorRef = useRef<HTMLDivElement>(null)
 
   const [customerName, setCustomerName] = useState("")
   const [customerEmail, setCustomerEmail] = useState("")
   const [customerContact, setCustomerContact] = useState("")
   const [pickupDatetime, setPickupDatetime] = useState(getDefaultPickupLocalValue)
+  const [extraNote, setExtraNote] = useState("")
   const [errors, setErrors] = useState<FieldErrors>({})
   const [submitError, setSubmitError] = useState<string | null>(null)
 
@@ -86,26 +88,23 @@ export function PublicOrderForm({
     if (!pickupDatetime || Number.isNaN(new Date(pickupDatetime).getTime())) {
       next.pickupDatetime = "Pilih tanggal dan jam pengambilan yang valid."
     }
-    if (rawMessage.trim().length < 5) {
-      next.rawMessage = "Tulis detail pesanan minimal 5 karakter."
-    }
     return next
   }
 
-  const handleSubmit = async (event: FormEvent) => {
-    event.preventDefault()
-    if (createOrder.isPending) return
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault()
+    if (createOrder.isPending || selectedItems.length === 0) return
 
     setSubmitError(null)
     const validation = validate()
     setErrors(validation)
-
     if (Object.keys(validation).length > 0) {
-      window.setTimeout(() => errorSummaryRef.current?.focus(), 0)
+      window.setTimeout(() => errorRef.current?.focus(), 0)
       return
     }
 
     const pickupIso = toIsoWithLocalOffset(pickupDatetime)
+    const rawMessage = serializeCartToRawMessage(selectedItems, extraNote)
 
     try {
       const receipt = await createOrder.mutateAsync({
@@ -113,7 +112,7 @@ export function PublicOrderForm({
         customerEmail: customerEmail.trim() || undefined,
         customerContact: customerContact.trim() || undefined,
         pickupDatetime: pickupIso,
-        rawMessage: rawMessage.trim(),
+        rawMessage,
       })
       onSuccess(receipt, {
         customerName: customerName.trim(),
@@ -129,11 +128,9 @@ export function PublicOrderForm({
             : "Permintaan belum terkirim. Periksa koneksi Anda lalu coba lagi."
         )
       }
-      window.setTimeout(() => errorSummaryRef.current?.focus(), 0)
+      window.setTimeout(() => errorRef.current?.focus(), 0)
     }
   }
-
-  const fieldErrorCount = Object.keys(errors).length
 
   return (
     <Card.Root
@@ -142,21 +139,41 @@ export function PublicOrderForm({
       borderColor="border.subtle"
       borderRadius="panel"
       boxShadow="soft"
-      p={{ base: 5, md: 6 }}
+      p={{ base: 5, md: 7 }}
     >
       <form onSubmit={handleSubmit} noValidate>
-        <Stack gap={4}>
-          <Stack gap={0.5}>
-            <Text as="h2" fontSize="18px" fontWeight="700" color="fg.default">
-              Kirim Permintaan Pesanan
-            </Text>
-            <Text fontSize="13px" color="fg.muted">
-              Pesanan akan diperiksa penjual dulu sebelum stok dipotong dan nota dikirim.
-            </Text>
-          </Stack>
+        <Stack gap={5}>
+          <Flex align="center" justify="space-between" gap={3} wrap="wrap">
+            <Stack gap={0.5}>
+              <Heading as="h2" fontFamily="display" fontSize="22px" fontWeight="600">
+                Data Penerima &amp; Pengambilan
+              </Heading>
+              <Text fontSize="13px" color="fg.muted">
+                {selectedItems.length} item terpilih akan dikirim ke penjual untuk diverifikasi.
+              </Text>
+            </Stack>
 
-          {(fieldErrorCount > 1 || submitError) && (
-            <Box ref={errorSummaryRef} tabIndex={-1} _focus={{ outline: "none" }}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              minH="44px"
+              px={4}
+              rounded="full"
+              color="fg.muted"
+              onClick={onBack}
+            >
+              <Flex align="center" gap={1.5}>
+                <ArrowLeft size={15} strokeWidth={1.75} aria-hidden="true" />
+                <Text as="span" fontSize="13px" fontWeight="600">
+                  Kembali ke Keranjang
+                </Text>
+              </Flex>
+            </Button>
+          </Flex>
+
+          {submitError && (
+            <Box ref={errorRef} tabIndex={-1} _focus={{ outline: "none" }}>
               <Alert.Root
                 status="error"
                 bg="status.danger.bg"
@@ -169,13 +186,9 @@ export function PublicOrderForm({
                 <AlertCircle size={18} strokeWidth={1.75} aria-hidden="true" />
                 <Alert.Content>
                   <Alert.Title fontSize="13px" fontWeight="700">
-                    {submitError
-                      ? "Permintaan belum berhasil dikirim"
-                      : "Periksa kembali isian formulir"}
+                    Permintaan belum berhasil dikirim
                   </Alert.Title>
-                  <Alert.Description fontSize="12px">
-                    {submitError ?? `Ada ${fieldErrorCount} kolom yang perlu dilengkapi.`}
-                  </Alert.Description>
+                  <Alert.Description fontSize="12px">{submitError}</Alert.Description>
                 </Alert.Content>
               </Alert.Root>
             </Box>
@@ -193,19 +206,13 @@ export function PublicOrderForm({
                 value={customerName}
                 onChange={(e) => {
                   setCustomerName(e.target.value)
-                  if (errors.customerName) {
-                    setErrors((prev) => ({ ...prev, customerName: undefined }))
-                  }
+                  if (errors.customerName) setErrors((p) => ({ ...p, customerName: undefined }))
                 }}
                 bg="bg.subtle"
                 borderColor={errors.customerName ? "status.danger.border" : "border.subtle"}
                 borderRadius="input"
                 minH="46px"
                 fontSize={{ base: "16px", md: "14px" }}
-                _focusVisible={{
-                  borderColor: "brand.focusRing",
-                  boxShadow: "0 0 0 1px #4A5A35",
-                }}
               />
               {errors.customerName && (
                 <Field.ErrorText fontSize="12px" color="status.danger.fg">
@@ -230,19 +237,13 @@ export function PublicOrderForm({
                 value={customerEmail}
                 onChange={(e) => {
                   setCustomerEmail(e.target.value)
-                  if (errors.customerEmail) {
-                    setErrors((prev) => ({ ...prev, customerEmail: undefined }))
-                  }
+                  if (errors.customerEmail) setErrors((p) => ({ ...p, customerEmail: undefined }))
                 }}
                 bg="bg.subtle"
                 borderColor={errors.customerEmail ? "status.danger.border" : "border.subtle"}
                 borderRadius="input"
                 minH="46px"
                 fontSize={{ base: "16px", md: "14px" }}
-                _focusVisible={{
-                  borderColor: "brand.focusRing",
-                  boxShadow: "0 0 0 1px #4A5A35",
-                }}
               />
               {errors.customerEmail && (
                 <Field.ErrorText fontSize="12px" color="status.danger.fg">
@@ -250,9 +251,7 @@ export function PublicOrderForm({
                 </Field.ErrorText>
               )}
             </Field.Root>
-          </SimpleGrid>
 
-          <SimpleGrid columns={{ base: 1, md: 2 }} gap={4}>
             <Field.Root>
               <Field.Label fontSize="13px" fontWeight="600" color="fg.default">
                 WhatsApp / Instagram{" "}
@@ -271,10 +270,6 @@ export function PublicOrderForm({
                 borderRadius="input"
                 minH="46px"
                 fontSize={{ base: "16px", md: "14px" }}
-                _focusVisible={{
-                  borderColor: "brand.focusRing",
-                  boxShadow: "0 0 0 1px #4A5A35",
-                }}
               />
             </Field.Root>
 
@@ -287,9 +282,7 @@ export function PublicOrderForm({
                 value={pickupDatetime}
                 onChange={(e) => {
                   setPickupDatetime(e.target.value)
-                  if (errors.pickupDatetime) {
-                    setErrors((prev) => ({ ...prev, pickupDatetime: undefined }))
-                  }
+                  if (errors.pickupDatetime) setErrors((p) => ({ ...p, pickupDatetime: undefined }))
                 }}
                 bg="bg.subtle"
                 borderColor={errors.pickupDatetime ? "status.danger.border" : "border.subtle"}
@@ -297,10 +290,6 @@ export function PublicOrderForm({
                 minH="46px"
                 fontSize={{ base: "16px", md: "14px" }}
                 className="tabular-nums"
-                _focusVisible={{
-                  borderColor: "brand.focusRing",
-                  boxShadow: "0 0 0 1px #4A5A35",
-                }}
               />
               {errors.pickupDatetime && (
                 <Field.ErrorText fontSize="12px" color="status.danger.fg">
@@ -310,40 +299,24 @@ export function PublicOrderForm({
             </Field.Root>
           </SimpleGrid>
 
-          <Field.Root invalid={Boolean(errors.rawMessage)} required>
+          <Field.Root>
             <Field.Label fontSize="13px" fontWeight="600" color="fg.default">
-              Detail Pesanan
+              Catatan Tambahan{" "}
+              <Text as="span" fontWeight="400" color="fg.muted">
+                (opsional)
+              </Text>
             </Field.Label>
             <Textarea
-              rows={4}
-              placeholder="Contoh: Kak mau custom budget 80k, nuansa biru, tambah kartu ucapan 'Selamat Sidang!'."
-              value={rawMessage}
-              onChange={(e) => {
-                onRawMessageChange(e.target.value)
-                if (errors.rawMessage) {
-                  setErrors((prev) => ({ ...prev, rawMessage: undefined }))
-                }
-              }}
+              rows={3}
+              placeholder="Contoh: Kartu ucapan untuk semua buket disatukan, ambil sekitar jam 10.00 WIB."
+              value={extraNote}
+              onChange={(e) => setExtraNote(e.target.value)}
               bg="bg.subtle"
-              borderColor={errors.rawMessage ? "status.danger.border" : "border.subtle"}
+              borderColor="border.subtle"
               borderRadius="input"
               fontSize={{ base: "16px", md: "14px" }}
-              lineHeight="1.55"
               resize="vertical"
-              _focusVisible={{
-                borderColor: "brand.focusRing",
-                boxShadow: "0 0 0 1px #4A5A35",
-              }}
             />
-            <Field.HelperText fontSize="12px" color="fg.muted">
-              Tulis seperti chat biasa: pilih paket, jenis/warna bunga, budget, warna wrapping,
-              dan teks kartu ucapan bila ada.
-            </Field.HelperText>
-            {errors.rawMessage && (
-              <Field.ErrorText fontSize="12px" color="status.danger.fg">
-                {errors.rawMessage}
-              </Field.ErrorText>
-            )}
           </Field.Root>
 
           <MotionButton
@@ -356,17 +329,11 @@ export function PublicOrderForm({
             color="white"
             px={5}
             pr={2}
-            mt={1}
             justifyContent="space-between"
             loading={createOrder.isPending}
             disabled={createOrder.isPending}
             loadingText="Mengirim permintaan..."
             _hover={{ opacity: 0.94 }}
-            _focusVisible={{
-              outline: "2px solid",
-              outlineColor: "brand.focusRing",
-              outlineOffset: "2px",
-            }}
           >
             <Text as="span" fontSize="14px" fontWeight="700">
               Kirim Permintaan Pesanan

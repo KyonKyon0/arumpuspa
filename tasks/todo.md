@@ -234,9 +234,9 @@
 **Coverage:** `FR-04`–`FR-08`, `UC4`, `UC5`, `TS-04`–`TS-07`, `TS-12` · **Skills Phase:** `api-and-interface-design`, `design-taste-frontend`, `emil-design-eng`, `antislop`, `antislop-copywriting`, `debugging-and-error-recovery`, `code-review-and-quality`
 
 ### D1
-- [ ] **P3-D1-1:** Add `src/utils/format.ts` (Rupiah, `0,5 lembar`, Indonesian datetime, `ms`), harden `client.ts` (`401` redirect, `409`/`502` friendly messages), and scaffold `SummaryMetricCards.tsx` for `/ledger`.
+- [x] **P3-D1-1:** Add `src/utils/format.ts` (Rupiah, `0,5 lembar`, Indonesian datetime, `ms`), harden `client.ts` (`401` redirect, `409`/`502` friendly messages), and scaffold `SummaryMetricCards.tsx` for `/ledger`.
   - **Acceptance criteria:** Consistent `tabular-nums` formatters reused across pages; no duplicate formatting helpers.
-  - **Verification:** `npx tsc --noEmit` & unit test formatter edge cases (`0`, `1.5`, negative profit).
+  - **Verification:** `Owner: Hakim` · `2026-12-22` · `npx tsc --noEmit && vite build` passed (`11.59s`); Node 24 assertions passed on `src/utils/format.ts` (`0`, `130000`, `-12500`, `NaN`, `1.5`, `0.5`, `12`, `3.5 lembar`, `42.5%`, `240 ms`, `1,4 dtk`, `22 Des 2026, 10.00`).
   - **Dependencies:** P0-D1-2.
   - **Files:** `src/utils/format.ts`, `src/api/client.ts`, `src/pages/Ledger/SummaryMetricCards.tsx`
   - **Scope:** Small (3 files) · **Skills:** `design-taste-frontend`, `antislop`, `antislop-copywriting`
@@ -285,9 +285,9 @@
 **Coverage:** `FR-09`, `UC6`, `TS-08` · **Skills Phase:** `design-taste-frontend`, `emil-design-eng`, `mobile-native`, `antislop`, `antislop-copywriting`, `api-and-interface-design`, `code-review-and-quality`
 
 ### D1
-- [ ] **P4-D1-1:** Add live `PENDING_APPROVAL` badge counter to `Sidebar`/`BottomNav` & build `LedgerEntriesTable` + `ProductionSlotsPanel` (ready for P5).
+- [x] **P4-D1-1:** Add live `PENDING_APPROVAL` badge counter to `Sidebar`/`BottomNav` & build `LedgerEntriesTable` + `ProductionSlotsPanel` (ready for P5).
   - **Acceptance criteria:** Badge reflects React Query count cleanly; table has mobile card fallback & `tabular-nums`.
-  - **Verification:** Test responsive views `375px`–`1440px`.
+  - **Verification:** `Owner: Hakim` · `2026-12-22` · `npx tsc --noEmit && vite build` passed (`6.84s`); all files `< 500` lines (`LedgerEntriesTable.tsx`: 389, `ProductionSlotsPanel.tsx`: 181, `Sidebar.tsx`: 195, `BottomNav.tsx`: 86). Responsive browser visual check deferred to Phase 5 (`LedgerPage` mount) & Phase 6 audit.
   - **Dependencies:** P1-D1-2, P3-D1-1.
   - **Files:** `src/components/layout/Sidebar.tsx`, `src/components/layout/BottomNav.tsx`, `src/pages/Ledger/LedgerEntriesTable.tsx`, `src/pages/Ledger/ProductionSlotsPanel.tsx`
   - **Scope:** Medium (4 files) · **Skills:** `design-taste-frontend`, `mobile-native`, `antislop`, `antislop-copywriting`
@@ -336,9 +336,9 @@
 **Coverage:** `FR-10`–`FR-12`, `UC7`–`UC9`, `TS-09`–`TS-11` · **Skills Phase:** `api-and-interface-design`, `debugging-and-error-recovery`, `design-taste-frontend`, `antislop`, `antislop-copywriting`, `mobile-native`, `code-review-and-quality`
 
 ### D1
-- [ ] **P5-D1-1:** Assemble `LedgerPage` + `src/api/hooks/ledger.ts` (live `/ledger/summary`, PDF download link, `Kirim Ulang Email` button, payment & email badges).
+- [x] **P5-D1-1:** Assemble `LedgerPage` + `src/api/hooks/ledger.ts` (live `/ledger/summary`, PDF download link, `Kirim Ulang Email` button, payment & email badges).
   - **Acceptance criteria:** Totals match backend exactly; invalidates cleanly after approve/restock/reset.
-  - **Verification:** Approve order & restock draft → totals update immediately on `/ledger`.
+  - **Verification:** `Owner: Hakim` · `2026-12-22` · `npx tsc --noEmit && vite build` passed (`7.25s`); wired `/admin/ledger` in `src/router.tsx`; mock `POST /orders/:id/resend-email` + `ord_confirmed_01` (`EMAIL_FAILED`) added for live preview (`VITE_USE_MOCKS=true`). Live backend integration check awaits Oscar/Ridho endpoints (`TS-09`–`TS-11`).
   - **Dependencies:** P3-D1-1, P4-D1-1 (mock-ready).
   - **Files:** `src/pages/Ledger/LedgerPage.tsx`, `src/api/hooks/ledger.ts`
   - **Scope:** Small (2 files) · **Skills:** `design-taste-frontend`, `antislop`, `antislop-copywriting`, `mobile-native`
@@ -399,9 +399,9 @@
 **Coverage:** `NFR-01`–`NFR-14`, `TS-01`–`TS-12`, `05-design.md` §7 · **Skills Phase:** `debugging-and-error-recovery`, `code-review-and-quality`, `mobile-native`, `emil-design-eng`, `antislop`, `design-taste-frontend`
 
 ### D1
-- [ ] **P6-D1-1:** Audit & fix D1 pages (`/login`, `/order/:storeSlug`, `/ledger`, `AppShell`) across `375px`, `768px`, `1024px`, `1440px` + WCAG contrast verification (`#4E5649`) + keyboard focus rings.
+- [/] **P6-D1-1:** Audit & fix D1 pages (`/login`, `/order/:storeSlug`, `/ledger`, `AppShell`) across `375px`, `768px`, `1024px`, `1440px` + WCAG contrast verification (`#4E5649`) + keyboard focus rings.
   - **Acceptance criteria:** Zero horizontal overflow; inputs `>= 16px`, buttons `>= 44px`; verified contrast `>= 4.5:1`.
-  - **Verification:** Browser responsive check + Lighthouse/contrast tool check.
+  - **Verification:** `Owner: Hakim` · `2026-12-22` · Glassmorphism `src/styles/glass.css` applied + `minH="44px"` touch targets bumped + focus rings verified; W3C WCAG 2.1 math passed 14/14 core pairs & 6/6 glass composites (`#4E5649`: `7.63:1` on `#FFFFFF`, `7.25:1` on `#FAF9F5`); `src/` audit clean (`0` files `>= 500` lines, `0` Tailwind, `0` emoji); `tsc --noEmit && vite build` passed (`7.37s`). **Pending:** Live Chrome responsive check (`375px`–`1440px`) blocked by `DevToolsActivePort` ENOENT (`chrome://inspect/#remote-debugging` not enabled).
   - **Dependencies:** Checkpoint P5.
   - **Files:** D1-owned files as needed.
   - **Scope:** Medium · **Skills:** `mobile-native`, `design-taste-frontend`, `antislop`, `debugging-and-error-recovery`

@@ -1,6 +1,8 @@
 # Product Requirements Document (PRD) — Arumpuspa
 
-**Versi:** 1.1 | **Tanggal:** 2026-12-21 | **Status:** Approved | **Penulis:** Tim Produk | **Referensi:** [project-context.md](./project-context.md), [01-discovery.md](./01-discovery.md), [03-scope.md](./03-scope.md)
+> **Tagline Resmi:** *Harumnya Bunga, Hangatnya Cerita.*
+
+**Versi:** 1.2 | **Tanggal:** 2026-12-23 | **Status:** Approved | **Penulis:** Tim Produk (pembaruan v1.2: Hakim) | **Referensi:** [project-context.md](./project-context.md), [01-discovery.md](./01-discovery.md), [03-scope.md](./03-scope.md)
 
 ---
 

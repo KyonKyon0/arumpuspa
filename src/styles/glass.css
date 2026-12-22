@@ -1,0 +1,130 @@
+/*
+ * Soft Garden Glassmorphism utility classes (per docs/05-design.md §2.5).
+ * Kept in native CSS so -webkit-backdrop-filter, @supports fallbacks, and
+ * prefers-reduced-transparency rules work cleanly across Safari/iOS/Chromium
+ * without Chakra SystemStyleObject type workarounds.
+ */
+
+.glass-light {
+  background-color: rgba(255, 255, 255, 0.74);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+  border-color: rgba(230, 232, 224, 0.8);
+}
+
+.glass-navbar-float {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.68) 0%,
+    rgba(255, 255, 255, 0.54) 100%
+  );
+  -webkit-backdrop-filter: blur(22px) saturate(185%);
+  backdrop-filter: blur(22px) saturate(185%);
+  border: 1px solid rgba(255, 255, 255, 0.68);
+  box-shadow:
+    0 14px 36px rgba(30, 36, 27, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.glass-nav-rail {
+  background-color: rgba(243, 245, 238, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.58);
+  box-shadow: inset 0 1px 2px rgba(30, 36, 27, 0.04);
+}
+
+.glass-card-float {
+  background-color: rgba(255, 255, 255, 0.86);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.68);
+}
+
+.glass-nav-dark {
+  background-color: rgba(30, 36, 27, 0.38);
+  -webkit-backdrop-filter: blur(12px) saturate(135%);
+  backdrop-filter: blur(12px) saturate(135%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.glass-btn-media {
+  background-color: rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+}
+
+.glass-btn-media:hover {
+  background-color: rgba(255, 255, 255, 0.24);
+}
+
+.glass-btn-light {
+  background-color: rgba(255, 255, 255, 0.68);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-color: rgba(230, 232, 224, 0.85);
+}
+
+.glass-btn-light:hover {
+  background-color: rgba(255, 255, 255, 0.88);
+}
+
+.glass-sage {
+  background-color: rgba(237, 242, 228, 0.72);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-color: rgba(142, 166, 107, 0.32);
+}
+
+.glass-backdrop {
+  background-color: rgba(30, 36, 27, 0.34);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .glass-light,
+  .glass-navbar-float,
+  .glass-card-float,
+  .glass-btn-light {
+    background: rgba(255, 255, 255, 0.94);
+    background-color: rgba(255, 255, 255, 0.94);
+  }
+  .glass-nav-dark,
+  .glass-btn-media {
+    background-color: rgba(30, 36, 27, 0.9);
+  }
+  .glass-sage {
+    background-color: #edf2e4;
+  }
+  .glass-backdrop {
+    background-color: rgba(30, 36, 27, 0.55);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass-light,
+  .glass-navbar-float,
+  .glass-card-float,
+  .glass-btn-light {
+    background: #ffffff;
+    background-color: #ffffff;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .glass-nav-dark,
+  .glass-btn-media {
+    background-color: rgba(30, 36, 27, 0.92);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .glass-sage {
+    background-color: #edf2e4;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .glass-backdrop {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

@@ -1,4 +1,5 @@
 import {
+  Badge,
   Box,
   Button,
   Card,
@@ -11,57 +12,84 @@ import {
   Stack,
   Text,
 } from "@chakra-ui/react"
-import { AlertCircle, ArrowLeft, RefreshCw, Store } from "lucide-react"
+import { AlertCircle, ArrowLeft, ArrowRight, RefreshCw, ShoppingBag, Store } from "lucide-react"
 import { motion } from "motion/react"
-import { useMemo, useState } from "react"
-import { Link as RouterLink, useParams } from "react-router-dom"
+import { Link as RouterLink, useNavigate, useParams } from "react-router-dom"
 import { usePublicStore } from "../../api/hooks/publicOrder"
-import type { PublicOrderResponse } from "../../api/types"
+import { toaster } from "../../components/ui/Toaster"
+import type { CatalogSummaryItem } from "./CatalogDetailDialog"
 import { CatalogHintCards } from "./CatalogHintCards"
-import { OrderReceiptConfirmation } from "./OrderReceiptConfirmation"
-import { PublicOrderForm } from "./PublicOrderForm"
+import { PublicFloatingNavbar } from "./PublicFloatingNavbar"
+import { PublicFooter } from "./PublicFooter"
 import { PublicOrderHero } from "./PublicOrderHero"
+import { useCart } from "./cartContext"
 
 const MotionBox = motion.create(Box)
 
-interface ReceiptState {
-  receipt: PublicOrderResponse
-  customerName: string
-  pickupDatetime: string
-}
-
 export function PublicOrderPage() {
   const { storeSlug } = useParams<{ storeSlug: string }>()
+  const navigate = useNavigate()
   const defaultSlug = (import.meta.env.VITE_DEFAULT_STORE_SLUG ?? "arumpuspa-demo").trim()
   const safeSlug = (storeSlug ?? defaultSlug).trim()
+  const catalogPath = storeSlug ? `/order/${safeSlug}` : "/"
+  const cartPath = storeSlug ? `/order/${safeSlug}/keranjang` : "/keranjang"
+
   const { data, isLoading, isError, error, refetch } = usePublicStore(safeSlug)
+  const {
+    customDraft,
+    customWrappingColor,
+    customCardText,
+    cartCount,
+    addPackageToCart,
+    addBudgetRequestToCart,
+    saveCustomFlower,
+    updateCustomDraftQty,
+    removeCustomDraftItem,
+    clearCustomDraft,
+    setCustomWrappingColor,
+    setCustomCardText,
+    commitCustomBouquetToCart,
+  } = useCart()
 
-  const [rawMessage, setRawMessage] = useState("")
-  const [receiptState, setReceiptState] = useState<ReceiptState | null>(null)
-
-  const startingPriceLabel = useMemo(() => {
-    const items = data?.catalogSummary ?? []
-    const pkgPrices = items
-      .filter((item) => item.itemType === "PACKAGE")
-      .map((item) => item.sellingPrice)
-    const fallbackPrices = items.map((item) => item.sellingPrice)
-    const pool = pkgPrices.length > 0 ? pkgPrices : fallbackPrices
-    if (pool.length === 0) return "Rp50.000"
-    return `Rp${Math.min(...pool).toLocaleString("id-ID")}`
-  }, [data])
-
-  const handlePickSnippet = (snippet: string) => {
-    setRawMessage((current) => {
-      const trimmed = current.trim()
-      if (!trimmed) return `Halo kak, saya mau pesan: ${snippet}`
-      if (trimmed.includes(snippet)) return current
-      return `${trimmed}\n- ${snippet}`
+  const handleAddPackageToCart = (
+    item: CatalogSummaryItem,
+    wrappingColor: string,
+    qty: number
+  ) => {
+    addPackageToCart(item, wrappingColor, qty)
+    toaster.create({
+      title: "Ditambahkan ke keranjang",
+      description: `${qty}x ${item.name} · wrapping ${wrappingColor.toLowerCase()}`,
+      type: "success",
     })
   }
 
-  const handleResetReceipt = () => {
-    setReceiptState(null)
-    setRawMessage("")
+  const handleAddBudgetRequest = () => {
+    addBudgetRequestToCart("Custom budget Rp80.000, nuansa biru, kartu ucapan gratis", 80000)
+    toaster.create({
+      title: "Request budget masuk ke keranjang",
+      description: "Anda dapat menyesuaikan detailnya pada catatan saat checkout.",
+      type: "success",
+    })
+  }
+
+  const handleSaveCustomFlower = (item: CatalogSummaryItem, color: string, qty: number) => {
+    saveCustomFlower(item, color, qty)
+    toaster.create({
+      title: "Disimpan di rakitan custom",
+      description: `${qty} ${item.stemsPerPack > 1 ? "pack" : "tangkai"} ${item.name} (${color}). Lanjut pilih bunga lain atau wrapping.`,
+      type: "success",
+    })
+  }
+
+  const handleCommitCustomBouquet = () => {
+    const ok = commitCustomBouquetToCart()
+    if (!ok) return
+    toaster.create({
+      title: "Custom bouquet masuk ke keranjang",
+      description: "Anda masih bisa menambah buket lain sebelum membuka halaman keranjang.",
+      type: "success",
+    })
   }
 
   const scrollToSection = (id: string) => {
@@ -73,24 +101,42 @@ export function PublicOrderPage() {
   return (
     <Box
       minH="100dvh"
+      display="flex"
+      flexDirection="column"
       bg="bg.canvas"
       color="fg.default"
-      py={{ base: 4, md: 6 }}
-      pb={{ base: "calc(32px + env(safe-area-inset-bottom))", md: 12 }}
+      pt={{ base: 3, md: 4 }}
+      pb={{
+        base: cartCount > 0 ? "calc(76px + env(safe-area-inset-bottom))" : 0,
+        md: 0,
+      }}
     >
-      <Container maxW="1360px" px={{ base: 3, md: 6, lg: 8 }}>
+      {data && !isError && (
+        <PublicFloatingNavbar
+          storeName={data.store.name}
+          catalogPath={catalogPath}
+          cartPath={cartPath}
+          activeTab="catalog"
+          cartCount={cartCount}
+          hasStagedCustom={customDraft.length > 0}
+          mode="scroll-popup"
+        />
+      )}
+
+      <Container maxW="1360px" px={{ base: 3, md: 6, lg: 8 }} flex={1} w="full">
         <MotionBox
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.28, ease: [0.23, 1, 0.32, 1] }}
         >
-          <Stack gap={{ base: 6, md: 8 }}>
+          <Stack gap={{ base: 6, md: 9 }}>
             {isLoading && (
               <Stack gap={5}>
                 <Skeleton h={{ base: "480px", md: "580px" }} borderRadius="30px" />
-                <SimpleGrid columns={{ base: 1, lg: 12 }} gap={6}>
-                  <Skeleton gridColumn={{ lg: "span 5" }} h="280px" borderRadius="card" />
-                  <Skeleton gridColumn={{ lg: "span 7" }} h="360px" borderRadius="panel" />
+                <SimpleGrid columns={{ base: 2, md: 4 }} gap={6}>
+                  {[0, 1, 2, 3].map((idx) => (
+                    <Skeleton key={idx} h="320px" borderRadius="20px" />
+                  ))}
                 </SimpleGrid>
               </Stack>
             )}
@@ -201,83 +247,88 @@ export function PublicOrderPage() {
             )}
 
             {data && !isLoading && !isError && (
-              <Stack gap={{ base: 6, md: 8 }}>
+              <Stack gap={{ base: 7, md: 10 }}>
                 <PublicOrderHero
                   storeName={data.store.name}
-                  startingPriceLabel={startingPriceLabel}
-                  itemCount={data.catalogSummary.length}
+                  cartPath={cartPath}
+                  cartCount={cartCount}
+                  hasStagedCustom={customDraft.length > 0}
                   onScrollToCatalog={() => scrollToSection("katalog")}
-                  onScrollToForm={() => scrollToSection("form-pesanan")}
+                  onScrollToCustom={() => scrollToSection("custom-bouquet")}
                 />
 
-                {receiptState ? (
-                  <Box maxW="760px" w="full" mx="auto" id="form-pesanan">
-                    <OrderReceiptConfirmation
-                      storeName={data.store.name}
-                      receipt={receiptState.receipt}
-                      customerName={receiptState.customerName}
-                      pickupDatetime={receiptState.pickupDatetime}
-                      onCreateAnother={handleResetReceipt}
-                    />
-                  </Box>
-                ) : (
-                  <SimpleGrid
-                    columns={{ base: 1, lg: 12 }}
-                    gap={{ base: 6, lg: 8 }}
-                    alignItems="start"
-                  >
-                    <Box
-                      id="katalog"
-                      gridColumn={{ lg: "span 5" }}
-                      position={{ lg: "sticky" }}
-                      top={{ lg: 6 }}
-                      scrollMarginTop="24px"
-                    >
-                      <CatalogHintCards
-                        items={data.catalogSummary}
-                        onPickSnippet={handlePickSnippet}
-                      />
-                    </Box>
-
-                    <Box id="form-pesanan" gridColumn={{ lg: "span 7" }} scrollMarginTop="24px">
-                      <PublicOrderForm
-                        storeSlug={data.store.slug}
-                        rawMessage={rawMessage}
-                        onRawMessageChange={setRawMessage}
-                        onSuccess={(receipt, summary) =>
-                          setReceiptState({
-                            receipt,
-                            customerName: summary.customerName,
-                            pickupDatetime: summary.pickupDatetime,
-                          })
-                        }
-                      />
-                    </Box>
-                  </SimpleGrid>
-                )}
+                <Box id="katalog" scrollMarginTop="96px">
+                  <CatalogHintCards
+                    items={data.catalogSummary}
+                    customDraft={customDraft}
+                    customWrappingColor={customWrappingColor}
+                    customCardText={customCardText}
+                    onAddPackageToCart={handleAddPackageToCart}
+                    onAddBudgetRequest={handleAddBudgetRequest}
+                    onSaveCustomFlower={handleSaveCustomFlower}
+                    onUpdateCustomQty={updateCustomDraftQty}
+                    onRemoveCustomItem={removeCustomDraftItem}
+                    onClearCustomDraft={clearCustomDraft}
+                    onCustomWrappingChange={setCustomWrappingColor}
+                    onCustomCardTextChange={setCustomCardText}
+                    onCommitCustomBouquet={handleCommitCustomBouquet}
+                    onOpenCart={() => navigate(cartPath)}
+                  />
+                </Box>
               </Stack>
             )}
 
-            <Flex align="center" justify="center" gap={2} pt={2} wrap="wrap">
-              <Text fontSize="12px" color="fg.muted">
-                Dikelola dengan Arumpuspa
-              </Text>
-              <Text fontSize="12px" color="fg.muted" aria-hidden="true">
-                ·
-              </Text>
-              <Text
-                asChild
-                fontSize="12px"
-                fontWeight="600"
-                color="status.safe.fg"
-                textDecoration="underline"
-              >
-                <RouterLink to="/admin/login">Masuk Penjual</RouterLink>
-              </Text>
-            </Flex>
           </Stack>
         </MotionBox>
       </Container>
+
+      <PublicFooter />
+
+      {/* Mobile floating glass cart pill when cart has saved items */}
+      {cartCount > 0 && data && !isError && (
+        <Box
+          display={{ base: "block", md: "none" }}
+          position="fixed"
+          bottom="calc(14px + env(safe-area-inset-bottom))"
+          left={4}
+          right={4}
+          zIndex={35}
+        >
+          <Button
+            asChild
+            w="full"
+            minH="52px"
+            px={5}
+            rounded="full"
+            bg="brand.solid"
+            color="white"
+            boxShadow="floating"
+            justifyContent="space-between"
+          >
+            <RouterLink to={cartPath}>
+              <Flex align="center" gap={2.5}>
+                <ShoppingBag size={18} strokeWidth={1.75} aria-hidden="true" />
+                <Text as="span" fontSize="14px" fontWeight="700">
+                  Lihat Keranjang
+                </Text>
+                <Badge
+                  rounded="full"
+                  px={2}
+                  py={0.5}
+                  bg="garden.sage"
+                  color="garden.ink"
+                  fontSize="11px"
+                  fontWeight="700"
+                  className="tabular-nums"
+                >
+                  {cartCount} item
+                </Badge>
+              </Flex>
+              <ArrowRight size={17} strokeWidth={2} aria-hidden="true" />
+            </RouterLink>
+          </Button>
+        </Box>
+      )}
     </Box>
   )
 }

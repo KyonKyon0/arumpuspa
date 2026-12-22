@@ -1,7 +1,6 @@
-import { Box, Button, Card, Flex, Heading, Image, Stack, Text } from "@chakra-ui/react"
-import { ArrowRight, ArrowUpRight, Flower2, Pause, Play, ShieldCheck, Sparkles } from "lucide-react"
+import { Badge, Box, Button, Flex, Heading, Image, Stack, Text } from "@chakra-ui/react"
+import { ArrowRight } from "lucide-react"
 import { motion } from "motion/react"
-import { useCallback, useState } from "react"
 import { Link as RouterLink } from "react-router-dom"
 import { HeroVideoBackground } from "./HeroVideoBackground"
 
@@ -9,34 +8,23 @@ const MotionButton = motion.create(Button)
 
 export interface PublicOrderHeroProps {
   storeName: string
-  startingPriceLabel: string
-  itemCount: number
+  cartPath: string
+  cartCount: number
+  hasStagedCustom?: boolean
   onScrollToCatalog: () => void
-  onScrollToForm: () => void
+  onScrollToCustom: () => void
 }
 
 export function PublicOrderHero({
   storeName,
-  startingPriceLabel,
-  itemCount,
+  cartPath,
+  cartCount,
+  hasStagedCustom = false,
   onScrollToCatalog,
-  onScrollToForm,
+  onScrollToCustom,
 }: PublicOrderHeroProps) {
-  const prefersReducedMotion =
-    typeof window !== "undefined" &&
-    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
-
-  const [isPlaying, setIsPlaying] = useState(!prefersReducedMotion)
-  const [, setVideoReady] = useState(false)
-
-  const handleReadyChange = useCallback((ready: boolean) => {
-    setVideoReady(ready)
-    if (ready) setIsPlaying(true)
-  }, [])
-
-  const handleTogglePlay = () => {
-    setIsPlaying((prev) => !prev)
-  }
+  const showBadge = cartCount > 0 || hasStagedCustom
+  const showStoreSubtitle = storeName.trim().toLowerCase() !== "arumpuspa"
 
   return (
     <Box
@@ -54,11 +42,7 @@ export function PublicOrderHero({
         bg="garden.ink"
         overflow="hidden"
       >
-        <HeroVideoBackground
-          isPlaying={isPlaying}
-          prefersReducedMotion={prefersReducedMotion}
-          onReadyChange={handleReadyChange}
-        />
+        <HeroVideoBackground />
 
         {/* Botanical dark scrim for sharp WCAG text legibility */}
         <Box
@@ -68,7 +52,7 @@ export function PublicOrderHero({
           pointerEvents="none"
         />
 
-        {/* Hero inner layout */}
+        {/* Hero inner layout with integrated top navigation */}
         <Flex
           position="relative"
           zIndex={1}
@@ -78,8 +62,8 @@ export function PublicOrderHero({
           px={{ base: 5, md: 9, lg: 12 }}
           py={{ base: 5, md: 7 }}
         >
-          {/* Overlaid Top Navigation */}
-          <Flex align="center" justify="space-between" gap={4}>
+          {/* Integrated Top Navigation inside Hero (observed to trigger floating popup cleanly) */}
+          <Flex id="hero-top-nav" align="center" justify="space-between" gap={4}>
             <Flex align="center" gap={2.5} minW={0}>
               <Image
                 src="/favicon.svg"
@@ -99,9 +83,11 @@ export function PublicOrderHero({
                 >
                   Arumpuspa
                 </Text>
-                <Text fontSize="11px" color="rgba(255,255,255,0.78)" truncate>
-                  {storeName}
-                </Text>
+                {showStoreSubtitle && (
+                  <Text fontSize="11px" color="rgba(255,255,255,0.78)" truncate>
+                    {storeName}
+                  </Text>
+                )}
               </Stack>
             </Flex>
 
@@ -109,85 +95,158 @@ export function PublicOrderHero({
               display={{ base: "none", md: "flex" }}
               align="center"
               gap={1}
-              bg="rgba(30, 36, 27, 0.38)"
-              borderWidth="1px"
-              borderColor="rgba(255, 255, 255, 0.16)"
+              className="glass-nav-dark"
               borderRadius="pill"
               px={2}
               py={1}
-              backdropFilter="blur(8px)"
             >
               <Button
                 type="button"
                 variant="ghost"
                 size="sm"
+                minH="40px"
+                px={4}
                 rounded="full"
                 color="white"
-                fontWeight="500"
+                fontWeight="600"
                 onClick={onScrollToCatalog}
                 _hover={{ bg: "rgba(255,255,255,0.14)" }}
               >
                 Katalog
               </Button>
               <Button
-                type="button"
+                asChild
                 variant="ghost"
                 size="sm"
+                minH="40px"
+                px={4}
                 rounded="full"
                 color="white"
-                fontWeight="500"
-                onClick={onScrollToForm}
+                fontWeight="600"
                 _hover={{ bg: "rgba(255,255,255,0.14)" }}
               >
-                Pesan
+                <RouterLink to={cartPath} aria-label={`Keranjang, ${cartCount} item`}>
+                  <Flex align="center" gap={2}>
+                    <Text as="span">Keranjang</Text>
+                    {showBadge && (
+                      <Badge
+                        minW="20px"
+                        h="20px"
+                        px={1.5}
+                        rounded="full"
+                        display="inline-flex"
+                        alignItems="center"
+                        justifyContent="center"
+                        bg="garden.sage"
+                        color="garden.ink"
+                        fontSize="11px"
+                        fontWeight="700"
+                        className="tabular-nums"
+                      >
+                        {cartCount > 0 ? cartCount : "•"}
+                      </Badge>
+                    )}
+                  </Flex>
+                </RouterLink>
               </Button>
             </Flex>
 
-            <Button
-              asChild
-              size="sm"
-              minH="40px"
-              px={4}
-              rounded="full"
-              bg="white"
-              color="garden.ink"
-              fontWeight="600"
-              _hover={{ bg: "garden.sageSoft" }}
-            >
-              <RouterLink to="/admin/login">Masuk Penjual</RouterLink>
-            </Button>
+            <Flex align="center" gap={2} flexShrink={0}>
+              <Button
+                asChild
+                display={{ base: "inline-flex", md: "none" }}
+                size="sm"
+                minH="44px"
+                px={3}
+                rounded="full"
+                variant="plain"
+                color="white"
+                fontWeight="600"
+              >
+                <RouterLink to={cartPath}>
+                  <Flex align="center" gap={1.5}>
+                    <Text as="span" fontSize="13px">
+                      Keranjang
+                    </Text>
+                    {showBadge && (
+                      <Badge
+                        minW="18px"
+                        h="18px"
+                        px={1}
+                        rounded="full"
+                        display="inline-flex"
+                        alignItems="center"
+                        justifyContent="center"
+                        bg="garden.sage"
+                        color="garden.ink"
+                        fontSize="10px"
+                        fontWeight="700"
+                        className="tabular-nums"
+                      >
+                        {cartCount > 0 ? cartCount : "•"}
+                      </Badge>
+                    )}
+                  </Flex>
+                </RouterLink>
+              </Button>
+
+              <Button
+                asChild
+                size="sm"
+                minH="44px"
+                px={4}
+                rounded="full"
+                bg="white"
+                color="garden.ink"
+                fontWeight="600"
+                _hover={{ bg: "garden.sageSoft" }}
+                _focusVisible={{
+                  outline: "2px solid",
+                  outlineColor: "white",
+                  outlineOffset: "2px",
+                }}
+              >
+                <RouterLink to="/admin/login">Masuk Penjual</RouterLink>
+              </Button>
+            </Flex>
           </Flex>
 
-          {/* Center Main Content + Floating Highlight Card */}
-          <Flex
-            direction={{ base: "column", lg: "row" }}
-            align={{ base: "flex-start", lg: "flex-end" }}
-            justify="space-between"
-            gap={{ base: 7, lg: 8 }}
-            my={{ base: 8, md: 10 }}
-          >
-            <Stack gap={4} maxW="600px">
-              <Heading
-                as="h1"
-                fontFamily="display"
-                fontSize={{ base: "32px", md: "48px", lg: "56px" }}
-                lineHeight="1.08"
-                fontWeight="600"
-                color="white"
-                letterSpacing="-0.01em"
-              >
-                {storeName}
-              </Heading>
+          {/* Main Hero Copy & CTAs */}
+          <Flex align="flex-end" justify="flex-start" my="auto" py={{ base: 8, md: 12 }}>
+            <Stack gap={4} maxW="640px">
+              <Stack gap={1.5}>
+                <Heading
+                  as="h1"
+                  fontFamily="display"
+                  fontSize={{ base: "34px", md: "50px", lg: "58px" }}
+                  lineHeight="1.08"
+                  fontWeight="600"
+                  color="white"
+                  letterSpacing="-0.01em"
+                >
+                  {storeName}
+                </Heading>
+                <Text
+                  fontFamily="display"
+                  fontStyle="italic"
+                  fontSize={{ base: "16px", md: "20px" }}
+                  color="rgba(255, 249, 214, 0.94)"
+                  lineHeight="1.35"
+                  letterSpacing="0.01em"
+                >
+                  ~Harumnya Bunga, Hangatnya Cerita
+                </Text>
+              </Stack>
               <Text
-                fontSize={{ base: "15px", md: "17px" }}
-                color="rgba(255, 255, 255, 0.88)"
-                lineHeight="1.55"
-                maxW="48ch"
+                fontSize={{ base: "15px", md: "18px" }}
+                color="rgba(255, 255, 255, 0.9)"
+                lineHeight="1.6"
+                maxW="52ch"
               >
-                Pesan buket paket jadi atau custom sesuai budget langsung dari sini. Penjual
-                mengecek sisa bahan dan jadwal ambil sebelum mengirim nota.
+                Temukan rangkaian bunga buatan tangan yang diracik khusus untuk menghadirkan
+                kehangatan dan keindahan di setiap momen berharga Anda.
               </Text>
-              <Flex align="center" gap={3} wrap="wrap" pt={1}>
+              <Flex align="center" gap={3} wrap="wrap" pt={2}>
                 <MotionButton
                   type="button"
                   whileTap={{ scale: 0.97 }}
@@ -198,7 +257,7 @@ export function PublicOrderHero({
                   color="garden.ink"
                   fontWeight="700"
                   fontSize="14px"
-                  onClick={onScrollToForm}
+                  onClick={onScrollToCustom}
                   _hover={{ bg: "#9CB47A" }}
                   _focusVisible={{
                     outline: "2px solid",
@@ -207,7 +266,7 @@ export function PublicOrderHero({
                   }}
                 >
                   <Flex align="center" gap={2}>
-                    <Text as="span">Pesan Sekarang</Text>
+                    <Text as="span">Rakit Custom</Text>
                     <ArrowRight size={16} strokeWidth={2} aria-hidden="true" />
                   </Flex>
                 </MotionButton>
@@ -217,172 +276,45 @@ export function PublicOrderHero({
                   minH="48px"
                   px={5}
                   rounded="full"
-                  variant="outline"
-                  borderColor="rgba(255,255,255,0.45)"
+                  variant="plain"
+                  className="glass-btn-media"
                   color="white"
                   fontWeight="600"
                   fontSize="14px"
                   onClick={onScrollToCatalog}
-                  _hover={{ bg: "rgba(255,255,255,0.12)" }}
+                  _focusVisible={{
+                    outline: "2px solid",
+                    outlineColor: "white",
+                    outlineOffset: "2px",
+                  }}
                 >
                   Lihat Katalog
                 </Button>
               </Flex>
             </Stack>
-
-            {/* Floating Preview Card (inspired by reference) */}
-            <Card.Root
-              bg="bg.surface"
-              borderRadius="24px"
-              boxShadow="floating"
-              p={4}
-              w={{ base: "full", sm: "280px" }}
-              flexShrink={0}
-            >
-              <Stack gap={3}>
-                <Flex align="flex-start" justify="space-between" gap={3}>
-                  <Stack gap={0.5}>
-                    <Text fontSize="12px" fontWeight="600" color="status.safe.fg">
-                      Custom Bouquet
-                    </Text>
-                    <Text fontSize="16px" fontWeight="700" color="fg.default" lineHeight="1.2">
-                      Mulai {startingPriceLabel}
-                    </Text>
-                  </Stack>
-                  <Button
-                    type="button"
-                    size="sm"
-                    minW="40px"
-                    minH="40px"
-                    p={0}
-                    rounded="full"
-                    bg="garden.sage"
-                    color="garden.ink"
-                    aria-label="Loncat ke acuan katalog"
-                    onClick={onScrollToCatalog}
-                    _hover={{ bg: "#9CB47A" }}
-                  >
-                    <ArrowUpRight size={18} strokeWidth={2} aria-hidden="true" />
-                  </Button>
-                </Flex>
-
-                <Box
-                  bg="status.safe.bg"
-                  borderRadius="16px"
-                  p={3.5}
-                  borderWidth="1px"
-                  borderColor="border.subtle"
-                >
-                  <Flex align="center" justify="space-between" gap={2}>
-                    <Flex align="center" gap={2} color="status.safe.fg">
-                      <Flower2 size={16} strokeWidth={1.75} aria-hidden="true" />
-                      <Text fontSize="13px" fontWeight="600" className="tabular-nums">
-                        {itemCount} pilihan bunga &amp; paket
-                      </Text>
-                    </Flex>
-                    <Sparkles size={14} strokeWidth={1.75} color="#7D5A1F" aria-hidden="true" />
-                  </Flex>
-                </Box>
-              </Stack>
-            </Card.Root>
-          </Flex>
-
-          {/* Bottom bar inside hero */}
-          <Flex align="center" justify="space-between" gap={4} wrap="wrap">
-            <Flex align="center" gap={2.5} color="rgba(255,255,255,0.86)">
-              <ShieldCheck size={17} strokeWidth={1.75} aria-hidden="true" />
-              <Text fontSize="12px" lineHeight="1.4">
-                Tanpa login pembeli · Harga akhir &amp; stok diverifikasi penjual sebelum nota dikirim.
-              </Text>
-            </Flex>
-
-            <Button
-              type="button"
-              size="xs"
-              minH="36px"
-              px={3}
-              rounded="full"
-              bg="rgba(30, 36, 27, 0.56)"
-              color="white"
-              borderWidth="1px"
-              borderColor="rgba(255,255,255,0.22)"
-              aria-label={isPlaying ? "Jeda video latar" : "Putar video latar"}
-              onClick={handleTogglePlay}
-              _hover={{ bg: "rgba(30, 36, 27, 0.78)" }}
-            >
-              <Flex align="center" gap={1.5}>
-                {isPlaying ? (
-                  <Pause size={12} strokeWidth={2} aria-hidden="true" />
-                ) : (
-                  <Play size={12} strokeWidth={2} aria-hidden="true" />
-                )}
-                <Text as="span" fontSize="11px" fontWeight="600">
-                  {isPlaying ? "Jeda" : "Putar"}
-                </Text>
-              </Flex>
-            </Button>
           </Flex>
         </Flex>
       </Box>
 
-      {/* Clean editorial white strip below hero (matching reference) */}
+      {/* Minimal editorial tagline strip below hero */}
       <Flex
-        direction={{ base: "column", md: "row" }}
-        align={{ base: "flex-start", md: "center" }}
-        justify="space-between"
-        gap={{ base: 4, md: 8 }}
-        px={{ base: 5, md: 9, lg: 12 }}
-        py={{ base: 5, md: 6 }}
+        align="center"
+        justify="center"
+        px={{ base: 5, md: 9 }}
+        py={{ base: 4, md: 5 }}
         bg="bg.surface"
       >
         <Heading
           as="h2"
           fontFamily="display"
-          fontSize={{ base: "22px", md: "26px" }}
+          fontSize={{ base: "20px", md: "24px" }}
           fontWeight="600"
-          lineHeight="1.2"
+          lineHeight="1.25"
           color="fg.default"
-          flexShrink={0}
+          textAlign="center"
         >
-          Bunga Pilihan,
-          <br />
-          Terukur Harganya.
+          Pipewire &amp; Artificial Bouquet.
         </Heading>
-
-        <Text
-          fontSize="14px"
-          color="fg.muted"
-          lineHeight="1.55"
-          maxW="44ch"
-          borderLeftWidth={{ base: 0, md: "1px" }}
-          borderColor="border.subtle"
-          pl={{ base: 0, md: 6 }}
-        >
-          Pilih paket siap rangkai, susun bunga per tangkai, atau tulis budget Anda. Minimal 2
-          bunga per buket, biaya jasa &amp; wrapping Rp20.000–Rp30.000, kartu ucapan gratis.
-        </Text>
-
-        <Flex
-          align="center"
-          gap={2.5}
-          bg="status.safe.bg"
-          borderWidth="1px"
-          borderColor="border.subtle"
-          borderRadius="16px"
-          px={4}
-          py={3}
-          flexShrink={0}
-        >
-          <Flower2 size={18} strokeWidth={1.75} color="#4A5A35" aria-hidden="true" />
-          <Stack gap={0}>
-            <Text fontSize="13px" fontWeight="700" color="fg.default">
-              Crochet · Pipewire · Artificial
-            </Text>
-            <Text fontSize="12px" color="status.safe.fg">
-              Bisa request di luar katalog
-            </Text>
-          </Stack>
-        </Flex>
       </Flex>
     </Box>
   )

@@ -1,12 +1,12 @@
 # Design System & UI/UX Specification — Arumpuspa
 
-**Versi:** 1.1 | **Tanggal:** 2026-12-21 | **Status:** Approved | **Penulis:** Tim Produk | **Referensi:** [project-context.md](./project-context.md), [03-scope.md](./03-scope.md), [04-prd.md](./04-prd.md)
+**Versi:** 1.2 | **Tanggal:** 2026-12-22 | **Status:** Approved | **Penulis:** Tim Produk (pembaruan v1.2: Hakim) | **Referensi:** [project-context.md](./project-context.md), [03-scope.md](./03-scope.md), [04-prd.md](./04-prd.md)
 
 ---
 
 ## TL;DR
 
-Dokumen ini mendefinisikan sistem desain **Soft Garden** untuk **Arumpuspa** yang memadukan estetika botani yang tenang, bersih, dan hangat (permukaan putih lapang, kartu membulat lembut, tombol *pill* kontras tinggi, dan *progress ring* ringkas) dengan kejelasan operasional *dashboard* B2B. Palet warna inti menggunakan empat warna botani pilihan (**Dusty Rose `#D8A2A2`**, **Soft Petal Blush `#FFDCDC`**, **Warm Buttercream `#FFF9D6`**, dan **Sage Leaf `#8EA66B`**) yang dilengkapi token *ink* gelap terverifikasi agar memenuhi standar kontras **WCAG AA (≥ 4.5:1)**. Seluruh antarmuka dibangun di atas komponen siap pakai **Chakra UI v3** (`createSystem` + `semanticTokens`) dengan animasi fungsional ringan dari **Motion (`motion/react`)**, menggantikan Tailwind CSS agar sistem *styling* tetap tunggal dan ringan.
+Dokumen ini mendefinisikan sistem desain **Soft Garden** untuk **Arumpuspa** yang memadukan estetika botani yang tenang, bersih, dan hangat (permukaan putih lapang, kartu membulat lembut, **aksen *glassmorphism* terkendali** untuk *navbar*, tombol sekunder/melayang, dan *overlay*, tombol *pill* kontras tinggi, serta *progress ring* ringkas) dengan kejelasan operasional *dashboard* B2B. Palet warna inti menggunakan empat warna botani pilihan (**Dusty Rose `#D8A2A2`**, **Soft Petal Blush `#FFDCDC`**, **Warm Buttercream `#FFF9D6`**, dan **Sage Leaf `#8EA66B`**) yang dilengkapi token *ink* gelap terverifikasi agar memenuhi standar kontras **WCAG AA (≥ 4.5:1)**. Seluruh antarmuka dibangun di atas komponen siap pakai **Chakra UI v3** (`createSystem` + `semanticTokens`) dengan animasi fungsional ringan dari **Motion (`motion/react`)**, menggantikan Tailwind CSS agar sistem *styling* tetap tunggal dan ringan.
 
 ---
 
@@ -44,7 +44,7 @@ Gaya visual **Soft Garden** diadopsi agar alat kerja penjual buket bunga terasa 
 | `bg.subtle` | `#F3F5EE` | Latar *input*, area log ringan, dan *hover* baris | — |
 | `border.subtle` | `#E6E8E0` | Garis tepi kartu, *divider*, dan tabel | — |
 | `fg.default` | `#1E241B` | Teks utama, judul, angka, & **Primary Pill Button BG** | `15.87:1` di `#FFFFFF` · `15.06:1` di `#FAF9F5` |
-| `fg.muted` | `#4E5649` | Label sekunder, teks bantu, dan metadata log | `7.5:1` di `#FFFFFF` (`[ASUMSI]` estimasi visual; verifikasi saat *build*) |
+| `fg.muted` | `#4E5649` | Label sekunder, teks bantu, dan metadata log | `7.63:1` di `#FFFFFF` · `7.25:1` di `#FAF9F5` · `6.94:1` di `#F3F5EE` · `6.70:1` di `#EDF2E4` (terverifikasi 2026-12-22) |
 | `sage.deep` | `#4A5A35` | Teks/ikon status sukses & tombol aksen teks putih | `7.49:1` di `#FFFFFF` · `7.49:1` teks putih di atasnya |
 | `rose.deep` | `#8E5252` | Teks/ikon status kritis, *Non-Catalog Lock*, & *Reject* | `6.04:1` di `#FFFFFF` · `4.75:1` di `#FFDCDC` |
 | `ochre.deep` | `#7D5A1F` | Teks/ikon status perhatian (`PENDING_APPROVAL`, *scrap check*) | `5.89:1` di `#FFF9D6` |
@@ -121,6 +121,72 @@ export const system = createSystem(defaultConfig, config)
 ```
 
 > **Catatan Arsitektur Styling:** Aplikasi **hanya menggunakan Chakra UI v3** sebagai sistem *styling* dan komponen utama (tidak mencampur dengan Tailwind CSS) untuk mencegah konflik CSS *reset*, mengurangi ukuran *bundle*, dan menjaga konsistensi token di seluruh 3 pengembang. Aplikasi dikunci pada **Light Mode** pada MVP agar seluruh kombinasi palet *Soft Garden* konsisten dan teruji.
+
+### 2.5 Lapisan Glassmorphism (*Soft Garden Frosted Glass*)
+
+*Glassmorphism* diterapkan secara selektif sebagai **lapisan kedalaman sekunder** di atas foto/video hero atau konten yang digulir (*scroll*)—mengacu pada panduan *UI/UX Pro Max* (`style: glassmorphism`, `backdrop-filter: blur(10–20px)`, `border: 1px solid rgba(...)`, *light source reflection*, dan validasi kontras `≥ 4.5:1`). Pendekatan ini memberi kesan modern dan ringan tanpa mengorbankan ketegasan keterbacaan *dashboard* B2B.
+
+#### Token Target `glass.*` (Untuk Ditambahkan ke `src/theme.ts`)
+
+| Token | Latar (*Fill*) | Blur & Saturasi | Border Halus | Pasangan Teks Aman | Penggunaan Utama |
+|---|---|---|---|---|---|
+| `glass.light` | `rgba(255, 255, 255, 0.74)` | `blur(14px) saturate(140%)` | `1px solid rgba(255, 255, 255, 0.65)` (garis tepi luar `rgba(230, 232, 224, 0.80)`) | `#1E241B` / `#4E5649` | *Sticky header* terang, *Bottom Nav* mobile, *sticky action bar*, dan *toast*. |
+| `glass.navDark` | `rgba(30, 36, 27, 0.38)` | `blur(12px) saturate(135%)` | `1px solid rgba(255, 255, 255, 0.18)` | `#FFFFFF` *(di atas scrim gelap)* | *Floating pill navbar* di atas video/foto hero (target penyempurnaan dari `blur(8px)` di `PublicOrderHero.tsx`). |
+| `glass.buttonOnMedia` | `rgba(255, 255, 255, 0.16)` *(hover `0.24`)* | `blur(10px)` | `1px solid rgba(255, 255, 255, 0.32)` | `#FFFFFF` *(wajib di atas scrim ≥ 50%)* | Tombol sekunder di atas media gelap (`Lihat Katalog`, tombol tutup/ikon bulat di atas gambar). |
+| `glass.buttonLight` | `rgba(255, 255, 255, 0.68)` *(hover `0.86`)* | `blur(10px)` | `1px solid rgba(230, 232, 224, 0.85)` | `#1E241B` | Tombol sekunder *pill*, filter kategori melayang, dan tombol navigasi ringan di atas kanvas terang. |
+| `glass.sageTint` | `rgba(237, 242, 228, 0.72)` | `blur(12px)` | `1px solid rgba(142, 166, 107, 0.32)` | `#4A5A35` / `#1E241B` *(bukan putih)* | *Active pill* halus, *chip* informasi mengambang, dan sorotan botani lembut. |
+| `glass.backdrop` | `rgba(30, 36, 27, 0.34)` | `blur(6px)` | — | — | Latar belakang *overlay* `Dialog.Backdrop` / modal detail katalog. |
+
+> **Aturan *Fallback* & *Cross-Browser*:** Selalu sertakan `-webkit-backdrop-filter` berdampingan dengan `backdrop-filter` untuk Safari/iOS, serta *fallback* `@supports not (backdrop-filter: blur(1px))` ke latar hampir solid (`rgba(255, 255, 255, 0.94)` untuk permukaan terang atau `rgba(30, 36, 27, 0.90)` untuk permukaan gelap) dan `@media (prefers-reduced-transparency: reduce)` untuk aksesibilitas.
+
+#### Panduan Penempatan (Cocok vs Hindari)
+
+| Kategori | Elemen UI | Aturan Penerapan |
+|---|---|---|
+| **Cocok (Direkomendasikan)** | *Navbar* hero & *sticky top bar* | Gunakan `glass.navDark` di atas video/foto hero, lalu beralih ke `glass.light` saat menempel di atas kanvas terang. |
+| **Cocok (Direkomendasikan)** | *Bottom Navigation Bar* mobile & *sticky action bar* (`/approvals`) | Gunakan `glass.light` + *shadow* `floating` sehingga konten tetap terasa mengalir di belakang bar tanpa menutupi konteks. |
+| **Cocok (Direkomendasikan)** | Tombol sekunder & tombol *pill* melayang | Gunakan `glass.buttonOnMedia` (di atas video/foto) atau `glass.buttonLight` (di atas kanvas terang) dengan *focus ring* `2px` (`#FFFFFF` di media gelap, `#4A5A35` di kanvas terang). |
+| **Cocok (Direkomendasikan)** | *Toast*, *popover*, *tooltip*, *Dialog.Backdrop*, & *floating highlight card* | Gunakan `glass.light` (atau `rgba(255, 255, 255, 0.88)` bila memuat angka harga/katalog penting) dan `glass.backdrop` pada *overlay* modal. |
+| **Cocok (Direkomendasikan)** | Filter *pill* & *segmented tab container* | Jalur luar boleh memakai `glass.light` atau `glass.sageTint`; tab aktif tetap kontras tinggi (`#1E241B` teks putih atau putih solid). |
+| **Hindari (Tetap Solid)** | **Primary CTA** (`Setujui & Kirim Nota`, `1-Click Demo Login`, `Pesan Sekarang`) | Pertahankan solid `#1E241B` (teks `#FFFFFF`) atau solid `#8EA66B` (teks `#1E241B`) agar tidak terlihat samar seperti tombol *disabled*. |
+| **Hindari (Tetap Solid)** | Tabel data, angka keuangan (`/ledger`), HPP & Margin, serta kolom `<input>` / `<textarea>` | Pertahankan `#FFFFFF` / `#F3F5EE` solid agar angka `tabular-nums`, label, dan pesan *error* tetap tajam. |
+| **Hindari (Tetap Solid)** | Panel `Non-Catalog Lock` (`#FFDCDC`), banner peringatan (`#FFF9D6`), & *badge* status kecil | Warna semantik harus solid agar peringatan kritis langsung menonjol dan rasio kontras ≥ `4.5:1` terjaga. |
+| **Hindari (Performa)** | Tumpukan kaca > 2 lapis & blur pada puluhan kartu katalog grid | Jangan memberi `backdrop-filter` pada setiap kartu foto katalog (`12+` kartu) karena membebani GPU mobile; cukup terapkan pada elemen *chrome*/navigasi & *overlay*. |
+
+#### Contoh Properti Chakra UI v3 (Pola Pakai)
+
+```tsx
+// Floating Pill Navbar di atas video hero
+<Flex
+  bg="rgba(30, 36, 27, 0.38)"
+  borderWidth="1px"
+  borderColor="rgba(255, 255, 255, 0.18)"
+  borderRadius="pill"
+  css={{
+    backdropFilter: "blur(12px) saturate(135%)",
+    WebkitBackdropFilter: "blur(12px) saturate(135%)",
+  }}
+/>
+
+// Tombol sekunder glass di atas kanvas terang
+<Button
+  rounded="full"
+  bg="rgba(255, 255, 255, 0.68)"
+  color="fg.default"
+  borderWidth="1px"
+  borderColor="rgba(230, 232, 224, 0.85)"
+  css={{
+    backdropFilter: "blur(10px)",
+    WebkitBackdropFilter: "blur(10px)",
+  }}
+  _hover={{ bg: "rgba(255, 255, 255, 0.88)" }}
+  _focusVisible={{
+    outline: "2px solid",
+    outlineColor: "brand.focusRing",
+    outlineOffset: "2px",
+  }}
+/>
+```
 
 ---
 
@@ -229,6 +295,7 @@ Seluruh aplikasi dibungkus **`<MotionConfig reducedMotion="user">`** di *root pr
 - [ ] Tidak ada penggunaan emoji sebagai ikon UI; seluruh ikon menggunakan **Lucide React** SVG yang seragam (`strokeWidth={1.75}`).
 - [ ] Seluruh target sentuh/tombol minimal **`44×44px`** di layar mobile dengan jarak aman antar tombol.
 - [ ] Seluruh animasi **Motion** berada di dalam `<MotionConfig reducedMotion="user">` dan hanya menganimasikan `transform` / `opacity`.
+- [ ] Seluruh elemen *glassmorphism* hanya dipakai pada *navbar*, *bottom/sticky bar*, tombol sekunder/melayang, *toast*, dan *overlay* (`backdrop-filter` + `-webkit-backdrop-filter` + *fallback* solid & `prefers-reduced-transparency`), tanpa menurunkan keterbacaan angka/tabel, **Primary CTA**, atau melanggar kontras **4.5:1**.
 - [ ] Seluruh *input* memiliki `<label>` terlihat jelas, pesan *error* tepat di bawah kolom, dan *input* mobile berukuran minimal `16px`.
 - [ ] Fokus keyboard terlihat jelas (`focusRing` `#4A5A35`) pada seluruh tombol, tab, dialog, dan kolom input.
 - [ ] Responsif tanpa *horizontal scroll* pada lebar layar `375px`, `768px`, `1024px`, dan `1440px`.
@@ -242,3 +309,4 @@ Seluruh aplikasi dibungkus **`<MotionConfig reducedMotion="user">`** di *root pr
 - Editor kustomisasi warna merek/tema per toko B2B.
 - Visualisasi *drag-and-drop* kanvas buket 2D/3D atau *camera AR scanner* (ilustrasi botani hanya bersifat visual pendukung ringan).
 - Penggunaan Tailwind CSS berdampingan dengan Chakra UI v3.
+- *Glassmorphism* penuh (*all-glass dashboard*) pada tabel keuangan, formulir *stock opname*, atau setiap kartu grid katalog (menurunkan keterbacaan dan performa GPU mobile).

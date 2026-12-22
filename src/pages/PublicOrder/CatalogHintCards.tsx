@@ -1,14 +1,28 @@
-import { Badge, Box, Button, Flex, SimpleGrid, Stack, Text } from "@chakra-ui/react"
-import { Flower2, Package, Plus, Sparkles } from "lucide-react"
-import type { CatalogItemType, CraftType, PublicStoreResponse } from "../../api/types"
+import {
+  Box,
+  Button,
+  Flex,
+  Heading,
+  Image,
+  Separator,
+  SimpleGrid,
+  Stack,
+  Text,
+} from "@chakra-ui/react"
+import { Flower2, Package, Sparkles } from "lucide-react"
+import { useState } from "react"
+import type { CatalogItemType, CraftType } from "../../api/types"
+import { formatRupiah } from "../../utils/format"
+import { CatalogDetailDialog, type CatalogSummaryItem } from "./CatalogDetailDialog"
+import { CustomBouquetTray, type CustomDraftItem } from "./CustomBouquetTray"
+import { CustomFlowerDialog } from "./CustomFlowerDialog"
 
-type CatalogHintItem = PublicStoreResponse["catalogSummary"][number]
-
-const ITEM_TYPE_LABEL: Record<CatalogItemType, string> = {
-  PACKAGE: "Paket",
-  CENTERPIECE: "Bunga Utama",
-  FILLER: "Filler",
-}
+const FILTER_OPTIONS: { key: "ALL" | CatalogItemType; label: string }[] = [
+  { key: "ALL", label: "Semua" },
+  { key: "PACKAGE", label: "Paket Jadi" },
+  { key: "CENTERPIECE", label: "Bunga Utama" },
+  { key: "FILLER", label: "Filler" },
+]
 
 const CRAFT_TYPE_LABEL: Record<CraftType, string> = {
   CROCHET: "Crochet",
@@ -17,68 +31,103 @@ const CRAFT_TYPE_LABEL: Record<CraftType, string> = {
   MIXED: "Campuran",
 }
 
-function formatRupiah(amount: number): string {
-  return `Rp${amount.toLocaleString("id-ID")}`
-}
-
-function buildItemSnippet(item: CatalogHintItem): string {
-  if (item.itemType === "PACKAGE") {
-    return `${item.name} (${formatRupiah(item.sellingPrice)})`
-  }
-  if (item.stemsPerPack > 1) {
-    return `1 pack ${item.name} (${item.stemsPerPack} tangkai)`
-  }
-  return `1 tangkai ${item.name} (${CRAFT_TYPE_LABEL[item.craftType]})`
+function formatCatalogPrice(item: CatalogSummaryItem): string {
+  const base = formatRupiah(item.sellingPrice)
+  if (item.name.startsWith("Single Lily")) return `Mulai ${base}`
+  if (item.stemsPerPack > 1) return `${base} / ${item.stemsPerPack} tangkai`
+  return base
 }
 
 export interface CatalogHintCardsProps {
-  items: CatalogHintItem[]
-  onPickSnippet: (snippet: string) => void
+  items: CatalogSummaryItem[]
+  customDraft: CustomDraftItem[]
+  customWrappingColor: string | null
+  customCardText: string
+  onAddPackageToCart: (item: CatalogSummaryItem, wrappingColor: string, qty: number) => void
+  onAddBudgetRequest: () => void
+  onSaveCustomFlower: (item: CatalogSummaryItem, color: string, qty: number) => void
+  onUpdateCustomQty: (draftId: string, delta: number) => void
+  onRemoveCustomItem: (draftId: string) => void
+  onClearCustomDraft: () => void
+  onCustomWrappingChange: (color: string) => void
+  onCustomCardTextChange: (text: string) => void
+  onCommitCustomBouquet: () => void
+  onOpenCart: () => void
 }
 
-export function CatalogHintCards({ items, onPickSnippet }: CatalogHintCardsProps) {
+export function CatalogHintCards({
+  items,
+  customDraft,
+  customWrappingColor,
+  customCardText,
+  onAddPackageToCart,
+  onAddBudgetRequest,
+  onSaveCustomFlower,
+  onUpdateCustomQty,
+  onRemoveCustomItem,
+  onClearCustomDraft,
+  onCustomWrappingChange,
+  onCustomCardTextChange,
+  onCommitCustomBouquet,
+  onOpenCart,
+}: CatalogHintCardsProps) {
+  const [filter, setFilter] = useState<"ALL" | CatalogItemType>("ALL")
+  const [activePackage, setActivePackage] = useState<CatalogSummaryItem | null>(null)
+  const [activeFlower, setActiveFlower] = useState<CatalogSummaryItem | null>(null)
+
   if (items.length === 0) return null
 
   const packages = items.filter((item) => item.itemType === "PACKAGE")
-  const flowers = items.filter((item) => item.itemType !== "PACKAGE")
+  const centerpieces = items.filter((item) => item.itemType === "CENTERPIECE")
+  const fillers = items.filter((item) => item.itemType === "FILLER")
+  const customFlowers =
+    filter === "CENTERPIECE"
+      ? centerpieces
+      : filter === "FILLER"
+        ? fillers
+        : [...centerpieces, ...fillers]
 
-  return (
-    <Stack gap={3}>
-      <Flex align="center" justify="space-between" wrap="wrap" gap={2}>
-        <Flex align="center" gap={2}>
-          <Flower2 size={16} strokeWidth={1.75} color="#4A5A35" aria-hidden="true" />
-          <Text fontSize="14px" fontWeight="700" color="fg.default">
-            Acuan Katalog Toko
-          </Text>
-        </Flex>
-        <Text fontSize="12px" color="fg.muted">
-          Ketuk item untuk menambahkan ke pesan
+  const showPackages = filter === "ALL" || filter === "PACKAGE"
+  const showCustomSection =
+    filter === "ALL" || filter === "CENTERPIECE" || filter === "FILLER"
+
+  const renderFlowerGrid = (title: string, list: CatalogSummaryItem[]) => {
+    if (list.length === 0) return null
+    return (
+      <Stack gap={3}>
+        <Text
+          fontSize="12px"
+          fontWeight="700"
+          letterSpacing="0.08em"
+          textTransform="uppercase"
+          color="fg.muted"
+        >
+          {title}
         </Text>
-      </Flex>
-
-      {packages.length > 0 && (
-        <SimpleGrid columns={{ base: 2 }} gap={2.5}>
-          {packages.map((pkg) => (
+        <SimpleGrid columns={{ base: 2, sm: 3, md: 4, lg: 3 }} gap={{ base: 3, md: 4 }}>
+          {list.map((flower) => (
             <Button
-              key={pkg.id}
+              key={flower.id}
               type="button"
+              variant="ghost"
               h="auto"
-              minH="58px"
               p={3}
-              bg="status.safe.bg"
-              color="fg.default"
+              display="flex"
+              flexDirection="column"
+              alignItems="center"
+              textAlign="center"
+              bg="bg.surface"
               borderWidth="1px"
               borderColor="border.subtle"
-              borderRadius="card"
-              justifyContent="space-between"
-              textAlign="left"
+              borderRadius="20px"
+              boxShadow="soft"
               whiteSpace="normal"
-              onClick={() => onPickSnippet(buildItemSnippet(pkg))}
+              onClick={() => setActiveFlower(flower)}
               css={{
-                transition: "transform 140ms cubic-bezier(0.23, 1, 0.32, 1), background-color 140ms ease",
-                "&:active": { transform: "scale(0.98)" },
+                transition: "transform 180ms cubic-bezier(0.23, 1, 0.32, 1)",
+                "&:active": { transform: "scale(0.97)" },
                 "@media (hover: hover) and (pointer: fine)": {
-                  "&:hover": { backgroundColor: "#E3EBDA" },
+                  "&:hover": { transform: "translateY(-2px)", borderColor: "#8EA66B" },
                 },
               }}
               _focusVisible={{
@@ -87,130 +136,295 @@ export function CatalogHintCards({ items, onPickSnippet }: CatalogHintCardsProps
                 outlineOffset: "2px",
               }}
             >
-              <Stack gap={0.5} minW={0}>
-                <Flex align="center" gap={1.5} color="status.safe.fg">
-                  <Package size={13} strokeWidth={1.75} aria-hidden="true" />
-                  <Text as="span" fontSize="12px" fontWeight="600">
-                    {ITEM_TYPE_LABEL[pkg.itemType]}
-                  </Text>
-                </Flex>
-                <Text as="span" fontSize="14px" fontWeight="700" color="fg.default">
-                  {pkg.name}
-                </Text>
-                <Text as="span" className="tabular-nums" fontSize="12px" color="fg.muted">
-                  {formatRupiah(pkg.sellingPrice)}
-                </Text>
-              </Stack>
-              <Plus size={16} strokeWidth={1.75} color="#4A5A35" aria-hidden="true" />
+              <Flex
+                boxSize={{ base: "88px", md: "96px" }}
+                borderRadius="full"
+                bg="bg.subtle"
+                borderWidth="2px"
+                borderColor="border.subtle"
+                overflow="hidden"
+                align="center"
+                justify="center"
+                mb={2.5}
+              >
+                {flower.imageUrl ? (
+                  <Image
+                    src={flower.imageUrl}
+                    alt={flower.name}
+                    loading="lazy"
+                    decoding="async"
+                    w="full"
+                    h="full"
+                    objectFit="cover"
+                  />
+                ) : (
+                  <Flower2 size={26} strokeWidth={1.6} color="#4A5A35" aria-hidden="true" />
+                )}
+              </Flex>
+              <Text fontSize="13px" fontWeight="700" color="fg.default" lineHeight="1.25">
+                {flower.name}
+              </Text>
+              <Text fontSize="12px" color="fg.muted" className="tabular-nums" mt={0.5}>
+                {formatCatalogPrice(flower)}
+              </Text>
             </Button>
           ))}
         </SimpleGrid>
-      )}
+      </Stack>
+    )
+  }
 
-      {flowers.length > 0 && (
-        <Box
-          bg="bg.surface"
-          borderWidth="1px"
-          borderColor="border.subtle"
-          borderRadius="card"
-          p={3.5}
+  return (
+    <Stack gap={{ base: 7, md: 9 }}>
+      {/* Editorial centered divider header */}
+      <Flex align="center" gap={{ base: 3, md: 6 }}>
+        <Separator flex={1} borderColor="border.subtle" />
+        <Heading
+          as="h2"
+          fontFamily="display"
+          fontSize={{ base: "18px", md: "22px" }}
+          fontWeight="600"
+          letterSpacing="0.08em"
+          textTransform="uppercase"
+          color="fg.default"
+          textAlign="center"
+          whiteSpace="nowrap"
         >
-          <Flex wrap="wrap" gap={2}>
-            {flowers.map((flower) => (
+          Katalog Buket &amp; Bunga
+        </Heading>
+        <Separator flex={1} borderColor="border.subtle" />
+      </Flex>
+
+      {/* Filter pills + quick budget CTA */}
+      <Flex align="center" justify="space-between" gap={3} wrap="wrap">
+        <Flex align="center" gap={2} wrap="wrap">
+          {FILTER_OPTIONS.map((opt) => {
+            const active = filter === opt.key
+            return (
               <Button
-                key={flower.id}
+                key={opt.key}
                 type="button"
                 size="sm"
-                h="auto"
                 minH="44px"
-                px={3}
-                py={1.5}
+                px={4}
                 rounded="full"
-                bg="bg.subtle"
-                color="fg.default"
+                className={active ? undefined : "glass-btn-light"}
+                bg={active ? "brand.solid" : undefined}
+                color={active ? "white" : "fg.muted"}
                 borderWidth="1px"
-                borderColor="border.subtle"
-                fontWeight="500"
-                onClick={() => onPickSnippet(buildItemSnippet(flower))}
-                css={{
-                  transition: "transform 140ms cubic-bezier(0.23, 1, 0.32, 1), background-color 140ms ease",
-                  "&:active": { transform: "scale(0.97)" },
-                  "@media (hover: hover) and (pointer: fine)": {
-                    "&:hover": { backgroundColor: "#EDF2E4" },
-                  },
-                }}
+                borderColor={active ? "brand.solid" : "border.subtle"}
+                fontWeight="600"
+                onClick={() => setFilter(opt.key)}
+                _hover={{ bg: active ? "brand.solid" : undefined, color: active ? "white" : "fg.default" }}
                 _focusVisible={{
                   outline: "2px solid",
                   outlineColor: "brand.focusRing",
                   outlineOffset: "2px",
                 }}
               >
-                <Flex align="center" gap={1.5}>
-                  <Plus size={12} strokeWidth={2} color="#4A5A35" aria-hidden="true" />
-                  <Text as="span" fontSize="12px" fontWeight="600">
-                    {flower.name}
-                  </Text>
-                  <Text as="span" className="tabular-nums" fontSize="12px" color="fg.muted">
-                    {formatRupiah(flower.sellingPrice)}
-                    {flower.stemsPerPack > 1 ? `/${flower.stemsPerPack} tangkai` : ""}
-                  </Text>
-                </Flex>
+                {opt.label}
               </Button>
-            ))}
+            )
+          })}
+        </Flex>
 
+        <Flex align="center" gap={2} wrap="wrap">
+          {filter === "PACKAGE" && customDraft.length > 0 && (
             <Button
               type="button"
               size="sm"
-              h="auto"
               minH="44px"
-              px={3}
-              py={1.5}
+              px={4}
               rounded="full"
-              bg="status.warn.bg"
-              color="status.warn.fg"
+              className="glass-sage"
+              color="status.safe.fg"
               borderWidth="1px"
-              borderColor="status.warn.border"
-              fontWeight="600"
-              onClick={() =>
-                onPickSnippet("Custom budget Rp80.000, nuansa biru, kartu ucapan gratis")
-              }
+              fontWeight="700"
+              onClick={() => setFilter("CENTERPIECE")}
+            >
+              {customDraft.length} jenis di Rakitan Custom
+            </Button>
+          )}
+          <Button
+            type="button"
+            size="sm"
+            minH="44px"
+            px={4}
+            rounded="full"
+            bg="status.warn.bg"
+            color="status.warn.fg"
+            borderWidth="1px"
+            borderColor="status.warn.border"
+            fontWeight="600"
+            onClick={onAddBudgetRequest}
+          >
+            <Flex align="center" gap={1.5}>
+              <Sparkles size={14} strokeWidth={1.75} aria-hidden="true" />
+              <Text as="span" fontSize="13px">
+                Minta sesuai budget
+              </Text>
+            </Flex>
+          </Button>
+        </Flex>
+      </Flex>
+
+      {/* Ready-to-Order Bouquet Grid */}
+      {showPackages && packages.length > 0 && (
+        <SimpleGrid columns={{ base: 2, md: 3, lg: 4 }} gap={{ base: 4, md: 6 }}>
+          {packages.map((item) => (
+            <Button
+              key={item.id}
+              type="button"
+              variant="ghost"
+              h="auto"
+              p={0}
+              display="flex"
+              flexDirection="column"
+              alignItems="stretch"
+              textAlign="center"
+              borderRadius="20px"
+              whiteSpace="normal"
+              onClick={() => setActivePackage(item)}
               css={{
-                transition: "transform 140ms cubic-bezier(0.23, 1, 0.32, 1)",
-                "&:active": { transform: "scale(0.97)" },
+                transition: "transform 180ms cubic-bezier(0.23, 1, 0.32, 1)",
+                "&:active": { transform: "scale(0.98)" },
+                "@media (hover: hover) and (pointer: fine)": {
+                  "&:hover": { transform: "translateY(-3px)" },
+                },
               }}
+              _hover={{ bg: "transparent" }}
               _focusVisible={{
                 outline: "2px solid",
                 outlineColor: "brand.focusRing",
-                outlineOffset: "2px",
+                outlineOffset: "4px",
               }}
             >
-              <Flex align="center" gap={1.5}>
-                <Sparkles size={12} strokeWidth={1.75} aria-hidden="true" />
-                <Text as="span" fontSize="12px">
-                  Minta sesuai budget
-                </Text>
-              </Flex>
-            </Button>
-          </Flex>
+              <Box
+                aspectRatio="4 / 5"
+                w="full"
+                borderRadius="20px"
+                bg="bg.surface"
+                borderWidth="1px"
+                borderColor="border.subtle"
+                boxShadow="soft"
+                overflow="hidden"
+                display="flex"
+                alignItems="center"
+                justifyContent="center"
+                mb={3}
+              >
+                {item.imageUrl ? (
+                  <Image
+                    src={item.imageUrl}
+                    alt={item.name}
+                    loading="lazy"
+                    decoding="async"
+                    w="full"
+                    h="full"
+                    objectFit="cover"
+                  />
+                ) : (
+                  <Stack align="center" gap={2.5} p={4}>
+                    <Package size={28} strokeWidth={1.6} color="#4A5A35" aria-hidden="true" />
+                    <Text fontSize="11px" fontWeight="600" color="fg.muted">
+                      {CRAFT_TYPE_LABEL[item.craftType]}
+                    </Text>
+                  </Stack>
+                )}
+              </Box>
 
-          <Flex mt={2.5} align="center" gap={2} wrap="wrap">
-            <Badge
-              rounded="full"
-              px={2.5}
-              py={0.5}
-              bg="bg.canvas"
-              color="fg.muted"
-              borderWidth="1px"
-              borderColor="border.subtle"
-              textTransform="none"
-              fontSize="11px"
-              fontWeight="500"
-            >
-              Min. 2 bunga/buket · Jasa &amp; wrapping Rp20.000–Rp30.000 · Kartu ucapan gratis
-            </Badge>
-          </Flex>
-        </Box>
+              <Text
+                fontSize="13px"
+                fontWeight="700"
+                letterSpacing="0.06em"
+                textTransform="uppercase"
+                color="fg.default"
+                lineHeight="1.3"
+              >
+                {item.name}
+              </Text>
+              <Text fontSize="13px" color="fg.muted" className="tabular-nums" mt={0.5}>
+                {formatCatalogPrice(item)}
+              </Text>
+            </Button>
+          ))}
+        </SimpleGrid>
       )}
+
+      {/* Custom Bouquet Builder + Temporary Staging Container */}
+      {showCustomSection && customFlowers.length > 0 && (
+        <Stack id="custom-bouquet" scrollMarginTop="96px" gap={6} pt={showPackages ? 4 : 0}>
+          {showPackages && (
+            <Flex align="center" gap={{ base: 3, md: 6 }}>
+              <Separator flex={1} borderColor="border.subtle" />
+              <Heading
+                as="h3"
+                fontFamily="display"
+                fontSize={{ base: "17px", md: "20px" }}
+                fontWeight="600"
+                letterSpacing="0.06em"
+                textTransform="uppercase"
+                color="fg.default"
+                textAlign="center"
+              >
+                Rakit Custom Bouquet
+              </Heading>
+              <Separator flex={1} borderColor="border.subtle" />
+            </Flex>
+          )}
+
+          <Text textAlign="center" fontSize="13px" color="fg.muted" maxW="60ch" mx="auto">
+            Pilih satu atau banyak bunga beserta warnanya untuk disimpan sementara di{" "}
+            <Text as="span" fontWeight="700" color="fg.default">
+              Rakitan Custom
+            </Text>
+            , lalu tentukan warna wrapping sebelum memasukkannya ke keranjang belanja.
+          </Text>
+
+          <SimpleGrid columns={{ base: 1, lg: 12 }} gap={{ base: 6, lg: 7 }} alignItems="start">
+            <Stack gridColumn={{ lg: "span 7" }} gap={6} minW={0}>
+              {(filter === "ALL" || filter === "CENTERPIECE") &&
+                renderFlowerGrid("Bunga Utama (Centerpiece)", centerpieces)}
+              {(filter === "ALL" || filter === "FILLER") &&
+                renderFlowerGrid("Bunga Pendamping (Filler)", fillers)}
+            </Stack>
+
+            <Box gridColumn={{ lg: "span 5" }} minW={0}>
+              <CustomBouquetTray
+                items={customDraft}
+                wrappingColor={customWrappingColor}
+                cardText={customCardText}
+                onWrappingColorChange={onCustomWrappingChange}
+                onCardTextChange={onCustomCardTextChange}
+                onUpdateQty={onUpdateCustomQty}
+                onRemoveItem={onRemoveCustomItem}
+                onClearAll={onClearCustomDraft}
+                onCommitToOrderDetail={onCommitCustomBouquet}
+                onOpenCart={onOpenCart}
+              />
+            </Box>
+          </SimpleGrid>
+        </Stack>
+      )}
+
+      <Text textAlign="center" fontSize="12px" color="fg.muted">
+        Minimal 2 bunga/buket · Jasa &amp; wrapping Rp20.000–Rp30.000 · Kartu ucapan gratis ·
+        Bisa request jenis bunga di luar katalog
+      </Text>
+
+      <CatalogDetailDialog
+        item={activePackage}
+        open={Boolean(activePackage)}
+        onClose={() => setActivePackage(null)}
+        onAddToCart={onAddPackageToCart}
+      />
+
+      <CustomFlowerDialog
+        item={activeFlower}
+        open={Boolean(activeFlower)}
+        onClose={() => setActiveFlower(null)}
+        onSaveToCustomTray={onSaveCustomFlower}
+      />
     </Stack>
   )
 }

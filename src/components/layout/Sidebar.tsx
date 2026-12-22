@@ -103,7 +103,12 @@ export function Sidebar({
         {WORKSPACE_NAV_ITEMS.map(({ to, label, Icon }) => {
           const showBadge = to === "/admin/approvals" && pendingApprovalCount > 0
           return (
-            <NavLink key={to} to={to} style={{ textDecoration: "none" }}>
+            <NavLink
+              key={to}
+              to={to}
+              aria-label={showBadge ? `${label}, ${pendingApprovalCount} menunggu persetujuan` : label}
+              style={{ textDecoration: "none" }}
+            >
               {({ isActive }) => (
                 <Flex
                   align="center"

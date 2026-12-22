@@ -261,7 +261,8 @@ export function LoginPage() {
                     asChild
                     variant="ghost"
                     size="sm"
-                    minH="40px"
+                    minH="44px"
+                    px={4}
                     rounded="full"
                     color="fg.muted"
                     _hover={{ bg: "bg.subtle", color: "fg.default" }}

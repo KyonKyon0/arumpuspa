@@ -32,6 +32,12 @@ const config = defineConfig({
           subtle: { value: "#F3F5EE" },    // Subtle input/log tint
           line: { value: "#E6E8E0" },      // Soft border/divider
           creamLine: { value: "#E7DC98" }, // Border for buttercream warnings
+          glassLight: { value: "rgba(255, 255, 255, 0.74)" },
+          glassNavDark: { value: "rgba(30, 36, 27, 0.38)" },
+          glassBtnMedia: { value: "rgba(255, 255, 255, 0.16)" },
+          glassBtnLight: { value: "rgba(255, 255, 255, 0.68)" },
+          glassSage: { value: "rgba(237, 242, 228, 0.72)" },
+          glassBackdrop: { value: "rgba(30, 36, 27, 0.34)" },
         },
       },
       radii: {

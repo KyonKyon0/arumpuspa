@@ -8,6 +8,9 @@ import { AppShell } from "./components/layout/AppShell"
 import { KpiRing } from "./components/ui/KpiRing"
 import { StatusBadge } from "./components/ui/StatusBadge"
 import { LoginPage } from "./pages/Login/LoginPage"
+import { LedgerPage } from "./pages/Ledger/LedgerPage"
+import { CartProvider } from "./pages/PublicOrder/cartContext"
+import { PublicCartPage } from "./pages/PublicOrder/PublicCartPage"
 import { PublicOrderPage } from "./pages/PublicOrder/PublicOrderPage"
 
 function AuthLoadingScreen() {
@@ -114,10 +117,13 @@ function WorkspacePlaceholder({ title, phase, description }: WorkspacePlaceholde
 export function AppRouter() {
   return (
     <BrowserRouter>
-      <Routes>
-        {/* Halaman Pembeli (Publik, Tanpa Login) */}
-        <Route path="/" element={<PublicOrderPage />} />
-        <Route path="/order/:storeSlug" element={<PublicOrderPage />} />
+      <CartProvider>
+        <Routes>
+          {/* Halaman Pembeli (Publik, Tanpa Login) — Katalog & Keranjang terpisah */}
+          <Route path="/" element={<PublicOrderPage />} />
+          <Route path="/keranjang" element={<PublicCartPage />} />
+          <Route path="/order/:storeSlug" element={<PublicOrderPage />} />
+          <Route path="/order/:storeSlug/keranjang" element={<PublicCartPage />} />
 
         {/* Login Admin Penjual (1 Toko + 1-Click Demo Login untuk Juri) */}
         <Route path="/admin/login" element={<LoginPage />} />
@@ -155,16 +161,7 @@ export function AppRouter() {
               />
             }
           />
-          <Route
-            path="ledger"
-            element={
-              <WorkspacePlaceholder
-                title="Pembukuan & Slot Produksi"
-                phase="Phase 5 (Hakim)"
-                description="Ringkasan omzet, HPP, belanja restock, Nota PDF, dan kapasitas harian."
-              />
-            }
-          />
+          <Route path="ledger" element={<LedgerPage />} />
         </Route>
 
         {/* Alias kompatibilitas bila ada tautan lama */}
@@ -174,8 +171,9 @@ export function AppRouter() {
         <Route path="/inventory" element={<Navigate to="/admin/inventory" replace />} />
         <Route path="/ledger" element={<Navigate to="/admin/ledger" replace />} />
 
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </CartProvider>
     </BrowserRouter>
   )
 }

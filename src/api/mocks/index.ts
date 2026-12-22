@@ -107,7 +107,22 @@ export async function handleMockRequest<T>(
   }
 
   if (method === "GET" && cleanPath === "/orders") {
-    return { orders: MOCK_ORDERS } as T
+    const query = path.includes("?") ? new URLSearchParams(path.split("?")[1]) : null
+    const statusFilter = query?.get("status")
+    const filtered = statusFilter
+      ? MOCK_ORDERS.filter((o) => o.status === statusFilter)
+      : MOCK_ORDERS
+    return { orders: filtered } as T
+  }
+
+  if (method === "POST" && cleanPath.startsWith("/orders/") && cleanPath.endsWith("/resend-email")) {
+    const orderId = cleanPath.replace("/orders/", "").replace(/\/resend-email$/, "")
+    const order = MOCK_ORDERS.find((o) => o.id === orderId)
+    if (!order) {
+      throw new MockNotFoundError("ORDER_NOT_FOUND", "Pesanan tidak ditemukan.")
+    }
+    order.emailStatus = "SENT"
+    return { orderId: order.id, emailStatus: order.emailStatus } as T
   }
 
   if (method === "GET" && cleanPath.startsWith("/orders/")) {
