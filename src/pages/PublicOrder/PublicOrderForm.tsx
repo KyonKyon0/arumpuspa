@@ -6,6 +6,7 @@ import {
   Field,
   Flex,
   Input,
+  SimpleGrid,
   Stack,
   Text,
   Textarea,
@@ -180,130 +181,134 @@ export function PublicOrderForm({
             </Box>
           )}
 
-          <Field.Root invalid={Boolean(errors.customerName)} required>
-            <Field.Label fontSize="13px" fontWeight="600" color="fg.default">
-              Nama Anda
-            </Field.Label>
-            <Input
-              type="text"
-              autoComplete="name"
-              placeholder="Contoh: Rani Wijaya"
-              value={customerName}
-              onChange={(e) => {
-                setCustomerName(e.target.value)
-                if (errors.customerName) {
-                  setErrors((prev) => ({ ...prev, customerName: undefined }))
-                }
-              }}
-              bg="bg.subtle"
-              borderColor={errors.customerName ? "status.danger.border" : "border.subtle"}
-              borderRadius="input"
-              minH="46px"
-              fontSize={{ base: "16px", md: "14px" }}
-              _focusVisible={{
-                borderColor: "brand.focusRing",
-                boxShadow: "0 0 0 1px #4A5A35",
-              }}
-            />
-            {errors.customerName && (
-              <Field.ErrorText fontSize="12px" color="status.danger.fg">
-                {errors.customerName}
-              </Field.ErrorText>
-            )}
-          </Field.Root>
+          <SimpleGrid columns={{ base: 1, md: 2 }} gap={4}>
+            <Field.Root invalid={Boolean(errors.customerName)} required>
+              <Field.Label fontSize="13px" fontWeight="600" color="fg.default">
+                Nama Anda
+              </Field.Label>
+              <Input
+                type="text"
+                autoComplete="name"
+                placeholder="Contoh: Rani Wijaya"
+                value={customerName}
+                onChange={(e) => {
+                  setCustomerName(e.target.value)
+                  if (errors.customerName) {
+                    setErrors((prev) => ({ ...prev, customerName: undefined }))
+                  }
+                }}
+                bg="bg.subtle"
+                borderColor={errors.customerName ? "status.danger.border" : "border.subtle"}
+                borderRadius="input"
+                minH="46px"
+                fontSize={{ base: "16px", md: "14px" }}
+                _focusVisible={{
+                  borderColor: "brand.focusRing",
+                  boxShadow: "0 0 0 1px #4A5A35",
+                }}
+              />
+              {errors.customerName && (
+                <Field.ErrorText fontSize="12px" color="status.danger.fg">
+                  {errors.customerName}
+                </Field.ErrorText>
+              )}
+            </Field.Root>
 
-          <Field.Root invalid={Boolean(errors.customerEmail)}>
-            <Field.Label fontSize="13px" fontWeight="600" color="fg.default">
-              Email{" "}
-              <Text as="span" fontWeight="400" color="fg.muted">
-                (opsional, untuk Nota PDF)
-              </Text>
-            </Field.Label>
-            <Input
-              type="email"
-              inputMode="email"
-              autoComplete="email"
-              autoCapitalize="none"
-              placeholder="nama@email.com"
-              value={customerEmail}
-              onChange={(e) => {
-                setCustomerEmail(e.target.value)
-                if (errors.customerEmail) {
-                  setErrors((prev) => ({ ...prev, customerEmail: undefined }))
-                }
-              }}
-              bg="bg.subtle"
-              borderColor={errors.customerEmail ? "status.danger.border" : "border.subtle"}
-              borderRadius="input"
-              minH="46px"
-              fontSize={{ base: "16px", md: "14px" }}
-              _focusVisible={{
-                borderColor: "brand.focusRing",
-                boxShadow: "0 0 0 1px #4A5A35",
-              }}
-            />
-            {errors.customerEmail && (
-              <Field.ErrorText fontSize="12px" color="status.danger.fg">
-                {errors.customerEmail}
-              </Field.ErrorText>
-            )}
-          </Field.Root>
+            <Field.Root invalid={Boolean(errors.customerEmail)}>
+              <Field.Label fontSize="13px" fontWeight="600" color="fg.default">
+                Email{" "}
+                <Text as="span" fontWeight="400" color="fg.muted">
+                  (opsional, Nota PDF)
+                </Text>
+              </Field.Label>
+              <Input
+                type="email"
+                inputMode="email"
+                autoComplete="email"
+                autoCapitalize="none"
+                placeholder="nama@email.com"
+                value={customerEmail}
+                onChange={(e) => {
+                  setCustomerEmail(e.target.value)
+                  if (errors.customerEmail) {
+                    setErrors((prev) => ({ ...prev, customerEmail: undefined }))
+                  }
+                }}
+                bg="bg.subtle"
+                borderColor={errors.customerEmail ? "status.danger.border" : "border.subtle"}
+                borderRadius="input"
+                minH="46px"
+                fontSize={{ base: "16px", md: "14px" }}
+                _focusVisible={{
+                  borderColor: "brand.focusRing",
+                  boxShadow: "0 0 0 1px #4A5A35",
+                }}
+              />
+              {errors.customerEmail && (
+                <Field.ErrorText fontSize="12px" color="status.danger.fg">
+                  {errors.customerEmail}
+                </Field.ErrorText>
+              )}
+            </Field.Root>
+          </SimpleGrid>
 
-          <Field.Root>
-            <Field.Label fontSize="13px" fontWeight="600" color="fg.default">
-              WhatsApp / Instagram{" "}
-              <Text as="span" fontWeight="400" color="fg.muted">
-                (opsional)
-              </Text>
-            </Field.Label>
-            <Input
-              type="text"
-              autoCapitalize="none"
-              placeholder="Contoh: @rani.id atau 0812..."
-              value={customerContact}
-              onChange={(e) => setCustomerContact(e.target.value)}
-              bg="bg.subtle"
-              borderColor="border.subtle"
-              borderRadius="input"
-              minH="46px"
-              fontSize={{ base: "16px", md: "14px" }}
-              _focusVisible={{
-                borderColor: "brand.focusRing",
-                boxShadow: "0 0 0 1px #4A5A35",
-              }}
-            />
-          </Field.Root>
+          <SimpleGrid columns={{ base: 1, md: 2 }} gap={4}>
+            <Field.Root>
+              <Field.Label fontSize="13px" fontWeight="600" color="fg.default">
+                WhatsApp / Instagram{" "}
+                <Text as="span" fontWeight="400" color="fg.muted">
+                  (opsional)
+                </Text>
+              </Field.Label>
+              <Input
+                type="text"
+                autoCapitalize="none"
+                placeholder="Contoh: @rani.id atau 0812..."
+                value={customerContact}
+                onChange={(e) => setCustomerContact(e.target.value)}
+                bg="bg.subtle"
+                borderColor="border.subtle"
+                borderRadius="input"
+                minH="46px"
+                fontSize={{ base: "16px", md: "14px" }}
+                _focusVisible={{
+                  borderColor: "brand.focusRing",
+                  boxShadow: "0 0 0 1px #4A5A35",
+                }}
+              />
+            </Field.Root>
 
-          <Field.Root invalid={Boolean(errors.pickupDatetime)} required>
-            <Field.Label fontSize="13px" fontWeight="600" color="fg.default">
-              Tanggal &amp; Jam Pengambilan
-            </Field.Label>
-            <Input
-              type="datetime-local"
-              value={pickupDatetime}
-              onChange={(e) => {
-                setPickupDatetime(e.target.value)
-                if (errors.pickupDatetime) {
-                  setErrors((prev) => ({ ...prev, pickupDatetime: undefined }))
-                }
-              }}
-              bg="bg.subtle"
-              borderColor={errors.pickupDatetime ? "status.danger.border" : "border.subtle"}
-              borderRadius="input"
-              minH="46px"
-              fontSize={{ base: "16px", md: "14px" }}
-              className="tabular-nums"
-              _focusVisible={{
-                borderColor: "brand.focusRing",
-                boxShadow: "0 0 0 1px #4A5A35",
-              }}
-            />
-            {errors.pickupDatetime && (
-              <Field.ErrorText fontSize="12px" color="status.danger.fg">
-                {errors.pickupDatetime}
-              </Field.ErrorText>
-            )}
-          </Field.Root>
+            <Field.Root invalid={Boolean(errors.pickupDatetime)} required>
+              <Field.Label fontSize="13px" fontWeight="600" color="fg.default">
+                Tanggal &amp; Jam Pengambilan
+              </Field.Label>
+              <Input
+                type="datetime-local"
+                value={pickupDatetime}
+                onChange={(e) => {
+                  setPickupDatetime(e.target.value)
+                  if (errors.pickupDatetime) {
+                    setErrors((prev) => ({ ...prev, pickupDatetime: undefined }))
+                  }
+                }}
+                bg="bg.subtle"
+                borderColor={errors.pickupDatetime ? "status.danger.border" : "border.subtle"}
+                borderRadius="input"
+                minH="46px"
+                fontSize={{ base: "16px", md: "14px" }}
+                className="tabular-nums"
+                _focusVisible={{
+                  borderColor: "brand.focusRing",
+                  boxShadow: "0 0 0 1px #4A5A35",
+                }}
+              />
+              {errors.pickupDatetime && (
+                <Field.ErrorText fontSize="12px" color="status.danger.fg">
+                  {errors.pickupDatetime}
+                </Field.ErrorText>
+              )}
+            </Field.Root>
+          </SimpleGrid>
 
           <Field.Root invalid={Boolean(errors.rawMessage)} required>
             <Field.Label fontSize="13px" fontWeight="600" color="fg.default">
