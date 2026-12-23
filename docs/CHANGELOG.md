@@ -147,3 +147,9 @@
 - **What & Why:** Membatalkan untrack `.agents/` dan `skills-lock.json` (Opsi 3 keputusan PM) agar saat anggota tim menjalankan `git pull`, folder skill AI lokal mereka tidak ikut terhapus otomatis. Aturan ignore untuk cache lokal AI (`.claude/`, `.cursor/`, `.codex/`, `.gemini/`, `.antigravity/`, `.windsurf/`, `.aider*`, `.mcp.json`, dll.) serta secrets/build/DB/OS tetap dipertahankan di `.gitignore`.
 - **Verification:** `git reset -q HEAD -- .agents skills-lock.json` memulihkan tracking 5.098 file `.agents/` + `skills-lock.json`; `git status -s` hanya menampilkan `.gitignore` dan `docs/CHANGELOG.md`.
 - **Files:** `.gitignore`, `docs/CHANGELOG.md`
+
+## 2026-12-23 · DOCS-PM-README · Owner: Ridho
+- **Category:** Docs
+- **What & Why:** Memperbarui `README.md` dari stub satu baris menjadi halaman overview ringkas dengan logo resmi Arumpuspa (`<picture>` dark/light), tagline, ringkasan masalah & alur 4 langkah, badge/logo tech stack yang terverifikasi di Simple Icons & `package.json`, serta tautan ke dokumentasi inti di `docs/`.
+- **Verification:** Seluruh versi dependensi cocok dengan `package.json`; seluruh slug logo Simple Icons (`vite`, `react`, `typescript`, `chakraui`, `framer`, `lucide`, `reactrouter`, `reactquery`, `hono`, `zod`, `turso`, `drizzle`, `vercel`, `resend`) terverifikasi HTTP `200`; `groq`, `imagekit`, `pdfkit` tanpa logo eksternal agar tidak broken image.
+- **Files:** `README.md`, `docs/CHANGELOG.md`
