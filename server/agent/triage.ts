@@ -56,24 +56,20 @@ export async function runTriage(
   })
 
   const stepLog: AgentStepLog = {
-    id: `triage-${Date.now()}`,
-    stage: "triage",
-    title:
-      data.classification === "ORDER_REQUEST"
-        ? "Triage: Permintaan pesanan terdeteksi"
-        : "Triage: Sapaan / pertanyaan umum (FAQ)",
-    status: telemetry.usedFallback ? "WARNING" : "DONE",
+    stage: "TRIAGE",
     model: telemetry.model,
-    usedFallback: telemetry.usedFallback,
-    durationMs: telemetry.durationMs,
-    summary: `${data.classification} (${Math.round(data.confidence * 100)}%) · ${data.reason}`,
-    details: {
-      detectedIntent: data.detectedIntent,
+    input: { messageLength: rawMessage.trim().length },
+    output: {
+      classification: data.classification,
       confidence: data.confidence,
+      detectedIntent: data.detectedIntent,
+      reason: data.reason,
       isUrgent: data.isUrgent ?? false,
+      usedFallback: telemetry.usedFallback,
       ...(telemetry.primaryErrorCode ? { primaryErrorCode: telemetry.primaryErrorCode } : {}),
     },
-    timestamp: new Date().toISOString(),
+    durationMs: telemetry.durationMs,
+    status: telemetry.usedFallback ? "WARNING" : "DONE",
   }
 
   return { result: data, stepLog, telemetry }

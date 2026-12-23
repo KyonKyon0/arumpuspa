@@ -70,7 +70,7 @@
   - **Dependencies:** None.
   - **Files:** None committed (local `.env` only).
   - **Scope:** XS · **Skills:** `planning-and-task-breakdown`
-- [/] **P0-D4-2:** Define `AgentToolDeps` interface (`server/agent/contracts.ts`) + in-memory `server/stubs/mockDeps.ts` + QA checklist `tests/qa/checklist.md` (`TS-01`–`TS-12`). (`Owner: Ridho` · `2026-12-23` · `contracts.ts` selesai & `tsc` hijau; menunggu `mockDeps.ts` & `tests/qa/checklist.md`.)
+- [x] **P0-D4-2:** Define `AgentToolDeps` interface (`server/agent/contracts.ts`) + in-memory `server/stubs/mockDeps.ts` + QA checklist `tests/qa/checklist.md` (`TS-01`–`TS-12`). (`Owner: Ridho` · `2026-12-23` · Aligned ke `AgentStepLogDTO` Hana; `mockDeps.ts` cocok fixture `ord_pending_02_margin` (`HPP Rp36.500`, margin `27%`); `npx tsc --noEmit` exit 0.)
   - **Acceptance criteria:** D4 can run/test entire agent pipeline against `mockDeps` without DB access; checklist maps all 12 TS scenarios.
   - **Verification:** `npx tsc --noEmit` passes.
   - **Dependencies:** None (align with `06-spec.md` §5 & §13).
@@ -261,13 +261,13 @@
 - **DoD P3 — D3:** `agentDeps` & `orderIntake` nyata terhubung Turso + domain deterministik; `publicOrders` terhubung agent pipeline.
 
 ### D4
-- [ ] **P3-D4-1:** Implement `server/agent/tools.ts` (6–7 deterministic tool wrappers with Zod input/output schemas) & `server/agent/composer.ts` (Stage 3 DM/WA reply & restock summary).
+- [x] **P3-D4-1:** Implement `server/agent/tools.ts` (6–7 deterministic tool wrappers with Zod input/output schemas) & `server/agent/composer.ts` (Stage 3 DM/WA reply & restock summary). (`Owner: Ridho` · `2026-12-23` · 6 tool deterministik + filter `BUYER_FACING_WARNING_CODES` agar warning internal stok/margin tidak bocor ke pembeli; `npx tsc --noEmit` exit 0.)
   - **Acceptance criteria:** All numbers originate from `deps.runDomainRules`; reply copy is warm, concise Bahasa Indonesia with no AI clichés.
   - **Verification:** `npx tsc --noEmit` & mocked composer tests.
   - **Dependencies:** P1-D4-1.
   - **Files:** `server/agent/tools.ts`, `server/agent/composer.ts`
   - **Scope:** Small (2 files) · **Skills:** `api-and-interface-design`, `antislop-copywriting`
-- [ ] **P3-D4-2:** Implement `server/agent/orchestrator.ts` (adaptive tool loop + fallback `openai/gpt-oss-120b`), `server/agent/runner.ts`, & `server/routes/webhooks.ts` (`POST /api/webhooks/chat-intake`).
+- [x] **P3-D4-2:** Implement `server/agent/orchestrator.ts` (adaptive tool loop + fallback `openai/gpt-oss-120b`), `server/agent/runner.ts`, & `server/routes/webhooks.ts` (`POST /api/webhooks/chat-intake`). (`Owner: Ridho` · `2026-12-23` · Unit `orchestrator.test.ts` 4/4 pass, total 17/17 pass; live smoke test Groq Preset 1 & Non-Catalog PASS di atas `mockDeps`. Mount ke `server/app.ts` & swap `agentDeps` menunggu Oscar.)
   - **Acceptance criteria:** Accepts seller JWT or `x-webhook-secret`; FAQ stops at `FAQ_CLOSED` (no `orders` row); triggers substitution tool when stock short; logs model + `ms` + warnings.
   - **Verification:** `tests/agent/orchestrator.test.ts` covers `TS-04`, `TS-05`, `TS-06`, `TS-07`, `TS-12`.
   - **Dependencies:** P3-D4-1, P1-D4-2.

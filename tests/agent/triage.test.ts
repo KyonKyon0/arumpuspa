@@ -56,7 +56,7 @@ describe("runTriage", () => {
     assert.equal(result.classification, "FAQ_GREETING")
     assert.equal(result.confidence, 0.96)
     assert.equal(stepLog.status, "DONE")
-    assert.equal(stepLog.stage, "triage")
+    assert.equal(stepLog.stage, "TRIAGE")
     assert.equal(telemetry.usedFallback, false)
   })
 
@@ -79,7 +79,7 @@ describe("runTriage", () => {
 
     assert.equal(result.classification, "ORDER_REQUEST")
     assert.equal(stepLog.status, "WARNING")
-    assert.equal(stepLog.usedFallback, true)
+    assert.equal((stepLog.output as { usedFallback?: boolean })?.usedFallback, true)
     assert.equal(telemetry.model, "openai/gpt-oss-120b")
   })
 })

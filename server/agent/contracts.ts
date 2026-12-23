@@ -10,6 +10,8 @@ import type {
 
 export type AgentStage = "triage" | "orchestrator" | "composer"
 
+export type AgentLogStage = "TRIAGE" | "ORCHESTRATOR" | "TOOL" | "COMPOSER"
+
 export type AgentStepStatus = "RUNNING" | "DONE" | "WARNING" | "LOCKED" | "FAILED"
 
 export interface AgentTelemetry {
@@ -21,18 +23,18 @@ export interface AgentTelemetry {
   primaryErrorCode?: string
 }
 
+/**
+ * Matches frontend `AgentStepLogDTO` in `src/api/types.ts` so backend
+ * reasoning logs render directly inside Hana's `AgentReasoningLogPanel`.
+ */
 export interface AgentStepLog {
-  id: string
-  stage: AgentStage
+  stage: AgentLogStage
+  model?: string
   toolName?: string
-  title: string
-  status: AgentStepStatus
-  model: string
-  usedFallback?: boolean
+  input?: unknown
+  output?: unknown
   durationMs: number
-  summary: string
-  details?: unknown
-  timestamp: string
+  status: AgentStepStatus
 }
 
 export interface AgentWarning {
