@@ -64,7 +64,7 @@
 - **DoD P0 — D3:** `.gitignore` & config repo hijau, `shared/` ter-merge, 10 tabel Turso dev aktif, `/api/health` = `200`.
 
 ### D4 — AI Agent, PDF/Email, QA & Deliverables
-- [/] **P0-D4-1:** Verify external sandbox keys (Groq models, ImageKit, Resend domain status) & record open decision for email domain. (`Owner: Ridho` · `2026-12-23` · Groq live OK (`gpt-oss-20b/120b`, `qwen3.8-27b`); ImageKit upload/delete live OK tapi CDN GET `404 ENOENT` perlu cek dashboard; Resend pending.)
+- [/] **P0-D4-1:** Verify external sandbox keys (Groq models, ImageKit) & coordinate Resend domain decision. (`Owner: Ridho` · `2026-12-23` · Groq live OK (`gpt-oss-20b/120b`, `qwen3.8-27b`); ImageKit upload/delete live OK tapi CDN GET `404 ENOENT` perlu cek dashboard. Domain Resend dialihkan ke Oscar/`P2-D3-3`.)
   - **Acceptance criteria:** Confirmation log saved locally (NO keys committed); Resend custom domain plan decided.
   - **Verification:** Test connectivity script returns OK locally without printing secrets.
   - **Dependencies:** None.
@@ -206,22 +206,28 @@
   - **Dependencies:** P1-D3-1.
   - **Files:** `server/middleware/rateLimit.ts`, `server/routes/publicOrders.ts`
   - **Scope:** Small (2 files) · **Skills:** `api-and-interface-design`, `code-review-and-quality`
-- **DoD P2 — D3:** API `/materials`, `/catalog`, dan `/public/stores/:slug/*` terisolasi `store_id`, stok desimal akurat, rate limit aktif.
+- [ ] **P2-D3-3:** Build `server/services/mailer.ts` (`resend` with PDF Buffer attachment + ImageKit URL link + isolated error status `SENT`/`FAILED`/`SKIPPED_NO_EMAIL`) & handle Resend domain verification. (`Owner: Oscar` · dialihkan dari Ridho `P2-D4-2`, `2026-12-23`.)
+  - **Acceptance criteria:** Email failures return structured `{ status: 'FAILED' }` instead of crashing; empty email returns `SKIPPED_NO_EMAIL`; zero `RESEND_API_KEY` logging.
+  - **Verification:** `tests/services/mailer.test.ts` tests success, failure, and missing-email paths.
+  - **Dependencies:** `P2-D4-1` (`pdfInvoice.ts` selesai).
+  - **Files:** `server/services/mailer.ts`, `tests/services/mailer.test.ts`
+  - **Scope:** Small (2 files) · **Skills:** `api-and-interface-design`, `antislop-copywriting`, `code-review-and-quality`
+- **DoD P2 — D3:** API `/materials`, `/catalog`, `/public/stores/:slug/*` terisolasi `store_id`, stok desimal akurat, rate limit aktif, serta `mailer.ts` Resend siap pakai.
 
 ### D4
-- [ ] **P2-D4-1:** Build `server/services/pdfInvoice.ts` (`pdfkit` → `Buffer` Nota PDF Soft Garden format).
+- [x] **P2-D4-1:** Build `server/services/pdfInvoice.ts` (`pdfkit` → `Buffer` Nota PDF Soft Garden format). (`Owner: Ridho` · `2026-12-23` · `pdfInvoice.ts` `311` baris, slot opsional `paymentSimulationUrl` ADR-002 siap; `tests/services/pdfInvoice.test.ts` 2/2 pass; visual PDF A4 diverifikasi rapi.)
   - **Acceptance criteria:** Renders store name, `orderCode`, pickup datetime, buyer name, items, card text, total, payment status, pickup notes; readable with no broken glyphs.
   - **Verification:** Generate sample PDF & open visually to verify layout & numbers.
   - **Dependencies:** P0-D4-2 (uses typed invoice input).
-  - **Files:** `server/services/pdfInvoice.ts`
-  - **Scope:** Small (1 file) · **Skills:** `api-and-interface-design`, `antislop-copywriting`
-- [/] **P2-D4-2:** Build `server/services/imagekit.ts` (`@imagekit/nodejs` `toFile` upload) & `server/services/mailer.ts` (`resend` with PDF Buffer + link) with isolated error handling. (`Owner: Ridho` · `2026-12-23` · `imagekit.ts` selesai & `tests/services/imagekit.test.ts` 5/5 pass; `mailer.ts` & live test ImageKit pending.)
-  - **Acceptance criteria:** Upload/email failures return structured `{ status: 'FAILED' }` instead of crashing; empty email returns `SKIPPED_NO_EMAIL`; zero secret logging.
-  - **Verification:** `tests/services/pdfMailer.test.ts` tests success & failure paths.
-  - **Dependencies:** P2-D4-1.
-  - **Files:** `server/services/imagekit.ts`, `server/services/mailer.ts`, `tests/services/pdfMailer.test.ts`
-  - **Scope:** Small (3 files) · **Skills:** `api-and-interface-design`, `code-review-and-quality`
-- **DoD P2 — D4:** PDF Nota, upload ImageKit, dan mailer Resend siap pakai, error terisolasi, copy email natural.
+  - **Files:** `server/services/pdfInvoice.ts`, `tests/services/pdfInvoice.test.ts`
+  - **Scope:** Small (2 files) · **Skills:** `api-and-interface-design`, `antislop-copywriting`
+- [x] **P2-D4-2:** Build `server/services/imagekit.ts` (`@imagekit/nodejs` `toFile` upload) with isolated error handling. (`Owner: Ridho` · `2026-12-23` · `imagekit.ts` & `tests/services/imagekit.test.ts` 5/5 pass; upload/delete live OK, CDN `404 ENOENT` dipantau di `P0-D4-1`; bagian Resend `mailer.ts` dialihkan ke Oscar/`P2-D3-3`.)
+  - **Acceptance criteria:** Upload failures return structured `{ ok: false, status: 'MISSING_CONFIG' | 'FAILED' }` instead of crashing; zero secret logging.
+  - **Verification:** `tests/services/imagekit.test.ts` tests success & failure paths.
+  - **Dependencies:** None.
+  - **Files:** `server/services/imagekit.ts`, `tests/services/imagekit.test.ts`
+  - **Scope:** Small (2 files) · **Skills:** `api-and-interface-design`, `code-review-and-quality`
+- **DoD P2 — D4:** PDF Nota & upload ImageKit siap pakai dengan error terisolasi; `mailer.ts` dialihkan ke Oscar (`P2-D3-3`).
 
 ### Checkpoint P2: Inventory & Public Order
 - [ ] **TS-02 PASS:** Decimal stock `3.5` & quick opname `LOW_STOCK`.
@@ -434,7 +440,7 @@
 - **DoD P6 — D3:** Prod Vercel live & stabil, security + modularity audit 100% bersih.
 
 ### D4
-- [ ] **P6-D4-1:** Execute full `TS-01`–`TS-12` on **production URL** (desktop + mobile), verify Resend domain & real external inbox delivery, verify Groq fallback (`TS-12`), record evidence in `tests/qa/results.md`.
+- [ ] **P6-D4-1:** Execute full `TS-01`–`TS-12` on **production URL** (desktop + mobile), verify Groq fallback (`TS-12`), record evidence in `tests/qa/results.md` *(Resend domain & external inbox check dialihkan ke Oscar / `P6-D3-1`)*.
   - **Acceptance criteria:** 12/12 `TS` scenarios marked PASS (with screenshot/log notes); real external email test documented.
   - **Verification:** Peer-checked QA sign-off.
   - **Dependencies:** P6-D3-1.
