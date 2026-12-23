@@ -38,12 +38,14 @@ export function KpiRingsBar({ pricing }: KpiRingsBarProps) {
           valueText={formatPercent(pricing.marginPct, 0)}
           caption={`Target toko ${pricing.targetMarginPct}%`}
           tone={marginTone}
+          delay={0}
         />
         <KpiRing
           label="Kesiapan Stok"
           value={pricing.stockReadyPct}
           caption="Termasuk buffer 15%"
           tone={stockTone}
+          delay={0.08}
         />
         <KpiRing
           label="Beban Slot Hari Ambil"
@@ -54,6 +56,7 @@ export function KpiRingsBar({ pricing }: KpiRingsBarProps) {
               : "Slot masih tersedia"
           }
           tone={slotTone}
+          delay={0.16}
         />
       </SimpleGrid>
     </Box>

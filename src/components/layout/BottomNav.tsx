@@ -1,6 +1,9 @@
 import { Badge, Box, Flex, Text } from "@chakra-ui/react"
+import { motion } from "motion/react"
 import { NavLink } from "react-router-dom"
 import { WORKSPACE_NAV_ITEMS } from "./Sidebar"
+
+const MotionBox = motion.create(Box)
 
 export interface BottomNavProps {
   pendingApprovalCount: number
@@ -44,16 +47,34 @@ export function BottomNav({ pendingApprovalCount }: BottomNavProps) {
                   minH="48px"
                   px={{ base: 2.5, sm: 3.5 }}
                   borderRadius="pill"
-                  bg={isActive ? "status.safe.bg" : "transparent"}
                   color={isActive ? "status.safe.fg" : "fg.muted"}
                   css={{
                     transition:
-                      "background-color 150ms cubic-bezier(0.23, 1, 0.32, 1), transform 140ms cubic-bezier(0.23, 1, 0.32, 1)",
+                      "color 150ms cubic-bezier(0.23, 1, 0.32, 1), transform 140ms cubic-bezier(0.23, 1, 0.32, 1)",
                     "&:active": { transform: "scale(0.95)" },
                   }}
                 >
-                  <Icon size={20} strokeWidth={1.75} aria-hidden="true" />
-                  <Text fontSize="11px" fontWeight={isActive ? "700" : "500"} lineHeight="1.2">
+                  {isActive && (
+                    <MotionBox
+                      layoutId="admin-bottom-nav-pill"
+                      position="absolute"
+                      inset={0}
+                      borderRadius="pill"
+                      bg="status.safe.bg"
+                      transition={{ type: "spring", duration: 0.38, bounce: 0.16 }}
+                      zIndex={0}
+                    />
+                  )}
+                  <Box position="relative" zIndex={1}>
+                    <Icon size={20} strokeWidth={1.75} aria-hidden="true" />
+                  </Box>
+                  <Text
+                    position="relative"
+                    zIndex={1}
+                    fontSize="11px"
+                    fontWeight={isActive ? "700" : "500"}
+                    lineHeight="1.2"
+                  >
                     {mobileLabel}
                   </Text>
                   {showBadge && (

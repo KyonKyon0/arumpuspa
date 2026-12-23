@@ -267,3 +267,13 @@
   - Menambahkan bagian akordeon **Pertanyaan Umum (FAQ)** (`PublicFaqSection.tsx`, 5 pertanyaan inti seputar cara pesan, verifikasi stok penjual, Nota PDF & QR pembayaran, perbedaan custom vs budget, serta kartu ucapan gratis & request di luar katalog) tepat di atas footer pada halaman Katalog, serta menambahkan daftar tautan cepat bagian halaman (**Katalog Buket & Bunga**, **Rakit Custom Bouquet**, **Request Sesuai Budget**, **Pertanyaan Umum (FAQ)**) di sisi kanan `PublicFooter.tsx` yang berfungsi mulus dari halaman Katalog maupun Keranjang.
 - **Verification:** `npx tsc --noEmit && npm run build` lulus (`7.39s`, exit `0`); seluruh file di `src/` tetap `< 500` baris.
 - **Files:** `src/pages/PublicOrder/{BudgetRequestSection,PublicFaqSection,PublicFooter,PublicOrderPage,PublicCartPage,CatalogHintCards,CustomBouquetTray,cartContext}.tsx`, `src/components/layout/DashboardTopbar.tsx`, `docs/CHANGELOG.md`
+
+## 2026-12-24 · P6-D1-1 (Admin Page Transitions & Animated KPI Rings) · Owner: Hakim
+- **Category:** Changed
+- **What & Why:** Menambahkan animasi Motion yang halus, cepat, dan menghormati `useReducedMotion()` pada seluruh dashboard admin agar perpindahan antar halaman dan angka KPI tidak terasa kaku:
+  - `KpiRing.tsx` & `KpiRingsBar.tsx`: Mengganti ring statis dengan SVG `motion.circle` (`pathLength` spring sweep dari `0` ke nilai target + sinkron *count-up* persentase + posisi angka tepat di tengah lingkaran) dengan *stagger* `0 / 0.08 / 0.16s`.
+  - `AppShell.tsx` & `DashboardTopbar.tsx`: Membungkus `useOutlet()` dan judul topbar dengan `AnimatePresence mode="wait"` (key `location.pathname`, GPU-only `transform`/`opacity` `0.18–0.20s` `cubic-bezier(0.23, 1, 0.32, 1)`).
+  - `BottomNav.tsx` & `SummaryMetricCards.tsx`: Menambahkan *sliding spring active pill* (`layoutId="admin-bottom-nav-pill"`) pada navigasi bawah mobile dan *staggered entrance* (`idx * 0.05s`) pada 4 kartu KPI Pembukuan.
+  - `CatalogGrid.tsx`: Menambahkan fitur pratinjau foto diperbesar (*lightbox* `Dialog` dengan `objectFit="contain"` + pill kaca `Lihat Foto` di sudut gambar) pada tab **Katalog Buket** di `/admin/inventory`, dinamis membaca `item.imageUrl` sehingga langsung kompatibel dengan URL foto dari database/ImageKit.
+- **Verification:** `npx tsc --noEmit && npm run build` lulus (`10.39s`, exit `0`); seluruh file di `src/` `< 500` baris.
+- **Files:** `src/components/ui/KpiRing.tsx`, `src/components/approvals/KpiRingsBar.tsx`, `src/components/layout/{AppShell,DashboardTopbar,BottomNav}.tsx`, `src/pages/Ledger/SummaryMetricCards.tsx`, `src/components/inventory/CatalogGrid.tsx`, `docs/CHANGELOG.md`

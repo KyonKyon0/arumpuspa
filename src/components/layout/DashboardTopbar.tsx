@@ -1,8 +1,11 @@
-import { Button, Flex, Heading, Stack, Text } from "@chakra-ui/react"
+import { Box, Button, Flex, Heading, Stack, Text } from "@chakra-ui/react"
 import { Calendar, Store } from "lucide-react"
+import { AnimatePresence, motion, useReducedMotion } from "motion/react"
 import { Link as RouterLink, useLocation } from "react-router-dom"
 import type { StoreDTO, UserDTO } from "../../api/types"
 import { DefaultAvatar } from "../ui/DefaultAvatar"
+
+const MotionBox = motion.create(Box)
 
 const ROUTE_META: Record<string, { title: string; subtitle: string }> = {
   "/admin/inbox": {
@@ -43,6 +46,7 @@ export function DashboardTopbar({
   pendingApprovalCount,
 }: DashboardTopbarProps) {
   const location = useLocation()
+  const prefersReducedMotion = useReducedMotion()
   const meta = ROUTE_META[location.pathname] ?? {
     title: store.name,
     subtitle: "Ruang kerja operasional penjual",
@@ -62,21 +66,36 @@ export function DashboardTopbar({
       gap={4}
       mb={6}
     >
-      <Stack gap={0.5} minW={0}>
-        <Heading
-          as="h1"
-          fontSize="26px"
-          fontWeight="700"
-          letterSpacing="-0.02em"
-          lineHeight="1.2"
-          color="fg.default"
-        >
-          {meta.title}
-        </Heading>
-        <Text fontSize="13px" color="fg.muted" truncate>
-          {meta.subtitle} · {queueHint}
-        </Text>
-      </Stack>
+      <Box minW={0} flex={1}>
+        <AnimatePresence mode="wait" initial={false}>
+          <MotionBox
+            key={location.pathname}
+            initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
+            animate={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
+            transition={{
+              duration: prefersReducedMotion ? 0.1 : 0.18,
+              ease: [0.23, 1, 0.32, 1],
+            }}
+          >
+            <Stack gap={0.5} minW={0}>
+              <Heading
+                as="h1"
+                fontSize="26px"
+                fontWeight="700"
+                letterSpacing="-0.02em"
+                lineHeight="1.2"
+                color="fg.default"
+              >
+                {meta.title}
+              </Heading>
+              <Text fontSize="13px" color="fg.muted" truncate>
+                {meta.subtitle} · {queueHint}
+              </Text>
+            </Stack>
+          </MotionBox>
+        </AnimatePresence>
+      </Box>
 
       <Flex align="center" gap={2.5} flexShrink={0}>
         <Flex

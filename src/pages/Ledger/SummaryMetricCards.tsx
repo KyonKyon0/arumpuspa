@@ -1,4 +1,5 @@
 import { Badge, Box, Flex, SimpleGrid, Skeleton, Stack, Text } from "@chakra-ui/react"
+import { motion } from "motion/react"
 import {
   PackageMinus,
   ShoppingBag,
@@ -8,6 +9,8 @@ import {
   type LucideIcon,
 } from "lucide-react"
 import { formatPercent, formatRupiah } from "../../utils/format"
+
+const MotionBox = motion.create(Box)
 
 export interface SummaryMetricCardsProps {
   revenue: number
@@ -128,11 +131,18 @@ export function SummaryMetricCards({
 
   return (
     <SimpleGrid columns={{ base: 2, xl: 4 }} gap={{ base: 3, md: 4 }}>
-      {metrics.map(({ key, label, value, helper, chipText, Icon, tone }) => {
+      {metrics.map(({ key, label, value, helper, chipText, Icon, tone }, idx) => {
         const style = TONE_STYLES[tone]
         return (
-          <Box
+          <MotionBox
             key={key}
+            initial={{ opacity: 0, y: 10, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{
+              duration: 0.28,
+              delay: idx * 0.05,
+              ease: [0.23, 1, 0.32, 1],
+            }}
             className="glass-dash-pane"
             borderRadius={{ base: "18px", md: "22px" }}
             p={{ base: 3.5, md: 5 }}
@@ -202,7 +212,7 @@ export function SummaryMetricCards({
                 {helper}
               </Text>
             </Stack>
-          </Box>
+          </MotionBox>
         )
       })}
     </SimpleGrid>

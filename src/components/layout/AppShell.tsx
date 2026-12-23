@@ -1,12 +1,15 @@
 import { Box, Button, Flex, Image, Stack, Text } from "@chakra-ui/react"
 import { LogOut, Store } from "lucide-react"
-import { Link as RouterLink, Outlet, useNavigate } from "react-router-dom"
+import { AnimatePresence, motion, useReducedMotion } from "motion/react"
+import { Link as RouterLink, useLocation, useNavigate, useOutlet } from "react-router-dom"
 import { useLogout } from "../../api/hooks/auth"
 import type { StoreDTO, UserDTO } from "../../api/types"
 import { BottomNav } from "./BottomNav"
 import { DashboardTopbar } from "./DashboardTopbar"
 import { ResetDemoDialog } from "./ResetDemoDialog"
 import { Sidebar } from "./Sidebar"
+
+const MotionBox = motion.create(Box)
 
 export interface AppShellProps {
   store: StoreDTO
@@ -16,6 +19,9 @@ export interface AppShellProps {
 
 export function AppShell({ store, user, pendingApprovalCount = 0 }: AppShellProps) {
   const navigate = useNavigate()
+  const location = useLocation()
+  const prefersReducedMotion = useReducedMotion()
+  const outlet = useOutlet({ store, user })
   const logout = useLogout()
 
   const handleLogout = () => {
@@ -114,7 +120,21 @@ export function AppShell({ store, user, pendingApprovalCount = 0 }: AppShellProp
             user={user}
             pendingApprovalCount={pendingApprovalCount}
           />
-          <Outlet context={{ store, user }} />
+          <AnimatePresence mode="wait" initial={false}>
+            <MotionBox
+              key={location.pathname}
+              initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
+              animate={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+              transition={{
+                duration: prefersReducedMotion ? 0.12 : 0.2,
+                ease: [0.23, 1, 0.32, 1],
+              }}
+              style={{ willChange: "transform, opacity" }}
+            >
+              {outlet}
+            </MotionBox>
+          </AnimatePresence>
         </Box>
       </Flex>
 
