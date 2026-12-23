@@ -128,3 +128,22 @@
 - **What & Why:** Menghapus tombol **Salin Link Bio** dari `Sidebar.tsx` dan ikon salin link di header mobile `AppShell.tsx` (beserta prop/handler `onCopyOrderLink` yang tidak lagi digunakan) agar navigasi dashboard admin lebih ringkas; tautan ke toko tetap tersedia lewat tombol **Lihat Toko** di `DashboardTopbar.tsx`.
 - **Verification:** `npx tsc --noEmit && vite build` lulus.
 - **Files:** `src/components/layout/Sidebar.tsx`, `src/components/layout/AppShell.tsx`, `docs/CHANGELOG.md`
+
+## 2026-12-23 · CHORE-PM-GITIGNORE · Owner: Ridho
+- **Category:** Changed / Docs
+- **What & Why:** Merapikan `.gitignore` agar artefak tidak penting dan file sensitif tidak ikut ter-push (cache build/TS/test, secrets `.pem`/`.key`/`.dev.vars`, scratch SQLite/Turso `*.db`/`*.sqlite*`, log, file temp/PDF tes, sampah OS/IDE seperti `.vscode/*` & `.idea/`, serta cache lokal AI `.claude/`/`.cursor/`/`.codex/`/`.gemini/`/`.antigravity/`). Folder `.agents/` belum di-untrack karena masih aktif dirujuk tim dan memerlukan konfirmasi terpisah.
+- **Verification:** `git status -s` & `git check-ignore -v` pada contoh pola sensitif/cache (`.env`, `local.db`, `*.log`, `tmp/x`, `.vscode/settings.json`).
+- **Files:** `.gitignore`, `docs/CHANGELOG.md`
+
+## 2026-12-23 · CHORE-PM-UNTRACK-VIBECODING · Owner: Ridho
+- **Category:** Changed
+- **What & Why:** Atas keputusan PM agar repo hanya menyimpan file dokumentasi & kode aplikasi (tanpa tooling vibecoding 126 MB), menambahkan `.agents/`, `.agent/`, `skills-lock.json`, serta konfigurasi/cache AI tooling lainnya ke `.gitignore`, lalu menghapus `.agents/` (5.098 file) dan `skills-lock.json` dari git index (`git rm --cached`) tanpa menghapus file lokal di disk. `docs/`, `tasks/`, `README.md`, `SETUP.md`, dan `AGENTS.md` tetap di-track.
+- **Note for Team:** Saat anggota tim menjalankan `git pull` setelah commit ini, Git akan menghapus `.agents/` lokal mereka — backup folder `.agents/` atau `skills-lock.json` terlebih dahulu bila masih dipakai lokal.
+- **Verification:** `git check-ignore -v .agents/ skills-lock.json` + memastikan `.agents/` dan `skills-lock.json` tetap ada di disk lokal dan tidak muncul di `git ls-files`.
+- **Files:** `.gitignore`, `docs/CHANGELOG.md` (untracked from index: `.agents/*`, `skills-lock.json`)
+
+## 2026-12-23 · CHORE-PM-KEEP-SKILLS · Owner: Ridho
+- **Category:** Changed
+- **What & Why:** Membatalkan untrack `.agents/` dan `skills-lock.json` (Opsi 3 keputusan PM) agar saat anggota tim menjalankan `git pull`, folder skill AI lokal mereka tidak ikut terhapus otomatis. Aturan ignore untuk cache lokal AI (`.claude/`, `.cursor/`, `.codex/`, `.gemini/`, `.antigravity/`, `.windsurf/`, `.aider*`, `.mcp.json`, dll.) serta secrets/build/DB/OS tetap dipertahankan di `.gitignore`.
+- **Verification:** `git reset -q HEAD -- .agents skills-lock.json` memulihkan tracking 5.098 file `.agents/` + `skills-lock.json`; `git status -s` hanya menampilkan `.gitignore` dan `docs/CHANGELOG.md`.
+- **Files:** `.gitignore`, `docs/CHANGELOG.md`
