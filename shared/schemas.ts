@@ -144,6 +144,7 @@ export const AdjustedRestockItemSchema = z.object({
 })
 
 export const ApproveRestockSchema = z.object({
+  items: z.array(AdjustedRestockItemSchema).optional(),
   adjustedItems: z.array(AdjustedRestockItemSchema).optional(),
 })
 

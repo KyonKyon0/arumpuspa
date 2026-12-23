@@ -226,6 +226,28 @@
 - **Verification:** `npx tsc --noEmit && npm run build` lulus (`12.86s`, exit `0`); audit seluruh `src/` mengonfirmasi `0` file `>= 500` baris (tertinggi `CatalogHintCards.tsx`: 470, `ApprovalsPage.tsx`: 450). Pengujian visual pada perangkat HP/Chrome nyata tetap disarankan untuk memverifikasi gestur sentuh dan safe-area notch secara langsung.
 - **Files:** `index.html`, `src/theme.ts`, `src/styles/glass.css`, `src/pages/PublicOrder/{PublicFloatingNavbar,PublicOrderHero,CatalogHintCards,CatalogDetailDialog,CustomFlowerDialog,CustomBouquetTray,CartItemRow,PublicCartPage,CartCheckoutForm}.tsx`, `src/components/layout/{AppShell,BottomNav}.tsx`, `src/pages/Login/LoginPage.tsx`, `src/pages/Ledger/{LedgerPage,SummaryMetricCards}.tsx`, `src/pages/Inventory/InventoryPage.tsx`, `src/components/inventory/{MaterialFormDialog,CatalogFormDialog,MaterialsTable,RestockDraftsPanel}.tsx`, `src/components/approvals/{StickyActionBar,PendingQueueList,KpiRingsBar}.tsx`, `src/pages/Approvals/ApprovalsPage.tsx`, `tasks/todo.md`, `docs/CHANGELOG.md`
 
+## 2026-12-23 · P0-D3-3, P1-D3-3, P2-D3-3, P4-D3-1 · Owner: Oscar
+- **Category:** Added / Changed
+- **What & Why:** Completed Turso schema deployment, deterministic business rules, Resend mailer integration, approval gate validator, and webhook/schema alignment with Ridho (`D4`) and Hana (`D2`), plus standalone `dist/` SPA static serving in `server/dev.ts` for optional aaPanel VPS hosting (`arumpuspa.simgun.my.id`).
+- **Verification:** `npx tsx server/db/migrate.ts` verified all 10 tables in Turso; `npx tsc --noEmit` exit `0`; `npx tsx --test tests/domain/*.test.ts tests/services/*.test.ts tests/agent/*.test.ts` passed **`32/32`** (`0 fail`); `npm run build` passed.
+- **Files:** `server/db/migrate.ts`, `server/domain/{inventoryWaste,pricing,slotCheck,budgetComposer,approvalGuard}.ts`, `server/services/mailer.ts`, `server/app.ts` (mounted `/api/webhooks`), `server/dev.ts` (dotenv loader + standalone `dist/` SPA fallback), `shared/schemas.ts` (`ApproveRestockSchema` accepts both `items` and `adjustedItems`), `tests/domain/{domain,approvalGuard}.test.ts`, `tests/services/mailer.test.ts`, `tasks/todo.md`, `docs/CHANGELOG.md`.
+
+## 2026-12-23 · P4-D4-1 (Orders Sub-Router & Non-Catalog Lock Guard) · Owner: Ridho
+- **Category:** Added
+- **What & Why:** Membangun sub-router mandiri `server/routes/orders.ts` (`GET /`, `GET /:id`, `POST /:id/reject`, dan `POST /:id/approve` yang langsung menggunakan `validateApprovalGate` milik Oscar di `server/domain/approvalGuard.ts`) dengan isolasi `store_id` ketat dari JWT (`401` tanpa sesi, `404` lintas toko), penegakan **Non-Catalog Lock (`409 NON_CATALOG_LOCKED`)**, status guard (`409 INVALID_STATUS`), serta hook opsional `commitApprovedOrder` (return `501 ORDER_COMMIT_NOT_WIRED` selama `orderCommit.ts` belum disambungkan).
+- **Verification:** `npx tsc --noEmit` exit `0`; `npx tsx --test tests/domain/*.test.ts tests/services/*.test.ts tests/agent/*.test.ts tests/routes/*.test.ts` lulus **`38/38`** (`0 fail`), termasuk `tests/routes/ordersLock.test.ts` (`6/6`). Jumlah baris: `orders.ts` `372`, `ordersLock.test.ts` `305`.
+- **Files:** `server/routes/orders.ts`, `tests/routes/ordersLock.test.ts`, `tasks/todo.md`, `docs/CHANGELOG.md`
+
+## 2026-12-23 · P5-D4-1, P5-D4-2 (Post-Approval Fulfillment, PDF/Resend Routes & Restock Router) · Owner: Ridho
+- **Category:** Added / Refactored
+- **What & Why:** Menyelesaikan seluruh orkestrasi pasca-approval & sub-router restock di atas port injectable (`OrdersStorePort` / `RestockStorePort`) tanpa menyentuh file anggota tim lain:
+  - `server/services/postApproval.ts` (`108` baris): orkestrasi `generateInvoicePdf` → `imagekit.uploadInvoicePdf` (fallback lokal jika gagal) → `sendInvoiceEmail` milik Oscar (error terisolasi menjaga order `CONFIRMED`) → `composeRestockSummary` opsional saat stok `<= min_stock`.
+  - `server/routes/orderInvoiceHandlers.ts` (`142` baris): mengekstrak `GET /orders/:id/invoice.pdf` (`302` CDN atau stream PDF fallback) & `POST /orders/:id/resend-email` (toleran body kosong) agar `server/routes/orders.ts` tetap di bawah `500` baris (`407` baris).
+  - `server/routes/restock.ts` (`272` baris): sub-router `/restock-drafts/*` yang menerima baik `{ items }` maupun `{ adjustedItems }` sesuai `shared/schemas.ts` Oscar, toleran body kosong pada `reject`, serta menegakkan isolasi `store_id` (`401`/`404`) & guard `409`.
+- **Verification:** `npx tsc --noEmit` exit `0`; `npx tsx --test tests/domain/*.test.ts tests/services/*.test.ts tests/agent/*.test.ts tests/routes/*.test.ts tests/integration/*.test.ts` lulus **`43/43`** (`0 fail`). Seluruh file `< 500` baris (`orders.ts`: 407, `restock.ts`: 272, `orderInvoiceHandlers.ts`: 142, `postApproval.ts`: 108).
+- **Pending (Integrasi Oscar `D3`):** Wiring adapter DB nyata (`auth.ts`, `agentDeps.ts`, `orderIntake.ts`, `orderCommit.ts`, `restockCommit.ts`) dan mount `orders` / `restock` ke `server/app.ts`.
+- **Files:** `server/services/postApproval.ts`, `server/routes/{orderInvoiceHandlers,orders,restock}.ts`, `tests/routes/restock.test.ts`, `tests/integration/postApproval.test.ts`, `tasks/todo.md`, `docs/CHANGELOG.md`
+
 ## 2026-12-24 · ADR-002-D1-QR-PAYMENT (Simulated QR Payment UI & Route Lazy-Loading) · Owner: Hakim
 - **Category:** Added / Changed
 - **What & Why:** Mengimplementasikan sisi frontend Hakim (`D1`) dari [ADR-002](./decisions/ADR-002-simulated-qr-payment-confirmation.md) beserta optimasi *route-level code splitting*:
