@@ -1,5 +1,5 @@
 import {
-  Card,
+  Box,
   Flex,
   Heading,
   Progress,
@@ -64,14 +64,7 @@ export function ProductionSlotsPanel({
   }
 
   return (
-    <Card.Root
-      bg="bg.surface"
-      borderWidth="1px"
-      borderColor="border.subtle"
-      borderRadius="card"
-      boxShadow="soft"
-      p={{ base: 4, md: 5 }}
-    >
+    <Box className="glass-dash-pane" borderRadius="22px" p={{ base: 4, md: 5 }}>
       <Stack gap={4}>
         <Flex align="center" justify="space-between" gap={2} wrap="wrap">
           <Flex align="center" gap={2}>
@@ -107,9 +100,7 @@ export function ProductionSlotsPanel({
                   key={slot.id}
                   gap={3}
                   p={4}
-                  bg="bg.subtle"
-                  borderWidth="1px"
-                  borderColor="border.subtle"
+                  className="dash-well"
                   borderRadius="16px"
                 >
                   <Flex align="center" justify="space-between" gap={2} wrap="wrap">
@@ -176,6 +167,6 @@ export function ProductionSlotsPanel({
           </Stack>
         )}
       </Stack>
-    </Card.Root>
+    </Box>
   )
 }

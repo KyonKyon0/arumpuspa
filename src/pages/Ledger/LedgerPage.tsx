@@ -17,19 +17,30 @@ import {
   useLedgerSummary,
   useResendOrderEmail,
 } from "../../api/hooks/ledger"
-import type { OrderDTO } from "../../api/types"
+import type { OrderDTO, PaymentStatus } from "../../api/types"
 import { toaster } from "../../components/ui/Toaster"
+import { formatPercent, formatRupiah } from "../../utils/format"
 import { LedgerEntriesTable } from "./LedgerEntriesTable"
 import { ProductionSlotsPanel } from "./ProductionSlotsPanel"
 import { SummaryMetricCards } from "./SummaryMetricCards"
 
 const MotionBox = motion.create(Box)
 
+type PaymentFilter = "ALL" | PaymentStatus
+
+const PAYMENT_FILTERS: { id: PaymentFilter; label: string }[] = [
+  { id: "ALL", label: "Semua" },
+  { id: "PAID", label: "Lunas" },
+  { id: "DP", label: "DP" },
+  { id: "UNPAID", label: "Belum Bayar" },
+]
+
 export function LedgerPage() {
   const ledgerQuery = useLedgerSummary()
   const ordersQuery = useLedgerOrders()
   const resendMutation = useResendOrderEmail()
   const [resendingOrderId, setResendingOrderId] = useState<string | null>(null)
+  const [paymentFilter, setPaymentFilter] = useState<PaymentFilter>("ALL")
 
   const orderById = useMemo<Record<string, OrderDTO>>(() => {
     const map: Record<string, OrderDTO> = {}
@@ -38,6 +49,16 @@ export function LedgerPage() {
     }
     return map
   }, [ordersQuery.data])
+
+  const filteredEntries = useMemo(() => {
+    const all = ledgerQuery.data?.entries ?? []
+    if (paymentFilter === "ALL") return all
+    return all.filter((entry) => {
+      if (!entry.orderId) return false
+      const order = orderById[entry.orderId]
+      return order?.paymentStatus === paymentFilter
+    })
+  }, [ledgerQuery.data, orderById, paymentFilter])
 
   const handleRefresh = () => {
     void Promise.all([ledgerQuery.refetch(), ordersQuery.refetch()])
@@ -93,40 +114,98 @@ export function LedgerPage() {
   const isRefreshing = ledgerQuery.isFetching || ordersQuery.isFetching
   const summary = ledgerQuery.data
 
+  const revenue = summary?.revenue ?? 0
+  const cogsHpp = summary?.cogsHpp ?? 0
+  const restockExpense = summary?.restockExpense ?? 0
+  const netProfit = summary?.netProfit ?? 0
+  const barTotal = Math.max(1, cogsHpp + restockExpense + Math.max(0, netProfit))
+  const cogsShare = Math.round((cogsHpp / barTotal) * 100)
+  const restockShare = Math.round((restockExpense / barTotal) * 100)
+  const profitShare = Math.max(0, 100 - cogsShare - restockShare)
+
   return (
     <MotionBox
-      initial={{ opacity: 0, y: 10 }}
+      initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.28, ease: [0.23, 1, 0.32, 1] }}
-      maxW="1240px"
+      transition={{ duration: 0.24, ease: [0.23, 1, 0.32, 1] }}
+      maxW="1280px"
     >
-      <Stack gap={6}>
-        {/* Page header */}
-        <Flex align={{ base: "flex-start", sm: "center" }} justify="space-between" gap={3} wrap="wrap">
-          <Stack gap={1}>
-            <Heading as="h1" fontSize={{ base: "22px", md: "28px" }} fontWeight="700" color="fg.default">
-              Pembukuan &amp; Slot Produksi
+      <Stack gap={5}>
+        {/* Mobile-only title (desktop uses DashboardTopbar) + Filter & Refresh bar */}
+        <Flex
+          align={{ base: "flex-start", md: "center" }}
+          justify="space-between"
+          gap={3}
+          wrap="wrap"
+        >
+          <Stack display={{ base: "flex", lg: "none" }} gap={0.5}>
+            <Heading as="h1" fontSize="22px" fontWeight="700" color="fg.default">
+              Pembukuan &amp; Slot
             </Heading>
-            <Text fontSize="14px" color="fg.muted">
-              Ringkasan omzet, HPP bahan, belanja restock, Nota PDF, dan kapasitas harian toko.
+            <Text fontSize="13px" color="fg.muted">
+              Omzet, HPP, restock, Nota PDF, dan kapasitas harian.
             </Text>
           </Stack>
+
+          {/* Segmented Payment Status Filter (P6-D1-2, inspired by ref Seg) */}
+          <Flex
+            role="tablist"
+            aria-label="Filter status pembayaran"
+            p={1}
+            borderRadius="13px"
+            className="dash-well"
+            gap={1}
+            wrap="wrap"
+          >
+            {PAYMENT_FILTERS.map((opt) => {
+              const active = paymentFilter === opt.id
+              return (
+                <Button
+                  key={opt.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  size="sm"
+                  minH="36px"
+                  px={3.5}
+                  rounded="10px"
+                  variant="plain"
+                  bg={active ? "bg.surface" : "transparent"}
+                  color={active ? "fg.default" : "fg.muted"}
+                  boxShadow={active ? "soft" : "none"}
+                  fontSize="12px"
+                  fontWeight={active ? "700" : "600"}
+                  onClick={() => setPaymentFilter(opt.id)}
+                  _focusVisible={{
+                    outline: "2px solid",
+                    outlineColor: "brand.focusRing",
+                    outlineOffset: "2px",
+                  }}
+                >
+                  {opt.label}
+                </Button>
+              )
+            })}
+          </Flex>
 
           <Button
             type="button"
             minH="44px"
             px={4}
-            rounded="full"
-            variant="outline"
-            className="glass-btn-light"
-            borderColor="border.subtle"
+            rounded="13px"
+            variant="plain"
+            className="glass-dash-chip"
             color="fg.default"
             loading={isRefreshing && !ledgerQuery.isLoading}
             onClick={handleRefresh}
-            _focusVisible={{ outline: "2px solid", outlineColor: "brand.focusRing", outlineOffset: "2px" }}
+            _focusVisible={{
+              outline: "2px solid",
+              outlineColor: "brand.focusRing",
+              outlineOffset: "2px",
+            }}
           >
             <Flex align="center" gap={2}>
-              <RefreshCw size={15} strokeWidth={1.75} aria-hidden="true" />
+              <RefreshCw size={15} strokeWidth={1.75} color="#4A5A35" aria-hidden="true" />
               <Text as="span" fontSize="13px" fontWeight="600">
                 Muat Ulang
               </Text>
@@ -146,7 +225,12 @@ export function LedgerPage() {
           >
             <AlertCircle size={18} strokeWidth={1.75} aria-hidden="true" />
             <Alert.Content>
-              <Flex align={{ base: "flex-start", sm: "center" }} justify="space-between" gap={3} wrap="wrap">
+              <Flex
+                align={{ base: "flex-start", sm: "center" }}
+                justify="space-between"
+                gap={3}
+                wrap="wrap"
+              >
                 <Stack gap={0.5}>
                   <Alert.Title fontSize="13px" fontWeight="700">
                     Gagal memuat ringkasan pembukuan
@@ -158,7 +242,7 @@ export function LedgerPage() {
                 <Button
                   type="button"
                   size="sm"
-                  minH="40px"
+                  minH="44px"
                   px={4}
                   rounded="full"
                   bg="brand.solid"
@@ -173,28 +257,85 @@ export function LedgerPage() {
         )}
 
         <SummaryMetricCards
-          revenue={summary?.revenue ?? 0}
-          cogsHpp={summary?.cogsHpp ?? 0}
-          restockExpense={summary?.restockExpense ?? 0}
-          netProfit={summary?.netProfit ?? 0}
+          revenue={revenue}
+          cogsHpp={cogsHpp}
+          restockExpense={restockExpense}
+          netProfit={netProfit}
           isLoading={ledgerQuery.isLoading}
         />
 
         <SimpleGrid columns={{ base: 1, xl: 12 }} gap={5} alignItems="start">
-          <Stack gridColumn={{ xl: "span 8" }} gap={3} minW={0}>
+          <Stack gridColumn={{ xl: "span 8" }} gap={4} minW={0}>
+            {/* Proportional Revenue Composition bar (inspired by Finance Unit Economics) */}
+            {!ledgerQuery.isLoading && revenue > 0 && (
+              <Box className="glass-dash-pane" borderRadius="22px" p={{ base: 4, md: 5 }}>
+                <Stack gap={3}>
+                  <Flex align="center" justify="space-between" gap={2} wrap="wrap">
+                    <Stack gap={0}>
+                      <Heading as="h2" fontSize="15px" fontWeight="700" color="fg.default">
+                        Komposisi Pendapatan
+                      </Heading>
+                      <Text fontSize="12px" color="fg.muted">
+                        Perbandingan HPP bahan, belanja restock, dan laba bersih
+                      </Text>
+                    </Stack>
+                    <Text fontSize="13px" fontWeight="700" color="status.safe.fg" className="tabular-nums">
+                      Margin {formatPercent((netProfit / revenue) * 100)}
+                    </Text>
+                  </Flex>
+
+                  <Flex gap={1} h="10px" w="full" borderRadius="pill" overflow="hidden" bg="bg.subtle">
+                    {cogsShare > 0 && (
+                      <Box flex={`${cogsShare} 0 0%`} bg="garden.rose" borderRadius="4px" />
+                    )}
+                    {restockShare > 0 && (
+                      <Box flex={`${restockShare} 0 0%`} bg="garden.ochreDeep" borderRadius="4px" />
+                    )}
+                    {profitShare > 0 && (
+                      <Box flex={`${profitShare} 0 0%`} bg="garden.sage" borderRadius="4px" />
+                    )}
+                  </Flex>
+
+                  <Flex align="center" gap={{ base: 3, md: 5 }} wrap="wrap" fontSize="12px">
+                    <Flex align="center" gap={1.5}>
+                      <Box w="8px" h="8px" borderRadius="full" bg="garden.rose" />
+                      <Text color="fg.muted">HPP Bahan</Text>
+                      <Text fontWeight="700" className="tabular-nums">
+                        {formatRupiah(cogsHpp)}
+                      </Text>
+                    </Flex>
+                    <Flex align="center" gap={1.5}>
+                      <Box w="8px" h="8px" borderRadius="full" bg="garden.ochreDeep" />
+                      <Text color="fg.muted">Restock</Text>
+                      <Text fontWeight="700" className="tabular-nums">
+                        {formatRupiah(restockExpense)}
+                      </Text>
+                    </Flex>
+                    <Flex align="center" gap={1.5}>
+                      <Box w="8px" h="8px" borderRadius="full" bg="garden.sage" />
+                      <Text color="fg.muted">Laba Bersih</Text>
+                      <Text fontWeight="700" color="status.safe.fg" className="tabular-nums">
+                        {formatRupiah(netProfit)}
+                      </Text>
+                    </Flex>
+                  </Flex>
+                </Stack>
+              </Box>
+            )}
+
             <Flex align="center" justify="space-between" gap={2} wrap="wrap">
-              <Heading as="h2" fontSize="17px" fontWeight="700" color="fg.default">
+              <Heading as="h2" fontSize="16px" fontWeight="700" color="fg.default">
                 Riwayat Transaksi
               </Heading>
               {summary && (
                 <Text fontSize="12px" color="fg.muted" className="tabular-nums">
-                  {summary.entries.length} entri tercatat
+                  {filteredEntries.length} dari {summary.entries.length} entri
                 </Text>
               )}
             </Flex>
 
             <LedgerEntriesTable
-              entries={summary?.entries ?? []}
+              entries={filteredEntries}
               orderById={orderById}
               isLoading={ledgerQuery.isLoading}
               onDownloadInvoice={handleDownloadInvoice}

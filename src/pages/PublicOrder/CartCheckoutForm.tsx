@@ -7,20 +7,18 @@ import {
   Flex,
   Heading,
   Input,
+  Separator,
   SimpleGrid,
   Stack,
   Text,
   Textarea,
 } from "@chakra-ui/react"
-import { AlertCircle, ArrowLeft, ArrowRight } from "lucide-react"
-import { motion } from "motion/react"
+import { AlertCircle, ArrowLeft, ArrowRight, ShieldCheck } from "lucide-react"
 import { useRef, useState, type FormEvent } from "react"
 import { ApiClientError } from "../../api/client"
 import { useCreatePublicOrder } from "../../api/hooks/publicOrder"
 import type { PublicOrderResponse } from "../../api/types"
 import { serializeCartToRawMessage, type CartEntry } from "./cartContext"
-
-const MotionButton = motion.create(Button)
 
 function getDefaultPickupLocalValue(): string {
   const date = new Date()
@@ -82,7 +80,9 @@ export function CartCheckoutForm({
     if (customerName.trim().length < 2) {
       next.customerName = "Nama penerima wajib diisi (minimal 2 karakter)."
     }
-    if (customerEmail.trim() && !EMAIL_PATTERN.test(customerEmail.trim())) {
+    if (!customerEmail.trim()) {
+      next.customerEmail = "Email wajib diisi untuk pengiriman Nota PDF."
+    } else if (!EMAIL_PATTERN.test(customerEmail.trim())) {
       next.customerEmail = "Format email belum sesuai (contoh: nama@email.com)."
     }
     if (!pickupDatetime || Number.isNaN(new Date(pickupDatetime).getTime())) {
@@ -109,7 +109,7 @@ export function CartCheckoutForm({
     try {
       const receipt = await createOrder.mutateAsync({
         customerName: customerName.trim(),
-        customerEmail: customerEmail.trim() || undefined,
+        customerEmail: customerEmail.trim(),
         customerContact: customerContact.trim() || undefined,
         pickupDatetime: pickupIso,
         rawMessage,
@@ -198,10 +198,12 @@ export function CartCheckoutForm({
             <Field.Root invalid={Boolean(errors.customerName)} required>
               <Field.Label fontSize="13px" fontWeight="600" color="fg.default">
                 Nama Anda
+                <Field.RequiredIndicator color="status.danger.fg" />
               </Field.Label>
               <Input
                 type="text"
                 autoComplete="name"
+                required
                 placeholder="Contoh: Rani Wijaya"
                 value={customerName}
                 onChange={(e) => {
@@ -213,6 +215,10 @@ export function CartCheckoutForm({
                 borderRadius="input"
                 minH="46px"
                 fontSize={{ base: "16px", md: "14px" }}
+                _focusVisible={{
+                  borderColor: "brand.focusRing",
+                  boxShadow: "0 0 0 1px #4A5A35",
+                }}
               />
               {errors.customerName && (
                 <Field.ErrorText fontSize="12px" color="status.danger.fg">
@@ -221,18 +227,20 @@ export function CartCheckoutForm({
               )}
             </Field.Root>
 
-            <Field.Root invalid={Boolean(errors.customerEmail)}>
+            <Field.Root invalid={Boolean(errors.customerEmail)} required>
               <Field.Label fontSize="13px" fontWeight="600" color="fg.default">
                 Email{" "}
                 <Text as="span" fontWeight="400" color="fg.muted">
-                  (opsional, Nota PDF)
+                  (Nota PDF)
                 </Text>
+                <Field.RequiredIndicator color="status.danger.fg" />
               </Field.Label>
               <Input
                 type="email"
                 inputMode="email"
                 autoComplete="email"
                 autoCapitalize="none"
+                required
                 placeholder="nama@email.com"
                 value={customerEmail}
                 onChange={(e) => {
@@ -244,6 +252,10 @@ export function CartCheckoutForm({
                 borderRadius="input"
                 minH="46px"
                 fontSize={{ base: "16px", md: "14px" }}
+                _focusVisible={{
+                  borderColor: "brand.focusRing",
+                  boxShadow: "0 0 0 1px #4A5A35",
+                }}
               />
               {errors.customerEmail && (
                 <Field.ErrorText fontSize="12px" color="status.danger.fg">
@@ -276,9 +288,11 @@ export function CartCheckoutForm({
             <Field.Root invalid={Boolean(errors.pickupDatetime)} required>
               <Field.Label fontSize="13px" fontWeight="600" color="fg.default">
                 Tanggal &amp; Jam Pengambilan
+                <Field.RequiredIndicator color="status.danger.fg" />
               </Field.Label>
               <Input
                 type="datetime-local"
+                required
                 value={pickupDatetime}
                 onChange={(e) => {
                   setPickupDatetime(e.target.value)
@@ -290,6 +304,10 @@ export function CartCheckoutForm({
                 minH="46px"
                 fontSize={{ base: "16px", md: "14px" }}
                 className="tabular-nums"
+                _focusVisible={{
+                  borderColor: "brand.focusRing",
+                  boxShadow: "0 0 0 1px #4A5A35",
+                }}
               />
               {errors.pickupDatetime && (
                 <Field.ErrorText fontSize="12px" color="status.danger.fg">
@@ -319,37 +337,57 @@ export function CartCheckoutForm({
             />
           </Field.Root>
 
-          <MotionButton
-            type="submit"
-            whileTap={{ scale: 0.97 }}
-            w="full"
-            minH="52px"
-            rounded="full"
-            bg="brand.solid"
-            color="white"
-            px={5}
-            pr={2}
-            justifyContent="space-between"
-            loading={createOrder.isPending}
-            disabled={createOrder.isPending}
-            loadingText="Mengirim permintaan..."
-            _hover={{ opacity: 0.94 }}
+          <Separator borderColor="border.subtle" />
+
+          <Flex
+            direction={{ base: "column-reverse", sm: "row" }}
+            align={{ base: "stretch", sm: "center" }}
+            justify="space-between"
+            gap={4}
           >
-            <Text as="span" fontSize="14px" fontWeight="700">
-              Kirim Permintaan Pesanan
-            </Text>
-            <Flex
-              w="36px"
-              h="36px"
-              align="center"
-              justify="center"
-              borderRadius="pill"
-              bg="garden.sage"
-              color="garden.ink"
-            >
-              <ArrowRight size={18} strokeWidth={2} aria-hidden="true" />
+            <Flex align="center" gap={2} color="fg.muted">
+              <ShieldCheck size={16} strokeWidth={1.75} color="#4A5A35" aria-hidden="true" />
+              <Text fontSize="12px" lineHeight="1.45">
+                Dicek penjual dulu sebelum stok dipotong &amp; Nota PDF dikirim ke email Anda.
+              </Text>
             </Flex>
-          </MotionButton>
+
+            <Button
+              type="submit"
+              variant="plain"
+              className="btn-botanical-cta"
+              w={{ base: "full", sm: "auto" }}
+              minH="50px"
+              px={7}
+              rounded="full"
+              flexShrink={0}
+              loading={createOrder.isPending}
+              disabled={createOrder.isPending}
+              loadingText="Mengirim pesanan..."
+              _focusVisible={{
+                outline: "2px solid",
+                outlineColor: "brand.focusRing",
+                outlineOffset: "3px",
+              }}
+            >
+              <Flex align="center" justify="center" gap={2.5}>
+                <Text as="span" fontSize="14px" fontWeight="700" letterSpacing="0.01em">
+                  Kirim Permintaan Pesanan
+                </Text>
+                <Flex
+                  className="cta-arrow"
+                  w="24px"
+                  h="24px"
+                  align="center"
+                  justify="center"
+                  borderRadius="pill"
+                  bg="rgba(255, 255, 255, 0.18)"
+                >
+                  <ArrowRight size={14} strokeWidth={2.25} aria-hidden="true" />
+                </Flex>
+              </Flex>
+            </Button>
+          </Flex>
         </Stack>
       </form>
     </Card.Root>

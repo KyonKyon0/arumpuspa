@@ -55,15 +55,15 @@ export function ResetDemoDialog({ compact = false }: ResetDemoDialogProps) {
           </Button>
         ) : (
           <Button
-            variant="outline"
+            variant="plain"
             w="full"
             minH="44px"
-            rounded="full"
-            borderColor="border.subtle"
+            rounded="13px"
+            className="dash-well"
             color="fg.default"
             justifyContent="flex-start"
-            px={4}
-            _hover={{ bg: "bg.subtle" }}
+            px={3.5}
+            _hover={{ bg: "status.warn.bg" }}
             _focusVisible={{ outline: "2px solid", outlineColor: "brand.focusRing", outlineOffset: "2px" }}
           >
             <Flex align="center" gap={2.5}>

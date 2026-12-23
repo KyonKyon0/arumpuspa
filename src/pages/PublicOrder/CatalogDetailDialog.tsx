@@ -43,6 +43,15 @@ function formatRupiah(amount: number): string {
   return `Rp${amount.toLocaleString("id-ID")}`
 }
 
+function resolveDetailSizeLabel(item: CatalogSummaryItem): string | null {
+  if (item.stemsPerPack > 1) return `${item.stemsPerPack} tangkai/pack`
+  const lower = item.name.toLowerCase()
+  if (lower.includes("single")) return "Single"
+  if (lower.includes("medium")) return "Medium"
+  if (lower.includes("large")) return "Large"
+  return null
+}
+
 export interface CatalogDetailDialogProps {
   item: CatalogSummaryItem | null
   open: boolean
@@ -71,6 +80,7 @@ export function CatalogDetailDialog({
   const subtotal = item.sellingPrice * qty
   const isPackage = item.itemType === "PACKAGE"
   const Icon = isPackage ? Package : Flower2
+  const sizeBadgeLabel = resolveDetailSizeLabel(item)
 
   const handleAdd = () => {
     onAddToCart(item, selectedColor, qty)
@@ -246,20 +256,22 @@ export function CatalogDetailDialog({
                     >
                       {CRAFT_TYPE_LABEL[item.craftType]}
                     </Badge>
-                    <Badge
-                      rounded="full"
-                      px={3}
-                      py={1}
-                      bg="bg.subtle"
-                      color="fg.default"
-                      borderWidth="1px"
-                      borderColor="border.subtle"
-                      textTransform="none"
-                      fontSize="12px"
-                      fontWeight="500"
-                    >
-                      {item.stemsPerPack > 1 ? `${item.stemsPerPack} tangkai/pack` : "Satuan"}
-                    </Badge>
+                    {sizeBadgeLabel && (
+                      <Badge
+                        rounded="full"
+                        px={3}
+                        py={1}
+                        bg="bg.subtle"
+                        color="fg.default"
+                        borderWidth="1px"
+                        borderColor="border.subtle"
+                        textTransform="none"
+                        fontSize="12px"
+                        fontWeight="500"
+                      >
+                        {sizeBadgeLabel}
+                      </Badge>
+                    )}
                   </Flex>
                 </Stack>
 

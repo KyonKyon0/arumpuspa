@@ -86,13 +86,18 @@ export function LoginPage() {
   return (
     <Box
       minH="100svh"
-      bg="bg.canvas"
+      className="dash-wallpaper"
       color="fg.default"
       py={{ base: 6, md: 10, lg: 12 }}
       display="flex"
       alignItems="center"
     >
-      <Container maxW="1040px" px={{ base: 4, md: 6 }}>
+      <Box className="dash-orb dash-orb-sage" aria-hidden="true" />
+      <Box className="dash-orb dash-orb-blush" aria-hidden="true" />
+      <Box className="dash-orb dash-orb-cream" aria-hidden="true" />
+      <Box className="dash-grain" aria-hidden="true" />
+
+      <Container maxW="1040px" px={{ base: 4, md: 6 }} position="relative" zIndex={1}>
         <SimpleGrid columns={{ base: 1, lg: 12 }} gap={{ base: 6, lg: 8 }} alignItems="stretch">
           {/* Left Hero Column */}
           <MotionBox
@@ -193,11 +198,8 @@ export function LoginPage() {
           >
             <Card.Root
               w="full"
-              bg="bg.surface"
-              borderWidth="1px"
-              borderColor="border.subtle"
+              className="glass-dash-pane"
               borderRadius="panel"
-              boxShadow="soft"
               p={{ base: 6, md: 7 }}
             >
               <Stack gap={5}>

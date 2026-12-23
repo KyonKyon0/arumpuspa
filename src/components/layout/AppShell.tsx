@@ -1,10 +1,10 @@
 import { Box, Button, Flex, Image, Stack, Text } from "@chakra-ui/react"
-import { Link2, LogOut } from "lucide-react"
+import { LogOut } from "lucide-react"
 import { Outlet, useNavigate } from "react-router-dom"
 import { useLogout } from "../../api/hooks/auth"
 import type { StoreDTO, UserDTO } from "../../api/types"
-import { toaster } from "../ui/Toaster"
 import { BottomNav } from "./BottomNav"
+import { DashboardTopbar } from "./DashboardTopbar"
 import { ResetDemoDialog } from "./ResetDemoDialog"
 import { Sidebar } from "./Sidebar"
 
@@ -18,40 +18,27 @@ export function AppShell({ store, user, pendingApprovalCount = 0 }: AppShellProp
   const navigate = useNavigate()
   const logout = useLogout()
 
-  const handleCopyOrderLink = async () => {
-    const url = `${window.location.origin}/order/${store.slug}`
-    try {
-      await navigator.clipboard.writeText(url)
-      toaster.create({
-        title: "Link order bio disalin",
-        description: url,
-        type: "success",
-      })
-    } catch {
-      toaster.create({
-        title: "Salin link secara manual",
-        description: url,
-        type: "info",
-      })
-    }
-  }
-
   const handleLogout = () => {
     logout()
     navigate("/admin/login", { replace: true })
   }
 
   return (
-    <Flex minH="100dvh" w="full" bg="bg.canvas" color="fg.default">
+    <Flex minH="100dvh" w="full" className="dash-wallpaper" color="fg.default">
+      {/* Soft Garden ambient botanical orbs & subtle grain under frosted glass */}
+      <Box className="dash-orb dash-orb-sage" aria-hidden="true" />
+      <Box className="dash-orb dash-orb-blush" aria-hidden="true" />
+      <Box className="dash-orb dash-orb-cream" aria-hidden="true" />
+      <Box className="dash-grain" aria-hidden="true" />
+
       <Sidebar
         store={store}
         user={user}
         pendingApprovalCount={pendingApprovalCount}
-        onCopyOrderLink={handleCopyOrderLink}
         onLogout={handleLogout}
       />
 
-      <Flex direction="column" flex={1} minW={0}>
+      <Flex direction="column" flex={1} minW={0} position="relative" zIndex={1}>
         {/* Mobile Header (< 1024px) */}
         <Flex
           as="header"
@@ -81,21 +68,6 @@ export function AppShell({ store, user, pendingApprovalCount = 0 }: AppShellProp
           </Flex>
 
           <Flex align="center" gap={1.5}>
-            <Button
-              variant="outline"
-              size="sm"
-              minH="44px"
-              minW="44px"
-              p={0}
-              rounded="full"
-              borderColor="border.subtle"
-              bg="status.safe.bg"
-              color="status.safe.fg"
-              aria-label="Salin link order bio"
-              onClick={handleCopyOrderLink}
-            >
-              <Link2 size={17} strokeWidth={1.75} aria-hidden="true" />
-            </Button>
             {store.isDemo && <ResetDemoDialog compact />}
             <Button
               variant="outline"
@@ -118,10 +90,15 @@ export function AppShell({ store, user, pendingApprovalCount = 0 }: AppShellProp
           as="main"
           flex={1}
           w="full"
-          px={{ base: 4, md: 6, lg: 8 }}
-          py={{ base: 5, md: 7 }}
+          px={{ base: 4, md: 6, lg: 7 }}
+          py={{ base: 5, md: 6, lg: 5 }}
           pb={{ base: "calc(84px + env(safe-area-inset-bottom))", lg: 8 }}
         >
+          <DashboardTopbar
+            store={store}
+            user={user}
+            pendingApprovalCount={pendingApprovalCount}
+          />
           <Outlet context={{ store, user }} />
         </Box>
       </Flex>

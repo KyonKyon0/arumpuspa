@@ -1,4 +1,4 @@
-import { Card, Flex, SimpleGrid, Skeleton, Stack, Text } from "@chakra-ui/react"
+import { Badge, Box, Flex, SimpleGrid, Skeleton, Stack, Text } from "@chakra-ui/react"
 import {
   PackageMinus,
   ShoppingBag,
@@ -22,42 +22,39 @@ interface MetricCardConfig {
   label: string
   value: string
   helper: string
+  chipText?: string
   Icon: LucideIcon
   tone: "neutral" | "safe" | "warn" | "danger"
 }
 
 const TONE_STYLES = {
   neutral: {
-    cardBg: "bg.surface",
-    borderColor: "border.subtle",
-    iconBg: "bg.subtle",
-    iconColor: "fg.default",
+    iconBg: "rgba(30, 36, 27, 0.06)",
+    iconColor: "#1E241B",
+    chipBg: "bg.subtle",
+    chipFg: "fg.muted",
     valueColor: "fg.default",
-    helperColor: "fg.muted",
   },
   safe: {
-    cardBg: "status.safe.bg",
-    borderColor: "border.subtle",
-    iconBg: "bg.surface",
-    iconColor: "status.safe.fg",
+    iconBg: "status.safe.bg",
+    iconColor: "#4A5A35",
+    chipBg: "status.safe.bg",
+    chipFg: "status.safe.fg",
     valueColor: "fg.default",
-    helperColor: "status.safe.fg",
   },
   warn: {
-    cardBg: "status.warn.bg",
-    borderColor: "status.warn.border",
-    iconBg: "bg.surface",
-    iconColor: "status.warn.fg",
+    iconBg: "status.warn.bg",
+    iconColor: "#7D5A1F",
+    chipBg: "status.warn.bg",
+    chipFg: "status.warn.fg",
     valueColor: "fg.default",
-    helperColor: "status.warn.fg",
   },
   danger: {
-    cardBg: "status.danger.bg",
-    borderColor: "status.danger.border",
-    iconBg: "bg.surface",
-    iconColor: "status.danger.fg",
+    iconBg: "status.danger.bg",
+    iconColor: "#8E5252",
+    chipBg: "status.danger.bg",
+    chipFg: "status.danger.fg",
     valueColor: "status.danger.fg",
-    helperColor: "status.danger.fg",
   },
 } as const
 
@@ -72,7 +69,7 @@ export function SummaryMetricCards({
     return (
       <SimpleGrid columns={{ base: 1, sm: 2, xl: 4 }} gap={4}>
         {[0, 1, 2, 3].map((idx) => (
-          <Skeleton key={idx} h="124px" borderRadius="card" />
+          <Skeleton key={idx} h="132px" borderRadius="22px" />
         ))}
       </SimpleGrid>
     )
@@ -80,6 +77,7 @@ export function SummaryMetricCards({
 
   const hasRevenue = revenue > 0
   const netMarginPct = hasRevenue ? (netProfit / revenue) * 100 : 0
+  const cogsPct = hasRevenue ? (cogsHpp / revenue) * 100 : 0
   const isNegativeProfit = netProfit < 0
   const isThinMargin = hasRevenue && netProfit >= 0 && netMarginPct < 20
 
@@ -89,14 +87,16 @@ export function SummaryMetricCards({
       label: "Omzet",
       value: formatRupiah(revenue),
       helper: hasRevenue ? "Total penjualan terkonfirmasi" : "Belum ada penjualan tercatat",
+      chipText: hasRevenue ? "Terkonfirmasi" : undefined,
       Icon: TrendingUp,
-      tone: "neutral",
+      tone: "safe",
     },
     {
       key: "cogs",
       label: "Total HPP",
       value: formatRupiah(cogsHpp),
       helper: "Modal bahan 30% + overhead Rp2.500",
+      chipText: hasRevenue ? `${formatPercent(cogsPct, 0)} omzet` : undefined,
       Icon: PackageMinus,
       tone: "neutral",
     },
@@ -105,6 +105,7 @@ export function SummaryMetricCards({
       label: "Belanja Restock",
       value: formatRupiah(restockExpense),
       helper: restockExpense > 0 ? "Pengeluaran bahan disetujui" : "Belum ada restock disetujui",
+      chipText: restockExpense > 0 ? "Disetujui" : "Rp0",
       Icon: ShoppingBag,
       tone: restockExpense > 0 ? "warn" : "neutral",
     },
@@ -113,10 +114,13 @@ export function SummaryMetricCards({
       label: "Laba Bersih",
       value: formatRupiah(netProfit),
       helper: isNegativeProfit
-        ? `Defisit (${formatPercent(netMarginPct)})`
+        ? "Pengeluaran melebihi omzet"
         : hasRevenue
-          ? `Margin bersih ${formatPercent(netMarginPct)}`
+          ? "Setelah HPP & belanja restock"
           : "Menunggu transaksi masuk",
+      chipText: hasRevenue
+        ? `${isNegativeProfit ? "Defisit" : "Margin"} ${formatPercent(netMarginPct)}`
+        : undefined,
       Icon: isNegativeProfit ? TrendingDown : Wallet,
       tone: isNegativeProfit ? "danger" : isThinMargin ? "warn" : "safe",
     },
@@ -124,55 +128,72 @@ export function SummaryMetricCards({
 
   return (
     <SimpleGrid columns={{ base: 1, sm: 2, xl: 4 }} gap={4}>
-      {metrics.map(({ key, label, value, helper, Icon, tone }) => {
+      {metrics.map(({ key, label, value, helper, chipText, Icon, tone }) => {
         const style = TONE_STYLES[tone]
         return (
-          <Card.Root
+          <Box
             key={key}
-            bg={style.cardBg}
-            borderWidth="1px"
-            borderColor={style.borderColor}
-            borderRadius="card"
-            boxShadow="soft"
+            className="glass-dash-pane"
+            borderRadius="22px"
             p={5}
+            display="flex"
+            flexDirection="column"
+            justifyContent="space-between"
+            minH="134px"
           >
-            <Stack gap={3}>
-              <Flex align="center" justify="space-between" gap={2}>
-                <Text fontSize="13px" fontWeight="600" color="fg.muted">
-                  {label}
-                </Text>
+            <Flex align="center" justify="space-between" gap={2} mb={4}>
+              <Flex align="center" gap={2.5} minW={0}>
                 <Flex
-                  w="34px"
-                  h="34px"
+                  w="32px"
+                  h="32px"
                   align="center"
                   justify="center"
-                  borderRadius="pill"
+                  borderRadius="10px"
                   bg={style.iconBg}
                   color={style.iconColor}
-                  borderWidth="1px"
-                  borderColor="border.subtle"
                   flexShrink={0}
                 >
-                  <Icon size={17} strokeWidth={1.75} aria-hidden="true" />
+                  <Icon size={16} strokeWidth={1.75} aria-hidden="true" />
                 </Flex>
+                <Text fontSize="13px" fontWeight="600" color="fg.muted" truncate>
+                  {label}
+                </Text>
               </Flex>
 
-              <Stack gap={1}>
-                <Text
-                  fontSize={{ base: "22px", md: "24px" }}
+              {chipText && (
+                <Badge
+                  rounded="8px"
+                  px={2}
+                  py={0.5}
+                  bg={style.chipBg}
+                  color={style.chipFg}
+                  fontSize="11px"
                   fontWeight="700"
-                  lineHeight="1.15"
-                  color={style.valueColor}
+                  textTransform="none"
                   className="tabular-nums"
+                  flexShrink={0}
                 >
-                  {value}
-                </Text>
-                <Text fontSize="12px" color={style.helperColor} lineHeight="1.35">
-                  {helper}
-                </Text>
-              </Stack>
+                  {chipText}
+                </Badge>
+              )}
+            </Flex>
+
+            <Stack gap={1}>
+              <Text
+                fontSize={{ base: "22px", md: "25px" }}
+                fontWeight="700"
+                letterSpacing="-0.025em"
+                lineHeight="1.15"
+                color={style.valueColor}
+                className="tabular-nums"
+              >
+                {value}
+              </Text>
+              <Text fontSize="12px" color="fg.muted" lineHeight="1.35">
+                {helper}
+              </Text>
             </Stack>
-          </Card.Root>
+          </Box>
         )
       })}
     </SimpleGrid>

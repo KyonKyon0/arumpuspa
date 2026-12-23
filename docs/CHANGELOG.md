@@ -86,3 +86,45 @@
 - **What & Why:** Menambahkan footer full-bleed `PublicFooter.tsx` berlatar `garden.sageDeep` (`#4A5A35`, kontras teks putih `7.49:1` WCAG AA) mengikuti komposisi referensi Fiorisce (blok teks kiri saja, kanan kosong, garis divider tipis, baris hak cipta, tanpa tautan `Masuk Penjual`) pada halaman Katalog dan Keranjang, serta mengubah tagline strip bawah hero menjadi **Pipewire & Artificial Bouquet.**
 - **Verification:** `npx tsc --noEmit && vite build` lulus (`12.48s`); seluruh file `< 500` baris (`PublicFooter.tsx`: 47, `PublicOrderHero.tsx`: 321, `PublicOrderPage.tsx`: 334, `PublicCartPage.tsx`: 385).
 - **Files:** `src/pages/PublicOrder/PublicFooter.tsx`, `src/pages/PublicOrder/PublicOrderHero.tsx`, `src/pages/PublicOrder/PublicOrderPage.tsx`, `src/pages/PublicOrder/PublicCartPage.tsx`, `docs/CHANGELOG.md`
+
+## 2026-12-23 · P6-D1-1 / P6-D1-2 (Seller Dashboard Soft Garden Studio Glass Redesign) · Owner: Hakim
+- **Category:** Added / Changed
+- **What & Why:** Memastikan seluruh 10 sumber skill UI/UX (`ui-ux-pro-max`, `taste-skill`, `impeccable`, `open-design`, `hallmark`, `emilkowalski/skills`, `huashu-design`, `stitch-skills`, `MengTo/Skills`, `logo-design-skill`) terpasang di `.agents/skills/`, lalu membenahi tampilan Dashboard Penjual (`/admin/*` & `/admin/login`) terinspirasi dari `iayushch/react-admin-dashboard-white` namun disesuaikan penuh ke **Soft Garden Studio + Glassmorphism** (`docs/05-design.md` v1.2, Chakra UI v3 tanpa Tailwind CSS). Menambahkan wallpaper botani halus (`.dash-wallpaper`, `.dash-orb-sage/blush/cream`, `.dash-grain`), floating frosted sidebar rail (`Sidebar.tsx`) dengan *sliding spring active pill* (`layoutId`) & kartu profil bawah, `DashboardTopbar.tsx` (judul kontekstual, tanggal Indonesia, tombol *Lihat Toko*, lonceng notifikasi berindikator pending, & avatar inisial), upgrade `SummaryMetricCards.tsx`, `ProductionSlotsPanel.tsx`, `LoginPage.tsx`, kartu *Komposisi Pendapatan*, serta filter status bayar `Semua / Lunas / DP / Belum Bayar` (`P6-D1-2`) pada `LedgerPage.tsx`.
+- **Verification:** `npm install` (sinkron backend Oscar) + `npx tsc --noEmit && vite build` lulus (`12.00s`); seluruh 10 file dashboard `< 500` baris (tertinggi `LedgerPage.tsx`: 357, `Sidebar.tsx`: 320); WCAG 2.1 math seluruh 6 komposit kaca/badge lulus (`6.89:1`–`15.32:1` untuk kaca baru, `4.75:1` untuk badge kritis).
+- **Files:** `skills-lock.json`, `.agents/skills/*`, `src/styles/glass.css`, `src/components/layout/DashboardTopbar.tsx`, `src/components/layout/Sidebar.tsx`, `src/components/layout/AppShell.tsx`, `src/components/layout/ResetDemoDialog.tsx`, `src/pages/Ledger/SummaryMetricCards.tsx`, `src/pages/Ledger/ProductionSlotsPanel.tsx`, `src/pages/Ledger/LedgerPage.tsx`, `src/pages/Login/LoginPage.tsx`, `src/router.tsx`, `tasks/todo.md`, `docs/CHANGELOG.md`
+
+## 2026-12-23 · P6-D1-1 (Admin Header & Default Avatar Polish) · Owner: Hakim
+- **Category:** Changed / Fixed
+- **What & Why:** Memindahkan label `Admin` ke bawah teks `Arumpuspa` di `Sidebar.tsx` agar nama merek tampil penuh tanpa terpotong (`Arumpus...`), mengganti nama `MOCK_USER` dari `Nadia (Akun Demo)` menjadi `Demo` (`data.ts`), serta menambahkan komponen `DefaultAvatar.tsx` bersiluet manusia standar (kepala bulat terpisah dari bahu/tubuh) untuk profil sidebar dan pojok kanan atas `DashboardTopbar.tsx`.
+- **Verification:** `npx tsc --noEmit && vite build` lulus.
+- **Files:** `src/components/ui/DefaultAvatar.tsx`, `src/components/layout/Sidebar.tsx`, `src/components/layout/DashboardTopbar.tsx`, `src/api/mocks/data.ts`, `docs/CHANGELOG.md`
+
+## 2026-12-23 · P2-D1-HERO-ACTIVE-PILL · Owner: Hakim
+- **Category:** Changed
+- **What & Why:** Menambahkan indikator oval kaca transparan lebih terang (`.glass-nav-active-dark`, `rgba(255, 255, 255, 0.22)` + rim tipis & highlight inset) pada tombol aktif **Katalog** di navbar hero `PublicOrderHero.tsx` beserta `aria-current="page"` dan `nav` label agar posisi halaman langsung terlihat jelas; tombol **Keranjang** sedikit lebih tenang dan menyala saat di-hover.
+- **Verification:** Kontras WCAG & `npx tsc --noEmit && vite build` lulus.
+- **Files:** `src/styles/glass.css`, `src/pages/PublicOrder/PublicOrderHero.tsx`, `docs/CHANGELOG.md`
+
+## 2026-12-23 · P2-D1-DETAIL-SIZE-TAG · Owner: Hakim
+- **Category:** Changed
+- **What & Why:** Menghapus label `"Satuan"` dari seluruh produk pada dialog detail katalog (`CatalogDetailDialog.tsx`) dan menggantinya dengan helper `resolveDetailSizeLabel` yang menyesuaikan ukuran berdasarkan nama produk (`Single`, `Medium`, `Large`) atau `${stemsPerPack} tangkai/pack` untuk bundle.
+- **Verification:** Grep `"Satuan"` di `src/pages/PublicOrder/*.tsx` = `0` hasil; `npx tsc --noEmit && vite build` lulus.
+- **Files:** `src/pages/PublicOrder/CatalogDetailDialog.tsx`, `docs/CHANGELOG.md`
+
+## 2026-12-23 · P2-D1-CHECKOUT-CTA-EMAIL · Owner: Hakim
+- **Category:** Changed
+- **What & Why:** Menjadikan kolom **Email** wajib diisi (*required*) pada formulir checkout (`CartCheckoutForm.tsx`) agar Nota PDF selalu dapat dikirimkan (tetap kompatibel dengan kontrak backend yang menerima `customerEmail` opsional), menghapus teks `(jika diisi)` pada `OrderReceiptConfirmation.tsx`, serta mendesain ulang tombol **Kirim Permintaan Pesanan** menjadi layout footer seimbang (catatan verifikasi kiri + tombol *pill* Deep Sage `.btn-botanical-cta` bergradasi halus, *specular inset*, bayangan lembut, dan animasi geser panah `.cta-arrow` saat hover/press).
+- **Verification:** `npx tsc --noEmit && vite build` lulus.
+- **Files:** `src/styles/glass.css`, `src/pages/PublicOrder/CartCheckoutForm.tsx`, `src/pages/PublicOrder/OrderReceiptConfirmation.tsx`, `docs/CHANGELOG.md`
+
+## 2026-12-23 · P2-D1-CHECKOUT-REQUIRED-STARS · Owner: Hakim
+- **Category:** Changed
+- **What & Why:** Menyamakan indikator bintang wajib (`Field.RequiredIndicator` warna `status.danger.fg`) dan atribut `required` + ring fokus `#4A5A35` pada ketiga kolom wajib di `CartCheckoutForm.tsx`: **Nama Anda**, **Email**, dan **Tanggal & Jam Pengambilan**.
+- **Verification:** `npx tsc --noEmit && vite build` lulus.
+- **Files:** `src/pages/PublicOrder/CartCheckoutForm.tsx`, `docs/CHANGELOG.md`
+
+## 2026-12-23 · P6-D1-1 (Remove Salin Link Bio) · Owner: Hakim
+- **Category:** Changed
+- **What & Why:** Menghapus tombol **Salin Link Bio** dari `Sidebar.tsx` dan ikon salin link di header mobile `AppShell.tsx` (beserta prop/handler `onCopyOrderLink` yang tidak lagi digunakan) agar navigasi dashboard admin lebih ringkas; tautan ke toko tetap tersedia lewat tombol **Lihat Toko** di `DashboardTopbar.tsx`.
+- **Verification:** `npx tsc --noEmit && vite build` lulus.
+- **Files:** `src/components/layout/Sidebar.tsx`, `src/components/layout/AppShell.tsx`, `docs/CHANGELOG.md`

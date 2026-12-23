@@ -83,27 +83,23 @@ interface WorkspacePlaceholderProps {
 
 function WorkspacePlaceholder({ title, phase, description }: WorkspacePlaceholderProps) {
   return (
-    <Stack gap={5} maxW="960px">
+    <Stack gap={5} maxW="1040px">
       <Flex align="center" justify="space-between" wrap="wrap" gap={3}>
-        <Stack gap={1}>
-          <Heading as="h1" fontSize={{ base: "22px", md: "26px" }} fontWeight="700">
+        <Stack display={{ base: "flex", lg: "none" }} gap={1}>
+          <Heading as="h1" fontSize="22px" fontWeight="700">
             {title}
           </Heading>
           <Text fontSize="sm" color="fg.muted">
             {description}
           </Text>
         </Stack>
+        <Text display={{ base: "none", lg: "block" }} fontSize="13px" color="fg.muted">
+          {description}
+        </Text>
         <StatusBadge variant="PENDING_APPROVAL" label={`Dijadwalkan ${phase}`} />
       </Flex>
 
-      <Card.Root
-        bg="bg.surface"
-        borderWidth="1px"
-        borderColor="border.subtle"
-        borderRadius="card"
-        boxShadow="soft"
-        p={6}
-      >
+      <Card.Root className="glass-dash-pane" borderRadius="22px" p={6}>
         <Flex gap={6} wrap="wrap" align="center">
           <KpiRing label="Target Margin" value={48} caption="Contoh token KPI" tone="safe" />
           <KpiRing label="Kesiapan Stok" value={62} caption="Cek sisa kertas" tone="warn" />

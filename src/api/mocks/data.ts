@@ -29,7 +29,7 @@ export const MOCK_USER: UserDTO = {
   id: "user_demo_01",
   storeId: MOCK_STORE.id,
   email: "demo@arumpuspa.example",
-  name: "Nadia (Akun Demo)",
+  name: "Demo",
   role: "DEMO",
   createdAt: nowIso,
 }

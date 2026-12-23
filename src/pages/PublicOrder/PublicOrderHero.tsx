@@ -92,38 +92,63 @@ export function PublicOrderHero({
             </Flex>
 
             <Flex
+              as="nav"
+              aria-label="Navigasi hero"
               display={{ base: "none", md: "flex" }}
               align="center"
               gap={1}
               className="glass-nav-dark"
               borderRadius="pill"
-              px={2}
-              py={1}
+              p={1}
             >
               <Button
                 type="button"
-                variant="ghost"
+                variant="plain"
                 size="sm"
                 minH="40px"
-                px={4}
+                px={4.5}
                 rounded="full"
+                aria-current="page"
+                className="glass-nav-active-dark"
                 color="white"
                 fontWeight="600"
                 onClick={onScrollToCatalog}
-                _hover={{ bg: "rgba(255,255,255,0.14)" }}
+                css={{
+                  transition:
+                    "transform 150ms cubic-bezier(0.23, 1, 0.32, 1), background-color 180ms ease",
+                  "&:active": { transform: "scale(0.97)" },
+                  "@media (hover: hover) and (pointer: fine)": {
+                    "&:hover": { backgroundColor: "rgba(255, 255, 255, 0.28)" },
+                  },
+                }}
+                _focusVisible={{
+                  outline: "2px solid",
+                  outlineColor: "white",
+                  outlineOffset: "2px",
+                }}
               >
                 Katalog
               </Button>
               <Button
                 asChild
-                variant="ghost"
+                variant="plain"
                 size="sm"
                 minH="40px"
-                px={4}
+                px={4.5}
                 rounded="full"
-                color="white"
-                fontWeight="600"
-                _hover={{ bg: "rgba(255,255,255,0.14)" }}
+                color="rgba(255, 255, 255, 0.84)"
+                fontWeight="500"
+                css={{
+                  transition:
+                    "transform 150ms cubic-bezier(0.23, 1, 0.32, 1), background-color 180ms ease, color 180ms ease",
+                  "&:active": { transform: "scale(0.97)" },
+                }}
+                _hover={{ bg: "rgba(255, 255, 255, 0.12)", color: "white" }}
+                _focusVisible={{
+                  outline: "2px solid",
+                  outlineColor: "white",
+                  outlineOffset: "2px",
+                }}
               >
                 <RouterLink to={cartPath} aria-label={`Keranjang, ${cartCount} item`}>
                   <Flex align="center" gap={2}>

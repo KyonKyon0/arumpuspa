@@ -405,7 +405,7 @@
   - **Dependencies:** Checkpoint P5.
   - **Files:** D1-owned files as needed.
   - **Scope:** Medium · **Skills:** `mobile-native`, `design-taste-frontend`, `antislop`, `debugging-and-error-recovery`
-- [ ] **P6-D1-2:** *(Optional Should-Have ONLY if Must-Have 100% green)* Add payment status filter (`UNPAID`/`DP`/`PAID`) in `/ledger`.
+- [x] **P6-D1-2:** *(Optional Should-Have ONLY if Must-Have 100% green)* Add payment status filter (`UNPAID`/`DP`/`PAID`) in `/ledger`. (`Owner: Hakim` · `2026-12-23` · Segmented glass tab filter `Semua / Lunas / DP / Belum Bayar` in `LedgerPage.tsx`.)
 - **DoD P6 — D1:** Semua halaman D1 polished, WCAG verified, zero P0/P1 bugs.
 
 ### D2

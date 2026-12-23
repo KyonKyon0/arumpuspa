@@ -155,7 +155,7 @@ export function OrderReceiptConfirmation({
 
         <Text fontSize="13px" color="fg.muted" lineHeight="1.6">
           Simpan nomor referensi ini. Penjual akan mengecek sisa bahan dan waktu pengerjaan
-          sebelum mengonfirmasi harga akhir serta mengirim nota ke email Anda (jika diisi).
+          sebelum mengonfirmasi harga akhir serta mengirim Nota PDF ke email Anda.
         </Text>
 
         <Button
