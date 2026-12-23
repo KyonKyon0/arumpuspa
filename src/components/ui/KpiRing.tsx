@@ -34,7 +34,7 @@ export function KpiRing({
   valueText,
   caption,
   tone = "safe",
-  size = "md",
+  size = "lg",
   delay = 0,
 }: KpiRingProps) {
   const prefersReducedMotion = useReducedMotion()
@@ -74,7 +74,7 @@ export function KpiRing({
   return (
     <MotionFlex
       align="center"
-      gap={3}
+      gap={3.5}
       initial={prefersReducedMotion ? false : { opacity: 0, y: 8, scale: 0.96 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{
@@ -151,8 +151,8 @@ export function KpiRing({
         </Flex>
       </Box>
 
-      <Stack gap={0} minW={0}>
-        <Text fontSize="13px" fontWeight="600" color="fg.default" lineHeight="1.3">
+      <Stack gap={0.5} minW={0}>
+        <Text fontSize="13px" fontWeight="700" color="fg.default" lineHeight="1.25">
           {label}
         </Text>
         {caption && (

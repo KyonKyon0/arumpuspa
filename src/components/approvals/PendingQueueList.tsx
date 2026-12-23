@@ -1,7 +1,7 @@
 import { Box, Button, Flex, Heading, Skeleton, Stack, Text } from "@chakra-ui/react"
 import { Inbox } from "lucide-react"
 import type { OrderDTO } from "../../api/types"
-import { formatRupiah } from "../../utils/format"
+import { formatOrderMode, formatRupiah } from "../../utils/format"
 import { EmptyStateCard } from "../ui/EmptyStateCard"
 import { StatusBadge } from "../ui/StatusBadge"
 
@@ -115,7 +115,7 @@ export function PendingQueueList({
                   </Flex>
 
                   <Text fontSize="11px" color="fg.muted" lineClamp={1}>
-                    {order.orderMode} · {order.wrappingColor ?? "tanpa wrapping"}
+                    {formatOrderMode(order.orderMode)} · {order.wrappingColor ?? "tanpa wrapping"}
                   </Text>
                 </Stack>
               </Button>

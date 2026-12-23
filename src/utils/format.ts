@@ -91,3 +91,20 @@ export function formatDurationMs(ms: number): string {
   }
   return `${safe} ms`
 }
+
+const ORDER_MODE_LABELS: Record<string, string> = {
+  PACKAGE: "Paket Jadi",
+  CUSTOM_ITEM: "Custom Item",
+  CUSTOM_BUDGET: "Custom Budget",
+}
+
+/**
+ * Format order mode enum values into readable Indonesian labels without underscores.
+ */
+export function formatOrderMode(mode: string): string {
+  if (ORDER_MODE_LABELS[mode]) return ORDER_MODE_LABELS[mode]
+  return mode
+    .replace(/_/g, " ")
+    .toLowerCase()
+    .replace(/\b\w/g, (ch) => ch.toUpperCase())
+}

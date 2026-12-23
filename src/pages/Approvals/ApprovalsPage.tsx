@@ -303,17 +303,13 @@ export function ApprovalsPage() {
           />
         )}
 
-        <SimpleGrid columns={{ base: 1, xl: 12 }} gap={5} alignItems="start">
-          <Box gridColumn={{ xl: "span 4" }} minW={0}>
-            <PendingQueueList
-              orders={orders}
-              selectedOrderId={selectedOrderId}
-              isLoading={ordersQuery.isLoading}
-              onSelect={handleSelectOrder}
-            />
-          </Box>
-
-          <Stack gridColumn={{ xl: "span 8" }} gap={4} minW={0}>
+        <SimpleGrid columns={{ base: 1, xl: 12 }} gap={5} alignItems="start" w="full" minW={0}>
+          <Stack
+            gridColumn={{ xl: "span 8" }}
+            order={{ base: 2, xl: 1 }}
+            gap={4}
+            minW={0}
+          >
             {detailQuery.isLoading && (
               <Stack gap={4}>
                 <Skeleton height="92px" borderRadius="22px" />
@@ -386,6 +382,19 @@ export function ApprovalsPage() {
               </>
             )}
           </Stack>
+
+          <Box
+            gridColumn={{ xl: "span 4" }}
+            order={{ base: 1, xl: 2 }}
+            minW={0}
+          >
+            <PendingQueueList
+              orders={orders}
+              selectedOrderId={selectedOrderId}
+              isLoading={ordersQuery.isLoading}
+              onSelect={handleSelectOrder}
+            />
+          </Box>
         </SimpleGrid>
       </Stack>
 

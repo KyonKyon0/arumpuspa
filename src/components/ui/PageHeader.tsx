@@ -17,6 +17,28 @@ export function PageHeader({
   badge,
   mobileOnlyTitle = false,
 }: PageHeaderProps) {
+  if (mobileOnlyTitle && !action) {
+    return (
+      <Stack display={{ base: "flex", lg: "none" }} gap={0.5} minW={0}>
+        <Flex align="center" gap={2.5} wrap="wrap">
+          <Heading
+            as="h1"
+            fontSize="22px"
+            fontWeight="700"
+            color="fg.default"
+            letterSpacing="-0.02em"
+          >
+            {title}
+          </Heading>
+          {badge}
+        </Flex>
+        <Text fontSize="13px" color="fg.muted">
+          {description}
+        </Text>
+      </Stack>
+    )
+  }
+
   return (
     <Flex
       align={{ base: "flex-start", md: "center" }}
@@ -46,14 +68,8 @@ export function PageHeader({
         </Text>
       </Stack>
 
-      {mobileOnlyTitle && (
-        <Text display={{ base: "none", lg: "block" }} fontSize="13px" color="fg.muted">
-          {description}
-        </Text>
-      )}
-
       {action && (
-        <Flex align="center" gap={2} wrap="wrap" flexShrink={0}>
+        <Flex align="center" gap={2} wrap="wrap" flexShrink={0} ml={{ lg: mobileOnlyTitle ? "auto" : undefined }}>
           {action}
         </Flex>
       )}

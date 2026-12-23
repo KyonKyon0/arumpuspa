@@ -277,3 +277,15 @@
   - `CatalogGrid.tsx`: Menambahkan fitur pratinjau foto diperbesar (*lightbox* `Dialog` dengan `objectFit="contain"` + pill kaca `Lihat Foto` di sudut gambar) pada tab **Katalog Buket** di `/admin/inventory`, dinamis membaca `item.imageUrl` sehingga langsung kompatibel dengan URL foto dari database/ImageKit.
 - **Verification:** `npx tsc --noEmit && npm run build` lulus (`10.39s`, exit `0`); seluruh file di `src/` `< 500` baris.
 - **Files:** `src/components/ui/KpiRing.tsx`, `src/components/approvals/KpiRingsBar.tsx`, `src/components/layout/{AppShell,DashboardTopbar,BottomNav}.tsx`, `src/pages/Ledger/SummaryMetricCards.tsx`, `src/components/inventory/CatalogGrid.tsx`, `docs/CHANGELOG.md`
+
+## 2026-12-23 · P4-D2-POLISH (KPI Ring, Hide Low Stock Banner, Cost Breakdown) · Owner: Hana
+- **Category:** Changed / Fixed
+- **What & Why:** Berdasarkan review visual Hana pada `/admin/approvals`: (1) memposisikan persentase `KpiRing` tepat di tengah donut ring memakai `<AbsoluteCenter>` Chakra UI v3 + menaikkan ukuran default ke `size="lg"` (`13px` bold) agar proporsional dengan diagram, (2) menyembunyikan alert `LOW_STOCK_SCRAP_CHECK` di `DecisionCard.tsx` agar kartu tidak penuh distraksi, dan (3) memperjelas **Rincian Biaya** (subtotal bunga & filler, biaya jasa & wrapping 30%/70%, kartu ucapan gratis Rp0, overhead tetap masuk HPP, total tagihan) serta menyelaraskan angka mock `ord_pending_01` (`2× Lily` + `2× Forget Me Not` + `1× Garbera` + jasa `Rp25.000` = `Rp73.000`, HPP `Rp32.500`, laba `Rp40.500` / `55%`).
+- **Files:** `src/components/ui/KpiRing.tsx`, `src/components/approvals/KpiRingsBar.tsx`, `src/components/approvals/DecisionCard.tsx`, `src/api/mocks/data.ts`, `docs/CHANGELOG.md`
+- **Verification:** `npx tsc --noEmit` & `npm run build` lulus.
+
+## 2026-12-24 · P4-D2-POLISH-2 (Order Mode Labels, Topbar Pending Pill, Approvals Queue Right) · Owner: Hana
+- **Category:** Changed
+- **What & Why:** Berdasarkan review visual lanjutan Hana: (1) menambahkan `formatOrderMode()` di `src/utils/format.ts` agar label `PACKAGE`, `CUSTOM_ITEM`, `CUSTOM_BUDGET` tampil rapi tanpa underscore (`Paket Jadi`, `Custom Item`, `Custom Budget`) di `PendingQueueList.tsx` dan `DecisionCard.tsx`; (2) menghapus subtitle teks di bawah judul pada `DashboardTopbar.tsx` dan `PageHeader.tsx` (desktop), serta mengubah info `X pesanan menunggu persetujuan` menjadi pill kuning Soft Garden (`#FFF9D6` / `#7D5A1F` / `#E7DC98` dengan ikon `Clock`); (3) menukar posisi kolom `Antrean Pesanan` di `ApprovalsPage.tsx` ke **kanan** pada desktop (`xl`).
+- **Files:** `src/utils/format.ts`, `src/components/approvals/PendingQueueList.tsx`, `src/components/approvals/DecisionCard.tsx`, `src/components/layout/DashboardTopbar.tsx`, `src/components/ui/PageHeader.tsx`, `src/pages/Approvals/ApprovalsPage.tsx`, `docs/CHANGELOG.md`
+- **Verification:** `npx tsc --noEmit` lulus tanpa error.

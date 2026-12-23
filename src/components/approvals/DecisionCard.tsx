@@ -13,6 +13,7 @@ import { AlertTriangle, Bot, CalendarClock, Sparkles } from "lucide-react"
 import {
   formatDateTimeID,
   formatDecimal,
+  formatOrderMode,
   formatPercent,
   formatRupiah,
 } from "../../utils/format"
@@ -32,9 +33,19 @@ export function DecisionCard({
   onNonCatalogChange,
   onOpenReasoningLog,
 }: DecisionCardProps) {
-  const warnings = agentRun?.warnings ?? []
+  const warnings = (agentRun?.warnings ?? []).filter(
+    (w) => w.code !== "LOW_STOCK_SCRAP_CHECK"
+  )
   const wrappingMaterialCost = Math.round(pricing.serviceFee * 0.3)
   const craftLaborValue = Math.round(pricing.serviceFee * 0.7)
+  const itemsSubtotal = items.reduce((sum, item) => {
+    const draftPrice = Number(nonCatalogDrafts[item.id]?.unitPrice)
+    const unit =
+      item.isNonCatalog && Number.isFinite(draftPrice) && draftPrice > 0
+        ? draftPrice
+        : item.unitPrice
+    return sum + unit * item.qtyPacks
+  }, 0)
 
   return (
     <Box className="glass-dash-pane" borderRadius="22px" p={{ base: 4, md: 5 }}>
@@ -55,7 +66,7 @@ export function DecisionCard({
                 fontSize="11px"
                 textTransform="none"
               >
-                {order.orderMode}
+                {formatOrderMode(order.orderMode)}
               </Badge>
               <StatusBadge variant={order.status} size="sm" />
             </Flex>
@@ -279,11 +290,64 @@ export function DecisionCard({
             </Stack>
           </SimpleGrid>
 
-          <Text fontSize="11px" color="fg.muted" mt={3} pt={2.5} borderTopWidth="1px" borderColor="border.subtle">
-            Rincian biaya jasa {formatRupiah(pricing.serviceFee)}: 30% bahan kemasan (
-            {formatRupiah(wrappingMaterialCost)}) masuk HPP · 70% jasa merangkai (
-            {formatRupiah(craftLaborValue)}) · overhead tetap {formatRupiah(order.overheadFee)}.
-          </Text>
+          <Stack
+            gap={1.5}
+            mt={3}
+            pt={3}
+            borderTopWidth="1px"
+            borderColor="border.subtle"
+            fontSize="12px"
+          >
+            <Text fontSize="11px" fontWeight="700" color="fg.muted" mb={0.5}>
+              RINCIAN BIAYA
+            </Text>
+            <Flex justify="space-between" gap={2}>
+              <Text color="fg.muted">Subtotal bunga &amp; filler</Text>
+              <Text fontWeight="600" color="fg.default" className="tabular-nums">
+                {formatRupiah(itemsSubtotal)}
+              </Text>
+            </Flex>
+            <Flex justify="space-between" gap={2}>
+              <Text color="fg.muted">
+                Biaya jasa &amp; wrapping (30% bahan{" "}
+                {formatRupiah(wrappingMaterialCost)} · 70% jasa{" "}
+                {formatRupiah(craftLaborValue)})
+              </Text>
+              <Text fontWeight="600" color="fg.default" className="tabular-nums">
+                {formatRupiah(pricing.serviceFee)}
+              </Text>
+            </Flex>
+            {order.cardText && (
+              <Flex justify="space-between" gap={2}>
+                <Text color="fg.muted">Kartu ucapan</Text>
+                <Text fontWeight="600" color="status.safe.fg" className="tabular-nums">
+                  Gratis (Rp0)
+                </Text>
+              </Flex>
+            )}
+            <Flex justify="space-between" gap={2}>
+              <Text color="fg.muted">Overhead tetap (masuk HPP)</Text>
+              <Text fontWeight="600" color="fg.muted" className="tabular-nums">
+                {formatRupiah(order.overheadFee)}
+              </Text>
+            </Flex>
+            <Flex
+              justify="space-between"
+              gap={2}
+              pt={2}
+              mt={0.5}
+              borderTopWidth="1px"
+              borderStyle="dashed"
+              borderColor="border.subtle"
+            >
+              <Text fontWeight="700" color="fg.default">
+                Total Tagihan Pembeli
+              </Text>
+              <Text fontWeight="700" color="fg.default" className="tabular-nums">
+                {formatRupiah(itemsSubtotal + pricing.serviceFee)}
+              </Text>
+            </Flex>
+          </Stack>
         </Box>
       </Stack>
     </Box>

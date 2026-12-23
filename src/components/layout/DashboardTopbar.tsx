@@ -1,5 +1,5 @@
-import { Box, Button, Flex, Heading, Stack, Text } from "@chakra-ui/react"
-import { Calendar, Store } from "lucide-react"
+import { Box, Button, Flex, Heading, Text } from "@chakra-ui/react"
+import { Calendar, Clock, Store } from "lucide-react"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
 import { Link as RouterLink, useLocation } from "react-router-dom"
 import type { StoreDTO, UserDTO } from "../../api/types"
@@ -7,23 +7,11 @@ import { DefaultAvatar } from "../ui/DefaultAvatar"
 
 const MotionBox = motion.create(Box)
 
-const ROUTE_META: Record<string, { title: string; subtitle: string }> = {
-  "/admin/inbox": {
-    title: "Inbox & Simulator",
-    subtitle: "Pesan masuk WhatsApp, link bio, dan jejak penalaran agen",
-  },
-  "/admin/approvals": {
-    title: "Approval Gate",
-    subtitle: "Tinjau racikan, cek margin & stok sebelum kunci pesanan",
-  },
-  "/admin/inventory": {
-    title: "Stok & Katalog",
-    subtitle: "Bahan baku desimal, resep BOM, dan draf restock AI",
-  },
-  "/admin/ledger": {
-    title: "Pembukuan & Slot",
-    subtitle: "Omzet, HPP, belanja restock, Nota PDF, dan kapasitas harian",
-  },
+const ROUTE_META: Record<string, { title: string }> = {
+  "/admin/inbox": { title: "Inbox & Simulator" },
+  "/admin/approvals": { title: "Approval Gate" },
+  "/admin/inventory": { title: "Stok & Katalog" },
+  "/admin/ledger": { title: "Pembukuan & Slot" },
 }
 
 function getTodayLabelID(): string {
@@ -47,15 +35,8 @@ export function DashboardTopbar({
 }: DashboardTopbarProps) {
   const location = useLocation()
   const prefersReducedMotion = useReducedMotion()
-  const meta = ROUTE_META[location.pathname] ?? {
-    title: store.name,
-    subtitle: "Ruang kerja operasional penjual",
-  }
+  const meta = ROUTE_META[location.pathname] ?? { title: store.name }
   const todayLabel = getTodayLabelID()
-  const queueHint =
-    pendingApprovalCount > 0
-      ? `${pendingApprovalCount} pesanan menunggu persetujuan`
-      : "Semua antrean terkendali"
 
   return (
     <Flex
@@ -78,7 +59,7 @@ export function DashboardTopbar({
               ease: [0.23, 1, 0.32, 1],
             }}
           >
-            <Stack gap={0.5} minW={0}>
+            <Flex align="center" gap={3} minW={0} wrap="wrap">
               <Heading
                 as="h1"
                 fontSize="26px"
@@ -89,10 +70,32 @@ export function DashboardTopbar({
               >
                 {meta.title}
               </Heading>
-              <Text fontSize="13px" color="fg.muted" truncate>
-                {meta.subtitle} · {queueHint}
-              </Text>
-            </Stack>
+
+              {pendingApprovalCount > 0 && (
+                <Flex
+                  align="center"
+                  gap={1.5}
+                  px={3}
+                  py={1.5}
+                  borderRadius="pill"
+                  bg="status.warn.bg"
+                  color="status.warn.fg"
+                  borderWidth="1px"
+                  borderColor="status.warn.border"
+                  flexShrink={0}
+                >
+                  <Clock size={14} strokeWidth={2} aria-hidden="true" />
+                  <Text
+                    fontSize="12px"
+                    fontWeight="700"
+                    whiteSpace="nowrap"
+                    className="tabular-nums"
+                  >
+                    {pendingApprovalCount} pesanan menunggu persetujuan
+                  </Text>
+                </Flex>
+              )}
+            </Flex>
           </MotionBox>
         </AnimatePresence>
       </Box>
