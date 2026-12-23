@@ -153,3 +153,31 @@
 - **What & Why:** Memperbarui `README.md` dari stub satu baris menjadi halaman overview ringkas dengan logo resmi Arumpuspa (`<picture>` dark/light), tagline, ringkasan masalah & alur 4 langkah, badge/logo tech stack yang terverifikasi di Simple Icons & `package.json`, serta tautan ke dokumentasi inti di `docs/`.
 - **Verification:** Seluruh versi dependensi cocok dengan `package.json`; seluruh slug logo Simple Icons (`vite`, `react`, `typescript`, `chakraui`, `framer`, `lucide`, `reactrouter`, `reactquery`, `hono`, `zod`, `turso`, `drizzle`, `vercel`, `resend`) terverifikasi HTTP `200`; `groq`, `imagekit`, `pdfkit` tanpa logo eksternal agar tidak broken image.
 - **Files:** `README.md`, `docs/CHANGELOG.md`
+
+## 2026-12-23 · P0-D4-2 (partial), P1-D4-1, P1-D4-2 · Owner: Ridho
+- **Category:** Added
+- **What & Why:** Membangun fondasi API LLM Groq tanpa menyentuh file anggota tim lain: interface kontrak `AgentToolDeps` & tipe telemetry/step log (`server/agent/contracts.ts`), wrapper 3-stage Groq client (`server/agent/groqClient.ts`: baca `GROQ_MODEL_*` dari `server/env.ts`, timeout `15s`, auto-retry 1x ke `GROQ_MODEL_FALLBACK` dengan `parallel_tool_calls: false` untuk tool calling, error typed `GroqAgentError` tanpa retry pada `401`/`403` dan tanpa log API key), serta Stage 1 triage (`server/agent/triage.ts`: `ORDER_REQUEST` vs `FAQ_GREETING` dengan validasi Zod).
+- **Verification:** `npx tsc --noEmit` exit `0`; `npx tsx --test tests/agent/groqClient.test.ts tests/agent/triage.test.ts` lulus `8/8` (`0 fail`). Seluruh file `< 500` baris (`contracts.ts`: 185, `groqClient.ts`: 308, `triage.ts`: 80, `groqClient.test.ts`: 210, `triage.test.ts`: 85).
+- **Pending:** Live smoke test ke Groq API setelah `GROQ_API_KEY` diisi di `.env` lokal; selesaikan sisa `P0-D4-2` (`server/stubs/mockDeps.ts` & `tests/qa/checklist.md`).
+- **Files:** `server/agent/contracts.ts`, `server/agent/groqClient.ts`, `server/agent/triage.ts`, `tests/agent/groqClient.test.ts`, `tests/agent/triage.test.ts`, `tasks/todo.md`, `docs/CHANGELOG.md`
+
+## 2026-12-23 · P0-D4-1 (Groq Verified) · Owner: Ridho
+- **Category:** Docs / Verification
+- **What & Why:** Menjalankan live smoke test `GROQ_API_KEY` lokal dan menemukan bahwa model default lama (`llama-3.1-8b-instant`, `llama-3.3-70b-versatile`) berstatus tidak tersedia pada akun/katalog Groq saat ini, sementara fallback otomatis berhasil menangkap request via `openai/gpt-oss-120b`. Menguji JSON mode & tool calling pada 3 model chat yang tersedia, lalu menyetel routing `.env` lokal ke model yang aktif (`TRIAGE=openai/gpt-oss-20b`, `ORCHESTRATOR=openai/gpt-oss-120b`, `FALLBACK=qwen/qwen3.8-27b`, `COMPOSER=openai/gpt-oss-20b`).
+- **Verification:** `groq-smoke.ts` (tanpa log secret) sukses dengan `usedFallback: false`: ORDER triage `577ms` (`confidence: 0.95`), FAQ triage `462ms` (`confidence: 0.95`). Benchmark tool calling (`parallel_tool_calls: false`): `openai/gpt-oss-120b` `481ms`, `openai/gpt-oss-20b` `527ms`, `qwen/qwen3.8-27b` `641ms`.
+- **Follow-up (Koordinasi Tim):** Perlu sinkronisasi nilai default di `server/env.ts`, `.env.example`, dan `docs/06-spec.md` bersama Oscar beserta ADR jika tim menyetujui migrasi dari default Llama ke `gpt-oss` / `qwen3.8`.
+- **Files:** `tasks/todo.md`, `docs/CHANGELOG.md` (lokal: `.env` tidak di-commit)
+
+## 2026-12-23 · P2-D4-2 (ImageKit) · Owner: Ridho
+- **Category:** Added
+- **What & Why:** Membangun service upload **ImageKit.io v7** (`server/services/imagekit.ts`) memakai `@imagekit/nodejs` (`toFile(buffer, fileName, { type })`) dengan sanitasi nama file/folder/tag, helper `uploadInvoicePdf` (`/arumpuspa/invoices/<storeSlug>/nota-<orderCode>.pdf`), timeout `15s`, serta isolasi error penuh (tidak throw saat key kosong/timeout/gagal — return discriminated union `MISSING_CONFIG`/`FAILED` tanpa membocorkan `IMAGEKIT_PRIVATE_KEY`).
+- **Verification:** `npx tsc --noEmit` exit `0`; `npx tsx --test tests/services/imagekit.test.ts` lulus `5/5` (`0 fail`); `imagekit.ts` `234` baris, `imagekit.test.ts` `125` baris.
+- **Pending:** Live smoke test upload/delete ke ImageKit setelah `IMAGEKIT_PRIVATE_KEY` & `IMAGEKIT_URL_ENDPOINT` diisi di `.env` lokal; implementasi `server/services/mailer.ts` (`resend`).
+- **Files:** `server/services/imagekit.ts`, `tests/services/imagekit.test.ts`, `tasks/todo.md`, `docs/CHANGELOG.md`
+
+## 2026-12-23 · P0-D4-1 (ImageKit Upload Verified, CDN Check Flagged) · Owner: Ridho
+- **Category:** Verification
+- **What & Why:** Menjalankan live smoke test `createImageKitService().uploadInvoicePdf()` dan cleanup delete pada akun ImageKit lokal (tanpa mencetak secret key).
+- **Verification:** Auth, upload (`toFile` PDF & base64 PNG, `isPublished: true`, `isPrivateFile: false`), kecocokan host `IMAGEKIT_URL_ENDPOINT`, dan `files.delete()` berhasil; namun `GET` ke CDN (`CGK61-P1`) mengembalikan `404` (`ik-error: ENOENT - Resource not found at any upstream origin` untuk PNG dan `No file found at specified URL` untuk PDF).
+- **Follow-up:** Periksa Dashboard ImageKit (verifikasi akun / pastikan *ImageKit Media Library* aktif di Default URL Endpoint / cek ulang setelah propagasi CDN). Karena backend juga menyiapkan fallback stream `/api/orders/:id/invoice.pdf`, unduhan PDF tidak terblokir selama propagasi.
+- **Files:** `tasks/todo.md`, `docs/CHANGELOG.md`

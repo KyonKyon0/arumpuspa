@@ -64,13 +64,13 @@
 - **DoD P0 — D3:** `.gitignore` & config repo hijau, `shared/` ter-merge, 10 tabel Turso dev aktif, `/api/health` = `200`.
 
 ### D4 — AI Agent, PDF/Email, QA & Deliverables
-- [ ] **P0-D4-1:** Verify external sandbox keys (Groq models, ImageKit, Resend domain status) & record open decision for email domain.
+- [/] **P0-D4-1:** Verify external sandbox keys (Groq models, ImageKit, Resend domain status) & record open decision for email domain. (`Owner: Ridho` · `2026-12-23` · Groq live OK (`gpt-oss-20b/120b`, `qwen3.8-27b`); ImageKit upload/delete live OK tapi CDN GET `404 ENOENT` perlu cek dashboard; Resend pending.)
   - **Acceptance criteria:** Confirmation log saved locally (NO keys committed); Resend custom domain plan decided.
   - **Verification:** Test connectivity script returns OK locally without printing secrets.
   - **Dependencies:** None.
   - **Files:** None committed (local `.env` only).
   - **Scope:** XS · **Skills:** `planning-and-task-breakdown`
-- [ ] **P0-D4-2:** Define `AgentToolDeps` interface (`server/agent/contracts.ts`) + in-memory `server/stubs/mockDeps.ts` + QA checklist `tests/qa/checklist.md` (`TS-01`–`TS-12`).
+- [/] **P0-D4-2:** Define `AgentToolDeps` interface (`server/agent/contracts.ts`) + in-memory `server/stubs/mockDeps.ts` + QA checklist `tests/qa/checklist.md` (`TS-01`–`TS-12`). (`Owner: Ridho` · `2026-12-23` · `contracts.ts` selesai & `tsc` hijau; menunggu `mockDeps.ts` & `tests/qa/checklist.md`.)
   - **Acceptance criteria:** D4 can run/test entire agent pipeline against `mockDeps` without DB access; checklist maps all 12 TS scenarios.
   - **Verification:** `npx tsc --noEmit` passes.
   - **Dependencies:** None (align with `06-spec.md` §5 & §13).
@@ -146,13 +146,13 @@
 - **DoD P1 — D3:** Auth + multi-store isolation + seed + 100% pure domain rules lulus unit test tanpa bergantung pada FE/Agent.
 
 ### D4
-- [ ] **P1-D4-1:** Implement `server/agent/groqClient.ts` (3-stage model env config, `15s` timeout, fallback `openai/gpt-oss-120b` with `parallel_tool_calls: false`, telemetry).
+- [x] **P1-D4-1:** Implement `server/agent/groqClient.ts` (3-stage model env config, `15s` timeout, fallback `openai/gpt-oss-120b` with `parallel_tool_calls: false`, telemetry). (`Owner: Ridho` · `2026-12-23` · `npx tsc --noEmit` exit 0; `npx tsx --test tests/agent/groqClient.test.ts` 6/6 pass.)
   - **Acceptance criteria:** Auto-retries on `429`/timeout/invalid JSON using fallback; records model name & duration `ms`; never logs API keys.
   - **Verification:** Unit test mocks primary failure and verifies fallback succeeds.
   - **Dependencies:** P0-D4-2.
   - **Files:** `server/agent/groqClient.ts`, `tests/agent/groqClient.test.ts`
   - **Scope:** Small (2 files) · **Skills:** `api-and-interface-design`, `code-review-and-quality`
-- [ ] **P1-D4-2:** Implement Stage 1 `server/agent/triage.ts` (`ORDER_REQUEST` vs `FAQ_GREETING`, JSON mode + Zod validation) + tests.
+- [x] **P1-D4-2:** Implement Stage 1 `server/agent/triage.ts` (`ORDER_REQUEST` vs `FAQ_GREETING`, JSON mode + Zod validation) + tests. (`Owner: Ridho` · `2026-12-23` · `npx tsc --noEmit` exit 0; `npx tsx --test tests/agent/triage.test.ts` 2/2 pass.)
   - **Acceptance criteria:** Correctly classifies greeting/FAQ vs bouquet order with confidence score.
   - **Verification:** `tests/agent/triage.test.ts` passes with mocked responses & 1 optional live smoke test.
   - **Dependencies:** P1-D4-1.
@@ -215,7 +215,7 @@
   - **Dependencies:** P0-D4-2 (uses typed invoice input).
   - **Files:** `server/services/pdfInvoice.ts`
   - **Scope:** Small (1 file) · **Skills:** `api-and-interface-design`, `antislop-copywriting`
-- [ ] **P2-D4-2:** Build `server/services/imagekit.ts` (`@imagekit/nodejs` `toFile` upload) & `server/services/mailer.ts` (`resend` with PDF Buffer + link) with isolated error handling.
+- [/] **P2-D4-2:** Build `server/services/imagekit.ts` (`@imagekit/nodejs` `toFile` upload) & `server/services/mailer.ts` (`resend` with PDF Buffer + link) with isolated error handling. (`Owner: Ridho` · `2026-12-23` · `imagekit.ts` selesai & `tests/services/imagekit.test.ts` 5/5 pass; `mailer.ts` & live test ImageKit pending.)
   - **Acceptance criteria:** Upload/email failures return structured `{ status: 'FAILED' }` instead of crashing; empty email returns `SKIPPED_NO_EMAIL`; zero secret logging.
   - **Verification:** `tests/services/pdfMailer.test.ts` tests success & failure paths.
   - **Dependencies:** P2-D4-1.
