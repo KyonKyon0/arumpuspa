@@ -54,10 +54,10 @@
   - **Dependencies:** P0-D3-1.
   - **Files:** `api/index.ts`, `server/app.ts`, `server/dev.ts`, `server/env.ts`, `shared/index.ts`
   - **Scope:** Medium (5 files) · **Skills:** `api-and-interface-design`
-- [/] **P0-D3-3:** Translate `schema.sql` to Drizzle `server/db/schema.ts`, configure `server/db/client.ts`, and apply DDL to Turso dev DB.
+- [x] **P0-D3-3:** Translate `schema.sql` to Drizzle `server/db/schema.ts`, configure `server/db/client.ts`, and apply DDL to Turso dev DB.
   - **Acceptance criteria:** All 10 tables, CHECK constraints, unique keys, and indexes exist in Turso dev.
   - **Verification:** Query `sqlite_master` on Turso dev confirms 10 tables.
-  - **Owner:** Oscar · **Date:** 2026-12-22 · **Note:** `server/db/schema.sql`, `server/db/schema.ts`, and `server/db/client.ts` written and type-checked; awaiting local `.env` (`TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`) to apply DDL to Turso dev DB.
+  - **Owner:** Oscar · **Date:** 2026-12-23 · **Evidence:** `npx tsx server/db/migrate.ts` created & verified all 10 tables (`agent_runs`, `catalog_items`, `ledger_entries`, `materials`, `order_items`, `orders`, `production_slots`, `restock_drafts`, `stores`, `users`) on Turso.
   - **Dependencies:** P0-D3-1.
   - **Files:** `server/db/schema.ts`, `server/db/client.ts`, `server/db/schema.sql`
   - **Scope:** Small (3 files) · **Skills:** `api-and-interface-design`
@@ -137,7 +137,7 @@
   - **Dependencies:** P1-D3-1.
   - **Files:** `server/middleware/auth.ts`, `server/routes/auth.ts`
   - **Scope:** Small (2 files) · **Skills:** `api-and-interface-design`, `code-review-and-quality`
-- [ ] **P1-D3-3:** Implement pure deterministic `server/domain/*` (`pricing.ts`, `inventoryWaste.ts`, `slotCheck.ts`, `budgetComposer.ts`) + unit tests.
+- [x] **P1-D3-3:** Implement pure deterministic `server/domain/*` (`pricing.ts`, `inventoryWaste.ts`, `slotCheck.ts`, `budgetComposer.ts`) + unit tests. (`Owner: Oscar` · `2026-12-23` · `tests/domain/domain.test.ts` pass; zero I/O, zero LLM math.)
   - **Acceptance criteria:** Wrapping `1.5/2.5/3.5`, ribbon `0.8/1.2/1.8`, fee `30%/70%`, overhead `Rp2.500`, `round2`, min 2 bunga, bundle `stems_per_pack`, `CUSTOM_BUDGET` <= budget.
   - **Verification:** Unit tests in `tests/domain/` pass 100%.
   - **Dependencies:** P0-D3-2 (`shared/` constants).
@@ -206,7 +206,7 @@
   - **Dependencies:** P1-D3-1.
   - **Files:** `server/middleware/rateLimit.ts`, `server/routes/publicOrders.ts`
   - **Scope:** Small (2 files) · **Skills:** `api-and-interface-design`, `code-review-and-quality`
-- [ ] **P2-D3-3:** Build `server/services/mailer.ts` (`resend` with PDF Buffer attachment + ImageKit URL link + isolated error status `SENT`/`FAILED`/`SKIPPED_NO_EMAIL`) & handle Resend domain verification. (`Owner: Oscar` · dialihkan dari Ridho `P2-D4-2`, `2026-12-23`.)
+- [x] **P2-D3-3:** Build `server/services/mailer.ts` (`resend` with PDF Buffer attachment + ImageKit URL link + isolated error status `SENT`/`FAILED`/`SKIPPED_NO_EMAIL`) & handle Resend domain verification. (`Owner: Oscar` · dialihkan dari Ridho `P2-D4-2`, `2026-12-23` · `tests/services/mailer.test.ts` 3/3 pass; configured with `arumpuspa.simgun.my.id` in local `.env`.)
   - **Acceptance criteria:** Email failures return structured `{ status: 'FAILED' }` instead of crashing; empty email returns `SKIPPED_NO_EMAIL`; zero `RESEND_API_KEY` logging.
   - **Verification:** `tests/services/mailer.test.ts` tests success, failure, and missing-email paths.
   - **Dependencies:** `P2-D4-1` (`pdfInvoice.ts` selesai).
@@ -315,7 +315,7 @@
 - **DoD P4 — D2:** `/approvals` & Non-Catalog Lock UI lengkap, animasi unlock halus, `StickyActionBar` nyaman di mobile.
 
 ### D3
-- [ ] **P4-D3-1:** Build pure `server/domain/approvalGuard.ts` (validate status, enforce Non-Catalog Lock, recalculate deterministic HPP/margin/wrapping/slots on edit) + unit tests.
+- [x] **P4-D3-1:** Build pure `server/domain/approvalGuard.ts` (validate status, enforce Non-Catalog Lock, recalculate deterministic HPP/margin/wrapping/slots on edit) + unit tests. (`Owner: Oscar` · `2026-12-23` · `tests/domain/approvalGuard.test.ts` 3/3 pass.)
   - **Acceptance criteria:** Returns typed error codes (`NON_CATALOG_LOCKED`, `INVALID_STATUS`, `INSUFFICIENT_STOCK`); recalculates deterministically.
   - **Verification:** `tests/domain/approvalGuard.test.ts` passes all cases.
   - **Dependencies:** P1-D3-3.
