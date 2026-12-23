@@ -9,7 +9,7 @@ import {
   Stack,
   Text,
 } from "@chakra-ui/react"
-import { Flower2, Package, Sparkles } from "lucide-react"
+import { ArrowDown, Flower2, Package, Sparkles } from "lucide-react"
 import { useState } from "react"
 import type { CatalogItemType, CraftType } from "../../api/types"
 import { formatRupiah } from "../../utils/format"
@@ -104,14 +104,14 @@ export function CatalogHintCards({
         >
           {title}
         </Text>
-        <SimpleGrid columns={{ base: 2, sm: 3, md: 4, lg: 3 }} gap={{ base: 3, md: 4 }}>
+        <SimpleGrid columns={{ base: 2, sm: 3, md: 4, lg: 3 }} gap={{ base: 2.5, sm: 3.5, md: 4 }}>
           {list.map((flower) => (
             <Button
               key={flower.id}
               type="button"
               variant="ghost"
               h="auto"
-              p={3}
+              p={{ base: 2.5, md: 3 }}
               display="flex"
               flexDirection="column"
               alignItems="center"
@@ -182,22 +182,33 @@ export function CatalogHintCards({
         <Heading
           as="h2"
           fontFamily="display"
-          fontSize={{ base: "18px", md: "22px" }}
+          fontSize={{ base: "15px", sm: "18px", md: "22px" }}
           fontWeight="600"
           letterSpacing="0.08em"
           textTransform="uppercase"
           color="fg.default"
           textAlign="center"
-          whiteSpace="nowrap"
+          whiteSpace={{ base: "normal", sm: "nowrap" }}
         >
           Katalog Buket &amp; Bunga
         </Heading>
         <Separator flex={1} borderColor="border.subtle" />
       </Flex>
 
-      {/* Filter pills + quick budget CTA */}
-      <Flex align="center" justify="space-between" gap={3} wrap="wrap">
-        <Flex align="center" gap={2} wrap="wrap">
+      {/* Filter pills (horizontal swipe rail on mobile) + quick budget CTA */}
+      <Flex
+        direction={{ base: "column", md: "row" }}
+        align={{ base: "stretch", md: "center" }}
+        justify="space-between"
+        gap={3}
+      >
+        <Flex
+          align="center"
+          gap={2}
+          flexWrap={{ base: "nowrap", md: "wrap" }}
+          className="scroll-rail"
+          pb={{ base: 0.5, md: 0 }}
+        >
           {FILTER_OPTIONS.map((opt) => {
             const active = filter === opt.key
             return (
@@ -205,8 +216,9 @@ export function CatalogHintCards({
                 key={opt.key}
                 type="button"
                 size="sm"
-                minH="44px"
+                minH="42px"
                 px={4}
+                flexShrink={0}
                 rounded="full"
                 className={active ? undefined : "glass-btn-light"}
                 bg={active ? "brand.solid" : undefined}
@@ -228,12 +240,12 @@ export function CatalogHintCards({
           })}
         </Flex>
 
-        <Flex align="center" gap={2} wrap="wrap">
+        <Flex align="center" gap={2} wrap="wrap" justify={{ base: "flex-start", md: "flex-end" }}>
           {filter === "PACKAGE" && customDraft.length > 0 && (
             <Button
               type="button"
               size="sm"
-              minH="44px"
+              minH="42px"
               px={4}
               rounded="full"
               className="glass-sage"
@@ -248,7 +260,7 @@ export function CatalogHintCards({
           <Button
             type="button"
             size="sm"
-            minH="44px"
+            minH="42px"
             px={4}
             rounded="full"
             bg="status.warn.bg"
@@ -270,7 +282,7 @@ export function CatalogHintCards({
 
       {/* Ready-to-Order Bouquet Grid */}
       {showPackages && packages.length > 0 && (
-        <SimpleGrid columns={{ base: 2, md: 3, lg: 4 }} gap={{ base: 4, md: 6 }}>
+        <SimpleGrid columns={{ base: 2, md: 3, lg: 4 }} gap={{ base: 3, sm: 4, md: 6 }}>
           {packages.map((item) => (
             <Button
               key={item.id}
@@ -380,6 +392,34 @@ export function CatalogHintCards({
             </Text>
             , lalu tentukan warna wrapping sebelum memasukkannya ke keranjang belanja.
           </Text>
+
+          {customDraft.length > 0 && (
+            <Flex display={{ base: "flex", lg: "none" }} justify="center">
+              <Button
+                type="button"
+                size="sm"
+                minH="42px"
+                px={4}
+                rounded="full"
+                className="glass-sage"
+                color="status.safe.fg"
+                borderWidth="1px"
+                fontWeight="700"
+                onClick={() =>
+                  document
+                    .getElementById("custom-bouquet-tray")
+                    ?.scrollIntoView({ behavior: "smooth", block: "start" })
+                }
+              >
+                <Flex align="center" gap={1.5}>
+                  <Text as="span" fontSize="12px">
+                    Lihat Rakitan Custom ({customDraft.length} jenis) &amp; Pilih Wrapping
+                  </Text>
+                  <ArrowDown size={14} strokeWidth={2} aria-hidden="true" />
+                </Flex>
+              </Button>
+            </Flex>
+          )}
 
           <SimpleGrid columns={{ base: 1, lg: 12 }} gap={{ base: 6, lg: 7 }} alignItems="start">
             <Stack gridColumn={{ lg: "span 7" }} gap={6} minW={0}>

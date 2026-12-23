@@ -286,6 +286,7 @@ export function ApprovalsPage() {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.24, ease: [0.23, 1, 0.32, 1] }}
       maxW="1280px"
+      pb={{ base: isPendingOrder ? "116px" : 0, lg: 0 }}
     >
       <Stack gap={5}>
         <PageHeader
@@ -405,7 +406,7 @@ export function ApprovalsPage() {
           >
             <Portal>
               <Dialog.Backdrop className="glass-backdrop" />
-              <Dialog.Positioner p={4}>
+              <Dialog.Positioner p={{ base: 3, md: 4 }}>
                 <Dialog.Content
                   borderRadius="panel"
                   bg="bg.canvas"
@@ -413,7 +414,8 @@ export function ApprovalsPage() {
                   w="full"
                   maxH="88dvh"
                   overflowY="auto"
-                  p={4}
+                  className="sheet-scroll"
+                  p={{ base: 3.5, md: 4 }}
                 >
                   <Dialog.Body p={0}>
                     <AgentReasoningLogPanel

@@ -40,13 +40,17 @@ export function BottomNav({ pendingApprovalCount }: BottomNavProps) {
                   align="center"
                   justify="center"
                   gap={0.5}
-                  minW="64px"
+                  minW="56px"
                   minH="48px"
-                  px={3}
+                  px={{ base: 2.5, sm: 3.5 }}
                   borderRadius="pill"
                   bg={isActive ? "status.safe.bg" : "transparent"}
                   color={isActive ? "status.safe.fg" : "fg.muted"}
-                  transition="background-color 150ms cubic-bezier(0.23, 1, 0.32, 1)"
+                  css={{
+                    transition:
+                      "background-color 150ms cubic-bezier(0.23, 1, 0.32, 1), transform 140ms cubic-bezier(0.23, 1, 0.32, 1)",
+                    "&:active": { transform: "scale(0.95)" },
+                  }}
                 >
                   <Icon size={20} strokeWidth={1.75} aria-hidden="true" />
                   <Text fontSize="11px" fontWeight={isActive ? "700" : "500"} lineHeight="1.2">

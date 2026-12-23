@@ -50,7 +50,12 @@ export function PendingQueueList({
           </Text>
         </Flex>
 
-        <Stack gap={2}>
+        <Flex
+          direction={{ base: "row", xl: "column" }}
+          gap={2.5}
+          className="scroll-rail"
+          pb={{ base: 0.5, xl: 0 }}
+        >
           {orders.map((order) => {
             const isSelected = order.id === selectedOrderId
             const isPending = order.status === "PENDING_APPROVAL"
@@ -61,7 +66,9 @@ export function PendingQueueList({
                 variant="plain"
                 h="auto"
                 p={3}
-                w="full"
+                minW={{ base: orders.length > 1 ? "236px" : "full", xl: "auto" }}
+                w={{ base: orders.length > 1 ? "236px" : "full", xl: "full" }}
+                flexShrink={{ base: 0, xl: 1 }}
                 textAlign="left"
                 justifyContent="flex-start"
                 borderRadius="16px"
@@ -114,7 +121,7 @@ export function PendingQueueList({
               </Button>
             )
           })}
-        </Stack>
+        </Flex>
       </Stack>
     </Box>
   )

@@ -147,15 +147,17 @@ export function LedgerPage() {
             </Text>
           </Stack>
 
-          {/* Segmented Payment Status Filter (P6-D1-2, inspired by ref Seg) */}
+          {/* Segmented Payment Status Filter (horizontal swipe rail on mobile) */}
           <Flex
             role="tablist"
             aria-label="Filter status pembayaran"
             p={1}
             borderRadius="13px"
-            className="dash-well"
+            className="dash-well scroll-rail"
             gap={1}
-            wrap="wrap"
+            flexWrap="nowrap"
+            maxW="full"
+            w={{ base: "full", sm: "fit-content" }}
           >
             {PAYMENT_FILTERS.map((opt) => {
               const active = paymentFilter === opt.id
@@ -166,8 +168,9 @@ export function LedgerPage() {
                   role="tab"
                   aria-selected={active}
                   size="sm"
-                  minH="36px"
+                  minH="38px"
                   px={3.5}
+                  flexShrink={0}
                   rounded="10px"
                   variant="plain"
                   bg={active ? "bg.surface" : "transparent"}
@@ -175,6 +178,7 @@ export function LedgerPage() {
                   boxShadow={active ? "soft" : "none"}
                   fontSize="12px"
                   fontWeight={active ? "700" : "600"}
+                  whiteSpace="nowrap"
                   onClick={() => setPaymentFilter(opt.id)}
                   _focusVisible={{
                     outline: "2px solid",

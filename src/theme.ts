@@ -88,7 +88,7 @@ const config = defineConfig({
     "button, a, [role='button']": {
       touchAction: "manipulation",
     },
-    "button": {
+    "button, [role='button']": {
       userSelect: "none",
     },
     "input, textarea, select": {

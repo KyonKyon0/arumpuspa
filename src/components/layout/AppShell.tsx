@@ -1,6 +1,6 @@
 import { Box, Button, Flex, Image, Stack, Text } from "@chakra-ui/react"
-import { LogOut } from "lucide-react"
-import { Outlet, useNavigate } from "react-router-dom"
+import { LogOut, Store } from "lucide-react"
+import { Link as RouterLink, Outlet, useNavigate } from "react-router-dom"
 import { useLogout } from "../../api/hooks/auth"
 import type { StoreDTO, UserDTO } from "../../api/types"
 import { BottomNav } from "./BottomNav"
@@ -56,18 +56,33 @@ export function AppShell({ store, user, pendingApprovalCount = 0 }: AppShellProp
           pt="max(10px, env(safe-area-inset-top))"
         >
           <Flex align="center" gap={2.5} minW={0}>
-            <Image src="/favicon.svg" alt="Arumpuspa" boxSize="32px" borderRadius="9px" />
+            <Image src="/favicon.svg" alt="Arumpuspa" boxSize="32px" borderRadius="9px" flexShrink={0} />
             <Stack gap={0} minW={0}>
               <Text fontFamily="display" fontSize="17px" fontWeight="600" lineHeight="1.1">
                 Arumpuspa
               </Text>
-              <Text fontSize="11px" color="fg.muted" truncate maxW="140px">
-                {store.name}
+              <Text fontSize="11px" fontWeight="600" color="status.safe.fg" truncate maxW="140px">
+                {store.name.trim().toLowerCase() === "arumpuspa" ? "Admin" : store.name}
               </Text>
             </Stack>
           </Flex>
 
           <Flex align="center" gap={1.5}>
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              minH="44px"
+              minW="44px"
+              p={0}
+              rounded="full"
+              borderColor="border.subtle"
+              color="status.safe.fg"
+            >
+              <RouterLink to={`/order/${store.slug}`} aria-label="Lihat halaman toko">
+                <Store size={17} strokeWidth={1.75} aria-hidden="true" />
+              </RouterLink>
+            </Button>
             {store.isDemo && <ResetDemoDialog compact />}
             <Button
               variant="outline"

@@ -407,7 +407,7 @@
 ### D1
 - [/] **P6-D1-1:** Audit & fix D1 pages (`/login`, `/order/:storeSlug`, `/ledger`, `AppShell`) across `375px`, `768px`, `1024px`, `1440px` + WCAG contrast verification (`#4E5649`) + keyboard focus rings.
   - **Acceptance criteria:** Zero horizontal overflow; inputs `>= 16px`, buttons `>= 44px`; verified contrast `>= 4.5:1`.
-  - **Verification:** `Owner: Hakim` · `2026-12-22` · Glassmorphism `src/styles/glass.css` applied + `minH="44px"` touch targets bumped + focus rings verified; W3C WCAG 2.1 math passed 14/14 core pairs & 6/6 glass composites (`#4E5649`: `7.63:1` on `#FFFFFF`, `7.25:1` on `#FAF9F5`); `src/` audit clean (`0` files `>= 500` lines, `0` Tailwind, `0` emoji); `tsc --noEmit && vite build` passed (`7.37s`). **Pending:** Live Chrome responsive check (`375px`–`1440px`) blocked by `DevToolsActivePort` ENOENT (`chrome://inspect/#remote-debugging` not enabled).
+  - **Verification:** `Owner: Hakim` · `2026-12-23` · Full-app responsive & mobile-native pass completed across Katalog, Keranjang, Login, and Admin Dashboard (`index.html`, `src/styles/glass.css`, mobile compact navbars, scrollable dialogs, sticky mobile cart checkout bar, horizontal `.scroll-rail` tabs/filters/queue, 2×2 mobile KPI cards, safe-area `StickyActionBar`); W3C WCAG 2.1 math passed 14/14 core pairs & 6/6 glass composites; `src/` audit clean (`0` files `>= 500` lines, max 470); `tsc --noEmit && vite build` passed (`12.86s`). **Pending:** Real phone / live Chrome DevTools visual confirmation across `375px`–`1440px`.
   - **Dependencies:** Checkpoint P5.
   - **Files:** D1-owned files as needed.
   - **Scope:** Medium · **Skills:** `mobile-native`, `design-taste-frontend`, `antislop`, `debugging-and-error-recovery`

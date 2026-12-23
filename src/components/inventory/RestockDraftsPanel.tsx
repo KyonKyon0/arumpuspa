@@ -4,6 +4,7 @@ import {
   Flex,
   Heading,
   Input,
+  SimpleGrid,
   Skeleton,
   Stack,
   Text,
@@ -175,8 +176,13 @@ export function RestockDraftsPanel({
                       </Text>
                     </Stack>
 
-                    <Flex align="center" gap={2} wrap="wrap">
-                      <Stack gap={0.5} w="86px">
+                    <SimpleGrid
+                      columns={{ base: 2, sm: 3 }}
+                      gap={2.5}
+                      alignItems="end"
+                      w={{ base: "full", sm: "auto" }}
+                    >
+                      <Stack gap={0.5} minW={{ sm: "86px" }}>
                         <Text fontSize="11px" color="fg.muted">
                           Jumlah beli
                         </Text>
@@ -184,7 +190,7 @@ export function RestockDraftsPanel({
                           type="number"
                           min={0}
                           step={item.unit === "lembar" || item.unit === "meter" ? "0.5" : "1"}
-                          minH="40px"
+                          minH="44px"
                           borderRadius="10px"
                           className="tabular-nums"
                           disabled={!isPending || isBusy}
@@ -200,7 +206,7 @@ export function RestockDraftsPanel({
                         />
                       </Stack>
 
-                      <Stack gap={0.5} w="110px">
+                      <Stack gap={0.5} minW={{ sm: "110px" }}>
                         <Text fontSize="11px" color="fg.muted">
                           Harga / {item.unit}
                         </Text>
@@ -208,7 +214,7 @@ export function RestockDraftsPanel({
                           type="number"
                           min={0}
                           step="100"
-                          minH="40px"
+                          minH="44px"
                           borderRadius="10px"
                           className="tabular-nums"
                           disabled={!isPending || isBusy}
@@ -224,7 +230,12 @@ export function RestockDraftsPanel({
                         />
                       </Stack>
 
-                      <Stack gap={0.5} minW="94px" textAlign="right">
+                      <Stack
+                        gap={0.5}
+                        gridColumn={{ base: "span 2", sm: "auto" }}
+                        minW={{ sm: "94px" }}
+                        textAlign={{ base: "left", sm: "right" }}
+                      >
                         <Text fontSize="11px" color="fg.muted">
                           Subtotal
                         </Text>
@@ -233,25 +244,26 @@ export function RestockDraftsPanel({
                           fontWeight="700"
                           color="fg.default"
                           className="tabular-nums"
-                          py={2}
+                          py={{ base: 0.5, sm: 2 }}
                         >
                           {formatRupiah(item.subtotal)}
                         </Text>
                       </Stack>
-                    </Flex>
+                    </SimpleGrid>
                   </Flex>
                 ))}
               </Stack>
 
               {isPending && (
                 <Flex
-                  justify="flex-end"
+                  justify={{ base: "stretch", sm: "flex-end" }}
                   gap={2.5}
                   wrap="wrap"
                   pt={1}
                 >
                   <Button
                     type="button"
+                    flex={{ base: 1, sm: "none" }}
                     minH="44px"
                     px={4}
                     rounded="full"
@@ -263,7 +275,7 @@ export function RestockDraftsPanel({
                     disabled={isBusy}
                     onClick={() => void onReject(draft.id)}
                   >
-                    <Flex align="center" gap={1.5}>
+                    <Flex align="center" justify="center" gap={1.5}>
                       <XCircle size={15} strokeWidth={1.75} aria-hidden="true" />
                       <Text as="span" fontSize="13px" fontWeight="600">
                         Tolak Draf
@@ -272,6 +284,7 @@ export function RestockDraftsPanel({
                   </Button>
                   <Button
                     type="button"
+                    flex={{ base: 1, sm: "none" }}
                     minH="44px"
                     px={5}
                     rounded="full"
@@ -289,7 +302,7 @@ export function RestockDraftsPanel({
                       })
                     }
                   >
-                    <Flex align="center" gap={1.5}>
+                    <Flex align="center" justify="center" gap={1.5}>
                       <CheckCircle2 size={15} strokeWidth={2} aria-hidden="true" />
                       <Text as="span" fontSize="13px" fontWeight="700">
                         Setujui Restock

@@ -1,4 +1,4 @@
-import { Box, Flex } from "@chakra-ui/react"
+import { Box, SimpleGrid } from "@chakra-ui/react"
 import { formatPercent } from "../../utils/format"
 import { KpiRing } from "../ui/KpiRing"
 import type { ApprovalPricingSummary } from "./types"
@@ -31,7 +31,7 @@ export function KpiRingsBar({ pricing }: KpiRingsBarProps) {
 
   return (
     <Box className="glass-dash-pane" borderRadius="22px" p={{ base: 4, md: 5 }}>
-      <Flex gap={{ base: 4, md: 8 }} wrap="wrap" align="center" justify="space-between">
+      <SimpleGrid columns={{ base: 1, sm: 3 }} gap={{ base: 3.5, md: 6 }} alignItems="center">
         <KpiRing
           label="Estimasi Margin"
           value={Math.max(0, Math.min(100, pricing.marginPct))}
@@ -55,7 +55,7 @@ export function KpiRingsBar({ pricing }: KpiRingsBarProps) {
           }
           tone={slotTone}
         />
-      </Flex>
+      </SimpleGrid>
     </Box>
   )
 }

@@ -73,6 +73,8 @@ export function CustomBouquetTray({
 
   return (
     <Card.Root
+      id="custom-bouquet-tray"
+      scrollMarginTop="88px"
       bg="bg.surface"
       borderWidth="1px"
       borderColor="border.subtle"
@@ -170,7 +172,8 @@ export function CustomBouquetTray({
                   key={entry.id}
                   align="center"
                   justify="space-between"
-                  gap={3}
+                  gap={2.5}
+                  wrap="wrap"
                   p={2.5}
                   bg="bg.subtle"
                   borderWidth="1px"
@@ -220,13 +223,13 @@ export function CustomBouquetTray({
                     </Stack>
                   </Flex>
 
-                  <Flex align="center" gap={1} flexShrink={0}>
+                  <Flex align="center" gap={1} flexShrink={0} ml="auto">
                     <Button
                       type="button"
                       variant="outline"
                       size="sm"
-                      minW="36px"
-                      minH="36px"
+                      minW="40px"
+                      minH="40px"
                       p={0}
                       rounded="full"
                       bg="bg.surface"
@@ -234,14 +237,14 @@ export function CustomBouquetTray({
                       aria-label={`Kurangi ${entry.item.name} ${entry.color}`}
                       onClick={() => onUpdateQty(entry.id, -1)}
                     >
-                      <Minus size={13} strokeWidth={2} aria-hidden="true" />
+                      <Minus size={14} strokeWidth={2} aria-hidden="true" />
                     </Button>
                     <Button
                       type="button"
                       variant="outline"
                       size="sm"
-                      minW="36px"
-                      minH="36px"
+                      minW="40px"
+                      minH="40px"
                       p={0}
                       rounded="full"
                       bg="bg.surface"
@@ -249,14 +252,14 @@ export function CustomBouquetTray({
                       aria-label={`Tambah ${entry.item.name} ${entry.color}`}
                       onClick={() => onUpdateQty(entry.id, 1)}
                     >
-                      <Plus size={13} strokeWidth={2} aria-hidden="true" />
+                      <Plus size={14} strokeWidth={2} aria-hidden="true" />
                     </Button>
                     <Button
                       type="button"
                       variant="ghost"
                       size="sm"
-                      minW="36px"
-                      minH="36px"
+                      minW="40px"
+                      minH="40px"
                       p={0}
                       rounded="full"
                       color="status.danger.fg"
@@ -264,7 +267,7 @@ export function CustomBouquetTray({
                       onClick={() => onRemoveItem(entry.id)}
                       _hover={{ bg: "status.danger.bg" }}
                     >
-                      <Trash2 size={14} strokeWidth={1.75} aria-hidden="true" />
+                      <Trash2 size={15} strokeWidth={1.75} aria-hidden="true" />
                     </Button>
                   </Flex>
                 </Flex>

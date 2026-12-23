@@ -110,7 +110,7 @@ export function MaterialFormDialog({
     >
       <Portal>
         <Dialog.Backdrop className="glass-backdrop" />
-        <Dialog.Positioner p={4}>
+        <Dialog.Positioner p={{ base: 3, md: 4 }}>
           <Dialog.Content
             as="form"
             onSubmit={handleSubmit}
@@ -121,6 +121,9 @@ export function MaterialFormDialog({
             boxShadow="floating"
             maxW="520px"
             w="full"
+            maxH="90dvh"
+            overflowY="auto"
+            className="sheet-scroll"
           >
             <Dialog.Header>
               <Dialog.Title fontSize="18px" fontWeight="700">

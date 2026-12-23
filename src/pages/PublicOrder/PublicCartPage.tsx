@@ -10,7 +10,7 @@ import {
   Stack,
   Text,
 } from "@chakra-ui/react"
-import { ArrowLeft, ChevronRight, ShoppingBag, Trash2 } from "lucide-react"
+import { ArrowLeft, ArrowRight, ChevronRight, ShoppingBag, Trash2 } from "lucide-react"
 import { motion } from "motion/react"
 import { useState } from "react"
 import { Link as RouterLink, useNavigate, useParams } from "react-router-dom"
@@ -70,6 +70,7 @@ export function PublicCartPage() {
     0
   )
   const hasCustomSelected = customFeeMin > 0
+  const showMobileCheckoutBar = mode === "cart" && items.length > 0 && !receiptState
 
   return (
     <Box
@@ -78,6 +79,10 @@ export function PublicCartPage() {
       flexDirection="column"
       bg="bg.canvas"
       color="fg.default"
+      pb={{
+        base: showMobileCheckoutBar ? "calc(86px + env(safe-area-inset-bottom))" : 0,
+        lg: 0,
+      }}
     >
       <PublicFloatingNavbar
         storeName={storeName}
@@ -91,8 +96,8 @@ export function PublicCartPage() {
 
       <Container
         maxW="1320px"
-        px={{ base: 4, md: 6, lg: 8 }}
-        pt={{ base: "88px", md: "102px" }}
+        px={{ base: 3.5, md: 6, lg: 8 }}
+        pt={{ base: "80px", md: "102px" }}
         flex={1}
         w="full"
       >
@@ -380,6 +385,65 @@ export function PublicCartPage() {
       </Container>
 
       <PublicFooter />
+
+      {/* Sticky mobile/tablet frosted checkout bar at thumb reach */}
+      {showMobileCheckoutBar && (
+        <Box
+          display={{ base: "block", lg: "none" }}
+          position="fixed"
+          bottom={0}
+          left={0}
+          right={0}
+          zIndex={35}
+          px={3.5}
+          pt={2.5}
+          pb="max(12px, env(safe-area-inset-bottom))"
+          className="glass-navbar-float"
+          borderRadius="22px 22px 0 0"
+          borderBottomWidth={0}
+        >
+          <Flex align="center" justify="space-between" gap={3} maxW="640px" mx="auto">
+            <Stack gap={0} minW={0}>
+              <Text fontSize="11px" color="fg.muted" fontWeight="600">
+                {hasCustomSelected
+                  ? `Estimasi (${selectedItems.length} item)`
+                  : `Total (${selectedItems.length} item)`}
+              </Text>
+              <Text
+                fontFamily="mono"
+                fontSize={{ base: "15px", sm: "17px" }}
+                fontWeight="700"
+                color="fg.default"
+                className="tabular-nums"
+                truncate
+              >
+                {hasCustomSelected
+                  ? `${formatRupiah(subtotal + customFeeMin)}–${formatRupiah(subtotal + customFeeMax)}`
+                  : formatRupiah(subtotal)}
+              </Text>
+            </Stack>
+
+            <Button
+              type="button"
+              minH="46px"
+              px={5}
+              rounded="full"
+              variant="plain"
+              className="btn-botanical-cta"
+              flexShrink={0}
+              disabled={selectedItems.length === 0}
+              onClick={() => setMode("checkout")}
+            >
+              <Flex align="center" gap={1.5}>
+                <Text as="span" fontSize="13px" fontWeight="700">
+                  Checkout
+                </Text>
+                <ArrowRight size={15} strokeWidth={2.2} aria-hidden="true" />
+              </Flex>
+            </Button>
+          </Flex>
+        </Box>
+      )}
     </Box>
   )
 }

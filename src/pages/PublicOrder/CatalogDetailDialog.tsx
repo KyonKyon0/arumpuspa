@@ -98,17 +98,19 @@ export function CatalogDetailDialog({
     >
       <Portal>
         <Dialog.Backdrop className="glass-backdrop" />
-        <Dialog.Positioner px={4}>
+        <Dialog.Positioner px={{ base: 3, md: 4 }} py={{ base: 3, md: 4 }}>
           <Dialog.Content
             bg="bg.surface"
-            borderRadius="28px"
+            borderRadius={{ base: "24px", md: "28px" }}
             borderWidth="1px"
             borderColor="border.subtle"
             boxShadow="floating"
-            overflow="hidden"
+            overflowY="auto"
+            maxH="calc(100dvh - 24px)"
+            className="sheet-scroll"
             maxW="820px"
             w="full"
-            p={{ base: 5, md: 8 }}
+            p={{ base: 4, md: 8 }}
           >
             <Flex justify="flex-end" mb={{ base: 2, md: 0 }}>
               <Dialog.CloseTrigger asChild>
@@ -140,7 +142,7 @@ export function CatalogDetailDialog({
               {/* Left studio visual frame */}
               <Flex
                 aspectRatio="4 / 5"
-                maxH={{ base: "380px", md: "460px" }}
+                maxH={{ base: "260px", sm: "340px", md: "460px" }}
                 mx="auto"
                 w="full"
                 borderRadius="24px"

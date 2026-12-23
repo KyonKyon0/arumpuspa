@@ -67,9 +67,9 @@ export function SummaryMetricCards({
 }: SummaryMetricCardsProps) {
   if (isLoading) {
     return (
-      <SimpleGrid columns={{ base: 1, sm: 2, xl: 4 }} gap={4}>
+      <SimpleGrid columns={{ base: 2, xl: 4 }} gap={{ base: 3, md: 4 }}>
         {[0, 1, 2, 3].map((idx) => (
-          <Skeleton key={idx} h="132px" borderRadius="22px" />
+          <Skeleton key={idx} h={{ base: "118px", md: "132px" }} borderRadius="20px" />
         ))}
       </SimpleGrid>
     )
@@ -127,25 +127,32 @@ export function SummaryMetricCards({
   ]
 
   return (
-    <SimpleGrid columns={{ base: 1, sm: 2, xl: 4 }} gap={4}>
+    <SimpleGrid columns={{ base: 2, xl: 4 }} gap={{ base: 3, md: 4 }}>
       {metrics.map(({ key, label, value, helper, chipText, Icon, tone }) => {
         const style = TONE_STYLES[tone]
         return (
           <Box
             key={key}
             className="glass-dash-pane"
-            borderRadius="22px"
-            p={5}
+            borderRadius={{ base: "18px", md: "22px" }}
+            p={{ base: 3.5, md: 5 }}
             display="flex"
             flexDirection="column"
             justifyContent="space-between"
-            minH="134px"
+            minH={{ base: "116px", md: "134px" }}
+            minW={0}
           >
-            <Flex align="center" justify="space-between" gap={2} mb={4}>
-              <Flex align="center" gap={2.5} minW={0}>
+            <Flex
+              align="center"
+              justify="space-between"
+              gap={1.5}
+              mb={{ base: 2.5, md: 4 }}
+              wrap="wrap"
+            >
+              <Flex align="center" gap={2} minW={0}>
                 <Flex
-                  w="32px"
-                  h="32px"
+                  w={{ base: "28px", md: "32px" }}
+                  h={{ base: "28px", md: "32px" }}
                   align="center"
                   justify="center"
                   borderRadius="10px"
@@ -153,15 +160,16 @@ export function SummaryMetricCards({
                   color={style.iconColor}
                   flexShrink={0}
                 >
-                  <Icon size={16} strokeWidth={1.75} aria-hidden="true" />
+                  <Icon size={15} strokeWidth={1.75} aria-hidden="true" />
                 </Flex>
-                <Text fontSize="13px" fontWeight="600" color="fg.muted" truncate>
+                <Text fontSize={{ base: "12px", md: "13px" }} fontWeight="600" color="fg.muted" truncate>
                   {label}
                 </Text>
               </Flex>
 
               {chipText && (
                 <Badge
+                  display={{ base: "none", sm: "inline-flex" }}
                   rounded="8px"
                   px={2}
                   py={0.5}
@@ -178,18 +186,19 @@ export function SummaryMetricCards({
               )}
             </Flex>
 
-            <Stack gap={1}>
+            <Stack gap={1} minW={0}>
               <Text
-                fontSize={{ base: "22px", md: "25px" }}
+                fontSize={{ base: "17px", sm: "21px", md: "25px" }}
                 fontWeight="700"
                 letterSpacing="-0.025em"
                 lineHeight="1.15"
                 color={style.valueColor}
                 className="tabular-nums"
+                truncate
               >
                 {value}
               </Text>
-              <Text fontSize="12px" color="fg.muted" lineHeight="1.35">
+              <Text fontSize={{ base: "11px", md: "12px" }} color="fg.muted" lineHeight="1.35" lineClamp={2}>
                 {helper}
               </Text>
             </Stack>

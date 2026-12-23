@@ -24,16 +24,16 @@ export function SelectionToggle({
     <Button
       type="button"
       variant="plain"
-      minW="24px"
-      w="24px"
-      minH="24px"
-      h="24px"
+      minW="40px"
+      w="40px"
+      minH="40px"
+      h="40px"
       p={0}
+      ml="-8px"
       rounded="full"
-      bg={checked ? "garden.roseDeep" : "bg.surface"}
-      borderWidth="1.5px"
-      borderColor={checked ? "garden.roseDeep" : "border.subtle"}
-      color="white"
+      display="inline-flex"
+      alignItems="center"
+      justifyContent="center"
       aria-pressed={checked}
       aria-label={label}
       onClick={onToggle}
@@ -43,7 +43,20 @@ export function SelectionToggle({
         outlineOffset: "2px",
       }}
     >
-      {checked && <Check size={13} strokeWidth={2.75} aria-hidden="true" />}
+      <Flex
+        w="24px"
+        h="24px"
+        rounded="full"
+        align="center"
+        justify="center"
+        bg={checked ? "garden.roseDeep" : "bg.surface"}
+        borderWidth="1.5px"
+        borderColor={checked ? "garden.roseDeep" : "border.subtle"}
+        color="white"
+        transition="background-color 140ms ease, border-color 140ms ease"
+      >
+        {checked && <Check size={13} strokeWidth={2.75} aria-hidden="true" />}
+      </Flex>
     </Button>
   )
 }
@@ -73,8 +86,8 @@ export function CartItemRow({
       gap={4}
       py={5}
     >
-      <Flex align="flex-start" gap={3.5} flex={1} minW={0}>
-        <Box pt={7} flexShrink={0}>
+      <Flex align="flex-start" gap={{ base: 2.5, sm: 3.5 }} flex={1} minW={0}>
+        <Box pt={{ base: 4, md: 6 }} flexShrink={0}>
           <SelectionToggle
             checked={entry.selected}
             label={`Pilih ${entry.name}`}
@@ -126,8 +139,8 @@ export function CartItemRow({
               variant="ghost"
               size="sm"
               display={{ base: "inline-flex", sm: "none" }}
-              minW="36px"
-              minH="36px"
+              minW="40px"
+              minH="40px"
               p={0}
               rounded="full"
               color="fg.muted"
@@ -161,8 +174,8 @@ export function CartItemRow({
                 type="button"
                 variant="ghost"
                 size="sm"
-                minW="36px"
-                minH="36px"
+                minW="40px"
+                minH="40px"
                 p={0}
                 rounded="full"
                 aria-label={`Kurangi jumlah ${entry.name}`}
@@ -177,8 +190,8 @@ export function CartItemRow({
                 type="button"
                 variant="ghost"
                 size="sm"
-                minW="36px"
-                minH="36px"
+                minW="40px"
+                minH="40px"
                 p={0}
                 rounded="full"
                 aria-label={`Tambah jumlah ${entry.name}`}

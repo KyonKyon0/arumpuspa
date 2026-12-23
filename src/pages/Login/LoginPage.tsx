@@ -99,9 +99,10 @@ export function LoginPage() {
 
       <Container maxW="1040px" px={{ base: 4, md: 6 }} position="relative" zIndex={1}>
         <SimpleGrid columns={{ base: 1, lg: 12 }} gap={{ base: 6, lg: 8 }} alignItems="stretch">
-          {/* Left Hero Column */}
+          {/* Left Hero Column (below Auth Card on mobile so seller can log in immediately) */}
           <MotionBox
             gridColumn={{ lg: "span 7" }}
+            order={{ base: 2, lg: 1 }}
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.28, ease: [0.23, 1, 0.32, 1] }}
@@ -188,9 +189,10 @@ export function LoginPage() {
             </Card.Root>
           </MotionBox>
 
-          {/* Right Auth Card */}
+          {/* Right Auth Card (first on mobile for instant access) */}
           <MotionBox
             gridColumn={{ lg: "span 5" }}
+            order={{ base: 1, lg: 2 }}
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.28, delay: 0.06, ease: [0.23, 1, 0.32, 1] }}
@@ -200,9 +202,25 @@ export function LoginPage() {
               w="full"
               className="glass-dash-pane"
               borderRadius="panel"
-              p={{ base: 6, md: 7 }}
+              p={{ base: 5, md: 7 }}
             >
               <Stack gap={5}>
+                {/* Compact brand bar on mobile (< lg) */}
+                <Flex
+                  display={{ base: "flex", lg: "none" }}
+                  align="center"
+                  justify="space-between"
+                  gap={2}
+                >
+                  <Flex align="center" gap={2.5}>
+                    <Image src="/favicon.svg" alt="Arumpuspa" boxSize="36px" borderRadius="10px" />
+                    <Text fontFamily="display" fontSize="20px" fontWeight="600" color="fg.default">
+                      Arumpuspa
+                    </Text>
+                  </Flex>
+                  {mockActive && <StatusBadge variant="WARNING" label="Mode Mock" size="sm" />}
+                </Flex>
+
                 <Stack gap={1.5}>
                   <Heading as="h2" fontSize="20px" fontWeight="700" color="fg.default">
                     Masuk Admin Penjual

@@ -1,5 +1,5 @@
 import { Badge, Box, Button, Flex, Heading, Image, Stack, Text } from "@chakra-ui/react"
-import { ArrowRight } from "lucide-react"
+import { ArrowRight, UserRound } from "lucide-react"
 import { motion } from "motion/react"
 import { Link as RouterLink } from "react-router-dom"
 import { HeroVideoBackground } from "./HeroVideoBackground"
@@ -38,7 +38,7 @@ export function PublicOrderHero({
       {/* Full-bleed video hero matching reference composition */}
       <Box
         position="relative"
-        minH={{ base: "480px", md: "540px", lg: "600px" }}
+        minH={{ base: "430px", sm: "480px", md: "540px", lg: "600px" }}
         bg="garden.ink"
         overflow="hidden"
       >
@@ -58,28 +58,30 @@ export function PublicOrderHero({
           zIndex={1}
           direction="column"
           justify="space-between"
-          minH={{ base: "480px", md: "540px", lg: "600px" }}
-          px={{ base: 5, md: 9, lg: 12 }}
-          py={{ base: 5, md: 7 }}
+          minH={{ base: "430px", sm: "480px", md: "540px", lg: "600px" }}
+          px={{ base: 4, sm: 6, md: 9, lg: 12 }}
+          py={{ base: 4, md: 7 }}
         >
           {/* Integrated Top Navigation inside Hero (observed to trigger floating popup cleanly) */}
-          <Flex id="hero-top-nav" align="center" justify="space-between" gap={4}>
-            <Flex align="center" gap={2.5} minW={0}>
+          <Flex id="hero-top-nav" align="center" justify="space-between" gap={{ base: 2, md: 4 }}>
+            <Flex align="center" gap={{ base: 2, md: 2.5 }} minW={0}>
               <Image
                 src="/favicon.svg"
                 alt="Arumpuspa"
-                boxSize="36px"
+                boxSize={{ base: "32px", md: "36px" }}
                 borderRadius="10px"
                 borderWidth="1px"
                 borderColor="rgba(255,255,255,0.22)"
+                flexShrink={0}
               />
               <Stack gap={0} minW={0}>
                 <Text
                   fontFamily="display"
-                  fontSize="18px"
+                  fontSize={{ base: "16px", md: "18px" }}
                   fontWeight="600"
                   color="white"
                   lineHeight="1.1"
+                  truncate
                 >
                   Arumpuspa
                 </Text>
@@ -176,49 +178,94 @@ export function PublicOrderHero({
               </Button>
             </Flex>
 
-            <Flex align="center" gap={2} flexShrink={0}>
+            <Flex align="center" gap={{ base: 1.5, sm: 2 }} flexShrink={0}>
+              <Flex
+                as="nav"
+                aria-label="Navigasi hero mobile"
+                display={{ base: "flex", md: "none" }}
+                align="center"
+                gap={0.5}
+                p={0.5}
+                className="glass-nav-dark"
+                borderRadius="pill"
+              >
+                <Button
+                  type="button"
+                  size="xs"
+                  minH="36px"
+                  px={{ base: 2.5, sm: 3.5 }}
+                  rounded="full"
+                  variant="plain"
+                  aria-current="page"
+                  className="glass-nav-active-dark"
+                  color="white"
+                  fontWeight="600"
+                  fontSize="12px"
+                  onClick={onScrollToCatalog}
+                >
+                  Katalog
+                </Button>
+                <Button
+                  asChild
+                  size="xs"
+                  minH="36px"
+                  px={{ base: 2.5, sm: 3.5 }}
+                  rounded="full"
+                  variant="plain"
+                  color="rgba(255, 255, 255, 0.88)"
+                  fontWeight="600"
+                  fontSize="12px"
+                >
+                  <RouterLink to={cartPath} aria-label={`Keranjang, ${cartCount} item`}>
+                    <Flex align="center" gap={1}>
+                      <Text as="span">Keranjang</Text>
+                      {showBadge && (
+                        <Badge
+                          minW="17px"
+                          h="17px"
+                          px={1}
+                          rounded="full"
+                          display="inline-flex"
+                          alignItems="center"
+                          justifyContent="center"
+                          bg="garden.sage"
+                          color="garden.ink"
+                          fontSize="10px"
+                          fontWeight="700"
+                          className="tabular-nums"
+                        >
+                          {cartCount > 0 ? cartCount : "•"}
+                        </Badge>
+                      )}
+                    </Flex>
+                  </RouterLink>
+                </Button>
+              </Flex>
+
               <Button
                 asChild
-                display={{ base: "inline-flex", md: "none" }}
+                display={{ base: "inline-flex", sm: "none" }}
                 size="sm"
-                minH="44px"
-                px={3}
+                minW="40px"
+                w="40px"
+                minH="40px"
+                h="40px"
+                p={0}
                 rounded="full"
-                variant="plain"
-                color="white"
-                fontWeight="600"
+                bg="white"
+                color="garden.ink"
+                _hover={{ bg: "garden.sageSoft" }}
               >
-                <RouterLink to={cartPath}>
-                  <Flex align="center" gap={1.5}>
-                    <Text as="span" fontSize="13px">
-                      Keranjang
-                    </Text>
-                    {showBadge && (
-                      <Badge
-                        minW="18px"
-                        h="18px"
-                        px={1}
-                        rounded="full"
-                        display="inline-flex"
-                        alignItems="center"
-                        justifyContent="center"
-                        bg="garden.sage"
-                        color="garden.ink"
-                        fontSize="10px"
-                        fontWeight="700"
-                        className="tabular-nums"
-                      >
-                        {cartCount > 0 ? cartCount : "•"}
-                      </Badge>
-                    )}
-                  </Flex>
+                <RouterLink to="/admin/login" aria-label="Masuk Penjual">
+                  <UserRound size={16} strokeWidth={2} aria-hidden="true" />
                 </RouterLink>
               </Button>
 
               <Button
                 asChild
+                display={{ base: "none", sm: "inline-flex" }}
                 size="sm"
-                minH="44px"
+                minH="42px"
                 px={4}
                 rounded="full"
                 bg="white"
@@ -237,13 +284,13 @@ export function PublicOrderHero({
           </Flex>
 
           {/* Main Hero Copy & CTAs */}
-          <Flex align="flex-end" justify="flex-start" my="auto" py={{ base: 8, md: 12 }}>
-            <Stack gap={4} maxW="640px">
+          <Flex align="flex-end" justify="flex-start" my="auto" py={{ base: 6, md: 12 }}>
+            <Stack gap={{ base: 3.5, md: 4 }} maxW="640px">
               <Stack gap={1.5}>
                 <Heading
                   as="h1"
                   fontFamily="display"
-                  fontSize={{ base: "34px", md: "50px", lg: "58px" }}
+                  fontSize={{ base: "32px", sm: "40px", md: "50px", lg: "58px" }}
                   lineHeight="1.08"
                   fontWeight="600"
                   color="white"

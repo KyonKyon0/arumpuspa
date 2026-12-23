@@ -1,4 +1,5 @@
 import { Badge, Box, Button, Flex, Image, Stack, Text } from "@chakra-ui/react"
+import { UserRound } from "lucide-react"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
 import { useEffect, useState } from "react"
 import { Link as RouterLink } from "react-router-dom"
@@ -67,8 +68,8 @@ export function PublicFloatingNavbar({
       align="center"
       justify="space-between"
       gap={{ base: 2, md: 4 }}
-      px={{ base: 3, md: 5 }}
-      py={{ base: 2, md: 2.5 }}
+      px={{ base: 2.5, sm: 3.5, md: 5 }}
+      py={{ base: 1.5, md: 2.5 }}
       borderRadius="pill"
       className="glass-navbar-float"
       pointerEvents="auto"
@@ -77,7 +78,7 @@ export function PublicFloatingNavbar({
       <Flex
         asChild
         align="center"
-        gap={2.5}
+        gap={{ base: 2, md: 2.5 }}
         minW={0}
         textDecoration="none"
         _focusVisible={{
@@ -91,7 +92,7 @@ export function PublicFloatingNavbar({
           <Image
             src="/favicon.svg"
             alt="Arumpuspa"
-            boxSize={{ base: "32px", md: "36px" }}
+            boxSize={{ base: "30px", md: "36px" }}
             borderRadius="10px"
             borderWidth="1px"
             borderColor="rgba(30, 36, 27, 0.12)"
@@ -100,10 +101,11 @@ export function PublicFloatingNavbar({
           <Stack gap={0} minW={0}>
             <Text
               fontFamily="display"
-              fontSize={{ base: "16px", md: "18px" }}
+              fontSize={{ base: "15px", sm: "16px", md: "18px" }}
               fontWeight="600"
               color="fg.default"
               lineHeight="1.1"
+              truncate
             >
               Arumpuspa
             </Text>
@@ -195,52 +197,100 @@ export function PublicFloatingNavbar({
         </Button>
       </Flex>
 
-      {/* Right: Mobile text link Keranjang (no icon box) + Seller Login */}
-      <Flex align="center" gap={2} flexShrink={0}>
+      {/* Right: Mobile compact Katalog/Keranjang switcher + Seller Login */}
+      <Flex align="center" gap={{ base: 1.5, sm: 2 }} flexShrink={0}>
+        <Flex
+          as="nav"
+          aria-label="Navigasi toko mobile"
+          display={{ base: "flex", md: "none" }}
+          align="center"
+          gap={0.5}
+          p={0.5}
+          borderRadius="pill"
+          className="glass-nav-rail"
+        >
+          <Button
+            asChild
+            size="xs"
+            minH="36px"
+            px={{ base: 2.5, sm: 3.5 }}
+            rounded="full"
+            variant="plain"
+            bg={activeTab === "catalog" ? "brand.solid" : "transparent"}
+            color={activeTab === "catalog" ? "white" : "fg.default"}
+            fontWeight="600"
+            fontSize="12px"
+          >
+            <RouterLink to={catalogPath}>Katalog</RouterLink>
+          </Button>
+
+          <Button
+            asChild
+            size="xs"
+            minH="36px"
+            px={{ base: 2.5, sm: 3.5 }}
+            rounded="full"
+            variant="plain"
+            bg={activeTab === "cart" ? "brand.solid" : "transparent"}
+            color={activeTab === "cart" ? "white" : "fg.default"}
+            fontWeight="600"
+            fontSize="12px"
+          >
+            <RouterLink to={cartPath} aria-label={`Keranjang, ${cartCount} item`}>
+              <Flex align="center" gap={1}>
+                <Text as="span">Keranjang</Text>
+                {showBadge && (
+                  <Badge
+                    minW="17px"
+                    h="17px"
+                    px={1}
+                    rounded="full"
+                    display="inline-flex"
+                    alignItems="center"
+                    justifyContent="center"
+                    bg="garden.sage"
+                    color="garden.ink"
+                    fontSize="10px"
+                    fontWeight="700"
+                    className="tabular-nums"
+                  >
+                    {cartCount > 0 ? cartCount : "•"}
+                  </Badge>
+                )}
+              </Flex>
+            </RouterLink>
+          </Button>
+        </Flex>
+
+        {/* Compact icon button on narrow mobile (< sm), full pill on sm+ */}
         <Button
           asChild
-          display={{ base: "inline-flex", md: "none" }}
+          display={{ base: "inline-flex", sm: "none" }}
           size="sm"
-          minH="44px"
-          px={3}
+          minW="40px"
+          w="40px"
+          minH="40px"
+          h="40px"
+          p={0}
           rounded="full"
-          variant="plain"
-          bg={activeTab === "cart" ? "status.safe.bg" : "transparent"}
-          color="fg.default"
-          fontWeight="600"
+          bg="brand.solid"
+          color="white"
+          css={{
+            transition: "transform 150ms cubic-bezier(0.23, 1, 0.32, 1)",
+            "&:active": { transform: "scale(0.95)" },
+          }}
         >
-          <RouterLink to={cartPath}>
-            <Flex align="center" gap={1.5}>
-              <Text as="span" fontSize="13px">
-                Keranjang
-              </Text>
-              {showBadge && (
-                <Badge
-                  minW="18px"
-                  h="18px"
-                  px={1}
-                  rounded="full"
-                  display="inline-flex"
-                  alignItems="center"
-                  justifyContent="center"
-                  bg="garden.sage"
-                  color="garden.ink"
-                  fontSize="10px"
-                  fontWeight="700"
-                  className="tabular-nums"
-                >
-                  {cartCount > 0 ? cartCount : "•"}
-                </Badge>
-              )}
-            </Flex>
+          <RouterLink to="/admin/login" aria-label="Masuk Penjual">
+            <UserRound size={16} strokeWidth={2} aria-hidden="true" />
           </RouterLink>
         </Button>
 
         <Button
           asChild
+          display={{ base: "none", sm: "inline-flex" }}
           size="sm"
-          minH="44px"
-          px={{ base: 3.5, md: 4 }}
+          minH="42px"
+          px={{ sm: 3.5, md: 4 }}
           rounded="full"
           bg="brand.solid"
           color="white"
@@ -265,7 +315,7 @@ export function PublicFloatingNavbar({
           as="header"
           key="floating-navbar"
           position="fixed"
-          top={{ base: "10px", md: "14px" }}
+          top={{ base: "max(10px, env(safe-area-inset-top))", md: "14px" }}
           left={0}
           right={0}
           zIndex={40}

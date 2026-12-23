@@ -222,7 +222,7 @@ export function MaterialsTable({
                   </Text>
                 </Flex>
 
-                <Flex align="center" justify="space-between" gap={2} pt={1}>
+                <Flex align="center" justify="space-between" gap={2} wrap="wrap" pt={1}>
                   <QuickStockOpnameControl
                     material={material}
                     disabled={pendingDeltaId === material.id}

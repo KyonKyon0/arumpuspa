@@ -143,9 +143,14 @@ export function CartCheckoutForm({
     >
       <form onSubmit={handleSubmit} noValidate>
         <Stack gap={5}>
-          <Flex align="center" justify="space-between" gap={3} wrap="wrap">
+          <Flex
+            direction={{ base: "column-reverse", sm: "row" }}
+            align={{ base: "flex-start", sm: "center" }}
+            justify="space-between"
+            gap={3}
+          >
             <Stack gap={0.5}>
-              <Heading as="h2" fontFamily="display" fontSize="22px" fontWeight="600">
+              <Heading as="h2" fontFamily="display" fontSize={{ base: "20px", md: "22px" }} fontWeight="600">
                 Data Penerima &amp; Pengambilan
               </Heading>
               <Text fontSize="13px" color="fg.muted">
@@ -157,8 +162,9 @@ export function CartCheckoutForm({
               type="button"
               variant="ghost"
               size="sm"
-              minH="44px"
-              px={4}
+              minH="40px"
+              px={{ base: 2, sm: 4 }}
+              ml={{ base: -2, sm: 0 }}
               rounded="full"
               color="fg.muted"
               onClick={onBack}

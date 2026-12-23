@@ -268,15 +268,16 @@ export function InventoryPage() {
           }
         />
 
-        {/* Segmented tabs */}
+        {/* Segmented tabs (single-row horizontal swipe rail on mobile) */}
         <Flex
           role="tablist"
           aria-label="Tab inventaris"
           p={1}
           borderRadius="13px"
-          className="dash-well"
+          className="dash-well scroll-rail"
           gap={1}
-          wrap="wrap"
+          flexWrap="nowrap"
+          maxW="full"
           w={{ base: "full", sm: "fit-content" }}
         >
           {tabs.map((tab) => {
@@ -290,6 +291,7 @@ export function InventoryPage() {
                 size="sm"
                 minH="38px"
                 px={4}
+                flexShrink={0}
                 rounded="10px"
                 variant="plain"
                 bg={active ? "bg.surface" : "transparent"}
@@ -297,6 +299,7 @@ export function InventoryPage() {
                 boxShadow={active ? "soft" : "none"}
                 fontSize="13px"
                 fontWeight={active ? "700" : "600"}
+                whiteSpace="nowrap"
                 onClick={() => setActiveTab(tab.id)}
               >
                 <Flex align="center" gap={2}>
