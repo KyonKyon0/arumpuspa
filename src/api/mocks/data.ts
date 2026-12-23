@@ -11,6 +11,9 @@ import type {
 } from "../types"
 
 export { MOCK_CATALOG } from "./catalog"
+import { MOCK_AGENT_RUN_FIXTURES } from "./agentRuns"
+import { MOCK_RESTOCK_FIXTURES } from "./inventory"
+import { MOCK_EXTRA_ORDER_ITEMS, MOCK_EXTRA_ORDERS } from "./orders"
 
 const nowIso = "2026-12-21T10:00:00.000Z"
 
@@ -163,6 +166,7 @@ export const MOCK_ORDERS: OrderDTO[] = [
     createdAt: "2026-12-20T09:00:00.000Z",
     updatedAt: "2026-12-20T09:30:00.000Z",
   },
+  ...MOCK_EXTRA_ORDERS,
 ]
 
 export const MOCK_ORDER_ITEMS: OrderItemDTO[] = [
@@ -192,6 +196,7 @@ export const MOCK_ORDER_ITEMS: OrderItemDTO[] = [
     craftMinutesOverride: null,
     isNonCatalog: false,
   },
+  ...MOCK_EXTRA_ORDER_ITEMS,
 ]
 
 export const MOCK_AGENT_RUNS: AgentRunDTO[] = [
@@ -242,6 +247,7 @@ export const MOCK_AGENT_RUNS: AgentRunDTO[] = [
     reviewedAt: null,
     createdAt: nowIso,
   },
+  ...MOCK_AGENT_RUN_FIXTURES,
 ]
 
 export const MOCK_SLOTS: ProductionSlotDTO[] = [
@@ -257,7 +263,9 @@ export const MOCK_SLOTS: ProductionSlotDTO[] = [
   },
 ]
 
-export const MOCK_RESTOCK_DRAFTS: RestockDraftDTO[] = []
+export const MOCK_RESTOCK_DRAFTS: RestockDraftDTO[] = [
+  ...MOCK_RESTOCK_FIXTURES,
+]
 
 export const MOCK_LEDGER_ENTRIES: LedgerEntryDTO[] = [
   {

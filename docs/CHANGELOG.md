@@ -181,3 +181,16 @@
 - **Verification:** Auth, upload (`toFile` PDF & base64 PNG, `isPublished: true`, `isPrivateFile: false`), kecocokan host `IMAGEKIT_URL_ENDPOINT`, dan `files.delete()` berhasil; namun `GET` ke CDN (`CGK61-P1`) mengembalikan `404` (`ik-error: ENOENT - Resource not found at any upstream origin` untuk PNG dan `No file found at specified URL` untuk PDF).
 - **Follow-up:** Periksa Dashboard ImageKit (verifikasi akun / pastikan *ImageKit Media Library* aktif di Default URL Endpoint / cek ulang setelah propagasi CDN). Karena backend juga menyiapkan fallback stream `/api/orders/:id/invoice.pdf`, unduhan PDF tidak terblokir selama propagasi.
 - **Files:** `tasks/todo.md`, `docs/CHANGELOG.md`
+
+## 2026-12-23 · P0–P5 D2 (`P0-D2-1`, `P0-D2-2`, `P1-D2-1`, `P1-D2-2`, `P2-D2-1`, `P2-D2-2`, `P3-D2-1`, `P4-D2-1`, `P4-D2-2`, `P5-D2-1`, `P5-D2-2`) · Owner: Hana
+- **Category:** Added / Changed
+- **What & Why:** Menyelesaikan seluruh UI track **Hana (`D2`)** dari Phase 0 hingga Phase 5 agar rute `/admin/inbox`, `/admin/approvals`, dan `/admin/inventory` aktif penuh mengikuti desain Soft Garden glassmorphism milik Hakim (`D1`) dan kontrak DTO `src/api/types.ts` (nol Tailwind CSS, nol emoji ikon, semua file `< 500` baris, animasi Motion GPU-only).
+- **Files added/changed:**
+  - Fixtures & types: `src/api/mocks/{agentRuns,inventory,orders,hanaHandlers}.ts`, `src/api/mocks/{data,index}.ts`, `src/components/{agent,approvals,inventory}/types.ts`.
+  - Shared UI & Agent Log: `src/components/ui/{PageHeader,EmptyStateCard,ErrorBannerSoft}.tsx`, `src/components/agent/{AgentReasoningLogPanel,LogStepItem}.tsx`.
+  - Inventory & Restock: `src/api/hooks/{inventory,restock}.ts`, `src/components/inventory/{MaterialsTable,QuickStockOpnameControl,MaterialFormDialog,CatalogGrid,CatalogFormDialog,RestockDraftsPanel}.tsx`, `src/pages/Inventory/InventoryPage.tsx`.
+  - Inbox & Simulator: `src/api/hooks/inbox.ts`, `src/pages/Inbox/{InboxPage,ChatPasteForm,PresetSimulatorCards,IncomingOrderList}.tsx`.
+  - Approvals & HITL Gate: `src/api/hooks/approvals.ts`, `src/components/approvals/{PendingQueueList,KpiRingsBar,DecisionCard,NonCatalogPricingBox,ReplyDraftEditor,RejectReasonDialog,StickyActionBar,PostApprovalBanner}.tsx`, `src/pages/Approvals/ApprovalsPage.tsx`.
+  - Routing: `src/router.tsx` (mengganti 3 placeholder dengan halaman aktif).
+- **Verification:** `npx tsc --noEmit` & `npm run build` diverifikasi hijau; audit jumlah baris seluruh file Hana `< 500` baris. Pengujian live end-to-end dengan backend nyata menunggu merge route Oscar/Ridho (`TS-02`, `TS-04`–`TS-11`).
+- **Pending:** `P6-D2-1` (audit responsif/browser nyata `375px`–`1440px` & Motion) dan `P7-D2-1` (video demo *one-take*).

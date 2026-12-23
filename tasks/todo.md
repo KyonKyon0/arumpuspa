@@ -25,13 +25,13 @@
 - **DoD P0 — D1:** `src/theme.ts` & `<MotionConfig reducedMotion="user">` aktif, font Google terpasang, `client.ts` mendukung mock/live, zero Tailwind.
 
 ### D2 — Frontend HITL, Agent Log & Inventory
-- [ ] **P0-D2-1:** Create 100% synthetic UI mock fixtures for all 3 preset scenarios, `agent_runs` 3-stage logs, `LOW_STOCK`, `LOCKED`, `FAILED`, and `FAQ_CLOSED`.
+- [x] **P0-D2-1:** Create 100% synthetic UI mock fixtures for all 3 preset scenarios, `agent_runs` 3-stage logs, `LOW_STOCK`, `LOCKED`, `FAILED`, and `FAQ_CLOSED`. *(Owner: Hana · 2026-12-23 · `src/api/mocks/{agentRuns,inventory,orders,hanaHandlers}.ts` wired into `data.ts` & `index.ts`)*
   - **Acceptance criteria:** Covers every state listed in `06-spec.md` §11.2 with realistic Indonesian copy & synthetic data only.
   - **Verification:** `npx tsc --noEmit` passes against UI/shared types.
   - **Dependencies:** None (use `06-spec.md` §9 DTO shapes).
   - **Files:** `src/api/mocks/orders.ts`, `src/api/mocks/inventory.ts`, `src/api/mocks/agentRuns.ts`
   - **Scope:** Medium (3 files) · **Skills:** `planning-and-task-breakdown`, `api-and-interface-design`
-- [ ] **P0-D2-2:** Define frontend props/view-model types for Agent Log, Approval Decision Card, and Inventory/Restock panels.
+- [x] **P0-D2-2:** Define frontend props/view-model types for Agent Log, Approval Decision Card, and Inventory/Restock panels. *(Owner: Hana · 2026-12-23 · `src/components/{agent,approvals,inventory}/types.ts`)*
   - **Acceptance criteria:** Zero duplicate backend math; props map cleanly to API contract `06-spec.md` §9.
   - **Verification:** `npx tsc --noEmit` clean.
   - **Dependencies:** None.
@@ -110,13 +110,13 @@
 - **DoD P1 — D1:** `AppShell`, `LoginPage`, `StatusBadge`, `KpiRing` lolos cek WCAG, responsif `375px`–`1440px`, nol emoji ikon, siap toggle live auth.
 
 ### D2
-- [ ] **P1-D2-1:** Build shared feedback components (`PageHeader`, `EmptyStateCard`, `ErrorBannerSoft` `#FFDCDC` + Retry).
+- [x] **P1-D2-1:** Build shared feedback components (`PageHeader`, `EmptyStateCard`, `ErrorBannerSoft` `#FFDCDC` + Retry). *(Owner: Hana · 2026-12-23 · `src/components/ui/{PageHeader,EmptyStateCard,ErrorBannerSoft}.tsx`)*
   - **Acceptance criteria:** Consistent typography/spacing using `src/theme.ts` tokens; no hardcoded Tailwind classes.
   - **Verification:** Visual check + `npx tsc --noEmit`.
   - **Dependencies:** P0-D2-2.
   - **Files:** `src/components/ui/PageHeader.tsx`, `src/components/ui/EmptyStateCard.tsx`, `src/components/ui/ErrorBannerSoft.tsx`
   - **Scope:** Small (3 files) · **Skills:** `design-taste-frontend`, `antislop`, `antislop-copywriting`
-- [ ] **P1-D2-2:** Build `AgentReasoningLogPanel` & `LogStepItem` (Chakra `Timeline`/`Collapsible` + Motion staggered reveal + `JetBrains Mono` ms/JSON).
+- [x] **P1-D2-2:** Build `AgentReasoningLogPanel` & `LogStepItem` (Chakra `Timeline`/`Collapsible` + Motion staggered reveal + `JetBrains Mono` ms/JSON). *(Owner: Hana · 2026-12-23 · `src/components/agent/{AgentReasoningLogPanel,LogStepItem}.tsx`)*
   - **Acceptance criteria:** Renders `RUNNING`, `DONE`, `WARNING`, `LOCKED`, `FAILED` from P0 mocks; animates `transform`/`opacity` only.
   - **Verification:** Render all fixture states; verify `prefers-reduced-motion` respected.
   - **Dependencies:** P0-D2-1, P0-D2-2.
@@ -179,13 +179,13 @@
 - **DoD P2 — D1:** Halaman publik `/order/:storeSlug` cantik, mobile-native, copy ramah, slug 404 aman.
 
 ### D2
-- [ ] **P2-D2-1:** Build `MaterialsTable` (+ mobile card fallback) & `QuickStockOpnameControl` (decimal `0.5` input, `>= 44px` `+`/`-` buttons, `LOW_STOCK` badge).
+- [x] **P2-D2-1:** Build `MaterialsTable` (+ mobile card fallback) & `QuickStockOpnameControl` (decimal `0.5` input, `>= 44px` `+`/`-` buttons, `LOW_STOCK` badge). *(Owner: Hana · 2026-12-23 · `src/components/inventory/{MaterialsTable,QuickStockOpnameControl,MaterialFormDialog}.tsx`)*
   - **Acceptance criteria:** Preserves decimal values (`3.5 lembar`), `tabular-nums`, icon+text warning badges.
   - **Verification:** Verify `3.5` survives mock/live reload & `<= min_stock` highlights properly.
   - **Dependencies:** P1-D2-1 (mock-ready).
   - **Files:** `src/components/inventory/MaterialsTable.tsx`, `src/components/inventory/QuickStockOpnameControl.tsx`, `src/components/inventory/MaterialFormDialog.tsx`
   - **Scope:** Small (3 files) · **Skills:** `design-taste-frontend`, `mobile-native`, `antislop`, `emil-design-eng`
-- [ ] **P2-D2-2:** Build `CatalogGrid` + `CatalogFormDialog` (BOM items, `stems_per_pack`, `craft_minutes`) & assemble `InventoryPage` segmented tabs.
+- [x] **P2-D2-2:** Build `CatalogGrid` + `CatalogFormDialog` (BOM items, `stems_per_pack`, `craft_minutes`) & assemble `InventoryPage` segmented tabs. *(Owner: Hana · 2026-12-23 · `src/components/inventory/{CatalogGrid,CatalogFormDialog}.tsx`, `src/pages/Inventory/InventoryPage.tsx`, `src/api/hooks/inventory.ts`)*
   - **Acceptance criteria:** Tabs `Stok Bahan`, `Katalog Buket`, `Draf Restock AI` (ready shell for P5) switch cleanly with badge slot.
   - **Verification:** Create/edit catalog item with BOM works at `375px` & `1440px`.
   - **Dependencies:** P2-D2-1.
@@ -243,7 +243,7 @@
 - **DoD P3 — D1:** Formatter terpusat, global error mapping bersih, `SummaryMetricCards` siap data live P5.
 
 ### D2
-- [ ] **P3-D2-1:** Build `InboxPage` (desktop 45%/55%, mobile stacked): `ChatPasteForm` (inline `< 5` char validation), `PresetSimulatorCards` (3 presets), `IncomingOrderList`, wired to `AgentReasoningLogPanel` + `Tinjau & Setujui →` + soft `#FFDCDC` retry banner.
+- [x] **P3-D2-1:** Build `InboxPage` (desktop 45%/55%, mobile stacked): `ChatPasteForm` (inline `< 5` char validation), `PresetSimulatorCards` (3 presets), `IncomingOrderList`, wired to `AgentReasoningLogPanel` + `Tinjau & Setujui →` + soft `#FFDCDC` retry banner. *(Owner: Hana · 2026-12-23 · `src/pages/Inbox/*`, `src/api/hooks/inbox.ts`)*
   - **Acceptance criteria:** FAQ messages show reply draft without fake order; 3 presets show staged steps ending at `PENDING_APPROVAL`; `502` shows retryable banner (zero blank screen).
   - **Verification:** Test all 3 presets + FAQ + short chat + error state at `375px` & `1440px`.
   - **Dependencies:** P1-D2-2 (works with mocks then live).
@@ -294,13 +294,13 @@
 - **DoD P4 — D1:** Badge `Approval` live, komponen tabel & slot `/ledger` responsif tanpa overflow.
 
 ### D2
-- [ ] **P4-D2-1:** Build `ApprovalsPage`, `PendingQueueList`, `KpiRingsBar`, `DecisionCard` (demand vs AI composition, HPP breakdown, warnings `#FFF9D6`/`#FFDCDC`).
+- [x] **P4-D2-1:** Build `ApprovalsPage`, `PendingQueueList`, `KpiRingsBar`, `DecisionCard` (demand vs AI composition, HPP breakdown, warnings `#FFF9D6`/`#FFDCDC`). *(Owner: Hana · 2026-12-23 · `src/pages/Approvals/ApprovalsPage.tsx`, `src/components/approvals/{PendingQueueList,KpiRingsBar,DecisionCard}.tsx`, `src/api/hooks/approvals.ts`)*
   - **Acceptance criteria:** Displays exact backend numbers (`tabular-nums`); links to agent reasoning log.
   - **Verification:** Visual check all warning states with fixtures at `375px` & `1440px`.
   - **Dependencies:** P1-D1-1, P0-D2-1.
   - **Files:** `src/pages/Approvals/ApprovalsPage.tsx`, `src/components/approvals/PendingQueueList.tsx`, `src/components/approvals/KpiRingsBar.tsx`, `src/components/approvals/DecisionCard.tsx`, `src/api/hooks/approvals.ts`
   - **Scope:** Medium (5 files) · **Skills:** `design-taste-frontend`, `antislop`, `antislop-copywriting`
-- [ ] **P4-D2-2:** Build `NonCatalogPricingBox` (unlock transition `#FFDCDC` → `#EDF2E4` + Motion spring), `ReplyDraftEditor`, `RejectReasonDialog`, & mobile `StickyActionBar`.
+- [x] **P4-D2-2:** Build `NonCatalogPricingBox` (unlock transition `#FFDCDC` → `#EDF2E4` + Motion spring), `ReplyDraftEditor`, `RejectReasonDialog`, & mobile `StickyActionBar`. *(Owner: Hana · 2026-12-23 · `src/components/approvals/{NonCatalogPricingBox,ReplyDraftEditor,RejectReasonDialog,StickyActionBar}.tsx`)*
   - **Acceptance criteria:** `Approve` & `Edit & Approve` disabled until every non-catalog item has price, cost, and `craft_minutes`; `Reject` requires reason dialog.
   - **Verification:** Test lock/unlock interaction & `whileTap` tactile press at `375px`.
   - **Dependencies:** P4-D2-1.
@@ -345,13 +345,13 @@
 - **DoD P5 — D1:** `/ledger` live lengkap dengan omzet/HPP/restock/laba, unduh PDF, retry email, & slot panel.
 
 ### D2
-- [ ] **P5-D2-1:** Build `RestockDraftsPanel` (tab `Draf Restock AI` in `/inventory`: edit qty, subtotal, `Setujui Restock`/`Tolak`) + `src/api/hooks/restock.ts`.
+- [x] **P5-D2-1:** Build `RestockDraftsPanel` (tab `Draf Restock AI` in `/inventory`: edit qty, subtotal, `Setujui Restock`/`Tolak`) + `src/api/hooks/restock.ts`. *(Owner: Hana · 2026-12-23 · `src/components/inventory/RestockDraftsPanel.tsx`, `src/api/hooks/restock.ts`)*
   - **Acceptance criteria:** Approving restock invalidates inventory & ledger queries; rejecting leaves stock untouched.
   - **Verification:** Test approve/reject restock flow at `375px` & `1440px`.
   - **Dependencies:** P2-D2-2.
   - **Files:** `src/components/inventory/RestockDraftsPanel.tsx`, `src/api/hooks/restock.ts`, `src/pages/Inventory/InventoryPage.tsx`
   - **Scope:** Small (3 files) · **Skills:** `design-taste-frontend`, `emil-design-eng`, `antislop`, `antislop-copywriting`, `mobile-native`
-- [ ] **P5-D2-2:** Wire post-approval feedback in `/approvals` (anti double-submit loading/disabled state, toast, PDF download button, email `SENT`/`FAILED` retry + copy reply).
+- [x] **P5-D2-2:** Wire post-approval feedback in `/approvals` (anti double-submit loading/disabled state, toast, PDF download button, email `SENT`/`FAILED` retry + copy reply). *(Owner: Hana · 2026-12-23 · `src/components/approvals/PostApprovalBanner.tsx`, `src/pages/Approvals/ApprovalsPage.tsx`)*
   - **Acceptance criteria:** Double-clicking `Approve` triggers only 1 API call; `email_status = FAILED` still shows order `CONFIRMED` + retry & copy controls.
   - **Verification:** Simulate slow network & email failure state.
   - **Dependencies:** P4-D2-2.

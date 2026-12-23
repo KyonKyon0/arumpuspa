@@ -8,6 +8,7 @@ import type {
   PublicOrderResponse,
   PublicStoreResponse,
 } from "../types"
+import { HanaMockError, handleHanaMockRequest } from "./hanaHandlers"
 import {
   MOCK_AGENT_RUNS,
   MOCK_CATALOG,
@@ -104,6 +105,16 @@ export async function handleMockRequest<T>(
 
   if (method === "GET" && cleanPath === "/catalog") {
     return { items: MOCK_CATALOG } as T
+  }
+
+  try {
+    const delegated = handleHanaMockRequest<T>(method, cleanPath, _body)
+    if (delegated.handled) return delegated.data
+  } catch (err) {
+    if (err instanceof HanaMockError) {
+      throw new MockNotFoundError(err.code, err.message, err.status)
+    }
+    throw err
   }
 
   if (method === "GET" && cleanPath === "/orders") {
