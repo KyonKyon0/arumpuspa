@@ -1,11 +1,13 @@
 import type {
   AuthMeResponse,
   AuthSessionResponse,
+  ConfirmPaymentResponse,
   LedgerSummaryResponse,
   OrderDetailResponse,
   OrderDTO,
   PublicOrderRequest,
   PublicOrderResponse,
+  PublicPaymentDetailResponse,
   PublicStoreResponse,
 } from "../types"
 import { HanaMockError, handleHanaMockRequest } from "./hanaHandlers"
@@ -256,6 +258,113 @@ export async function handleMockRequest<T>(
       orderCode,
       status: "PENDING_APPROVAL",
       agentRunId,
+    }
+    return payload as T
+  }
+
+  if (
+    method === "GET" &&
+    cleanPath.startsWith("/public/orders/") &&
+    cleanPath.endsWith("/payment")
+  ) {
+    const orderCode = decodeURIComponent(
+      cleanPath.replace("/public/orders/", "").replace(/\/payment$/, "")
+    )
+    const query = path.includes("?") ? new URLSearchParams(path.split("?")[1]) : null
+    const token = (query?.get("token") ?? "").trim()
+    if (!token || token.toLowerCase() === "invalid") {
+      throw new MockNotFoundError(
+        "INVALID_PAYMENT_TOKEN",
+        "Token pembayaran tidak valid atau kedaluwarsa. Buka kembali tautan dari email Nota PDF.",
+        403
+      )
+    }
+
+    const order = MOCK_ORDERS.find(
+      (o) => o.orderCode.toLowerCase() === orderCode.toLowerCase()
+    )
+    if (!order) {
+      throw new MockNotFoundError(
+        "ORDER_NOT_FOUND",
+        "Kode pesanan tidak ditemukan.",
+        404
+      )
+    }
+
+    const origin =
+      typeof window !== "undefined" ? window.location.origin : "https://arumpuspa.example"
+    const payload: PublicPaymentDetailResponse = {
+      orderCode: order.orderCode,
+      storeName: MOCK_STORE.name,
+      storeSlug: MOCK_STORE.slug,
+      customerName: order.customerName,
+      pickupDatetime: order.pickupDatetime,
+      totalPrice: order.totalPrice,
+      status: order.status,
+      paymentStatus: order.paymentStatus,
+      paymentUrl: `${origin}/bayar/${encodeURIComponent(order.orderCode)}?token=${encodeURIComponent(token)}`,
+      isDemoSimulation: true,
+    }
+    return payload as T
+  }
+
+  if (
+    method === "POST" &&
+    cleanPath.startsWith("/public/orders/") &&
+    cleanPath.endsWith("/confirm-payment")
+  ) {
+    const orderCode = decodeURIComponent(
+      cleanPath.replace("/public/orders/", "").replace(/\/confirm-payment$/, "")
+    )
+    const input = (_body ?? {}) as Partial<{ token: string }>
+    const token = (input.token ?? "").trim()
+    if (!token || token.toLowerCase() === "invalid") {
+      throw new MockNotFoundError(
+        "INVALID_PAYMENT_TOKEN",
+        "Token pembayaran tidak valid. Buka kembali tautan dari email Nota PDF.",
+        403
+      )
+    }
+
+    const order = MOCK_ORDERS.find(
+      (o) => o.orderCode.toLowerCase() === orderCode.toLowerCase()
+    )
+    if (!order) {
+      throw new MockNotFoundError(
+        "ORDER_NOT_FOUND",
+        "Kode pesanan tidak ditemukan.",
+        404
+      )
+    }
+
+    const allowedStatuses = new Set(["CONFIRMED", "IN_PRODUCTION", "COMPLETED"])
+    if (!allowedStatuses.has(order.status)) {
+      throw new MockNotFoundError(
+        "ORDER_NOT_CONFIRMED",
+        "Pesanan belum disetujui penjual. Konfirmasi pembayaran hanya aktif setelah disetujui.",
+        409
+      )
+    }
+
+    if (order.paymentStatus === "PAID") {
+      const payload: ConfirmPaymentResponse = {
+        orderCode: order.orderCode,
+        paymentStatus: "PAID",
+        alreadyPaid: true,
+        paidAt: order.updatedAt,
+      }
+      return payload as T
+    }
+
+    const paidAt = new Date().toISOString()
+    order.paymentStatus = "PAID"
+    order.updatedAt = paidAt
+
+    const payload: ConfirmPaymentResponse = {
+      orderCode: order.orderCode,
+      paymentStatus: "PAID",
+      alreadyPaid: false,
+      paidAt,
     }
     return payload as T
   }

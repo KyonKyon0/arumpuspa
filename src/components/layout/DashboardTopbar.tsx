@@ -1,5 +1,5 @@
-import { Box, Button, Flex, Heading, Stack, Text } from "@chakra-ui/react"
-import { Bell, Calendar, Store } from "lucide-react"
+import { Button, Flex, Heading, Stack, Text } from "@chakra-ui/react"
+import { Calendar, Store } from "lucide-react"
 import { Link as RouterLink, useLocation } from "react-router-dom"
 import type { StoreDTO, UserDTO } from "../../api/types"
 import { DefaultAvatar } from "../ui/DefaultAvatar"
@@ -117,47 +117,6 @@ export function DashboardTopbar({
                 Lihat Toko
               </Text>
             </Flex>
-          </RouterLink>
-        </Button>
-
-        <Button
-          asChild
-          variant="plain"
-          size="sm"
-          minW="44px"
-          w="44px"
-          minH="44px"
-          h="44px"
-          p={0}
-          rounded="13px"
-          position="relative"
-          className="glass-dash-chip"
-          color="fg.default"
-          aria-label={
-            pendingApprovalCount > 0
-              ? `Buka Approval Gate, ${pendingApprovalCount} menunggu persetujuan`
-              : "Buka Approval Gate"
-          }
-          _focusVisible={{
-            outline: "2px solid",
-            outlineColor: "brand.focusRing",
-            outlineOffset: "2px",
-          }}
-        >
-          <RouterLink to="/admin/approvals">
-            <Bell size={17} strokeWidth={1.75} aria-hidden="true" />
-            {pendingApprovalCount > 0 && (
-              <Box
-                position="absolute"
-                top="9px"
-                right="10px"
-                w="8px"
-                h="8px"
-                borderRadius="full"
-                bg="garden.roseDeep"
-                boxShadow="0 0 0 2px #FFFFFF"
-              />
-            )}
           </RouterLink>
         </Button>
 

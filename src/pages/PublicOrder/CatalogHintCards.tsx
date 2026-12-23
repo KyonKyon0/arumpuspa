@@ -44,7 +44,7 @@ export interface CatalogHintCardsProps {
   customWrappingColor: string | null
   customCardText: string
   onAddPackageToCart: (item: CatalogSummaryItem, wrappingColor: string, qty: number) => void
-  onAddBudgetRequest: () => void
+  onScrollToBudgetRequest: () => void
   onSaveCustomFlower: (item: CatalogSummaryItem, color: string, qty: number) => void
   onUpdateCustomQty: (draftId: string, delta: number) => void
   onRemoveCustomItem: (draftId: string) => void
@@ -52,7 +52,6 @@ export interface CatalogHintCardsProps {
   onCustomWrappingChange: (color: string) => void
   onCustomCardTextChange: (text: string) => void
   onCommitCustomBouquet: () => void
-  onOpenCart: () => void
 }
 
 export function CatalogHintCards({
@@ -61,7 +60,7 @@ export function CatalogHintCards({
   customWrappingColor,
   customCardText,
   onAddPackageToCart,
-  onAddBudgetRequest,
+  onScrollToBudgetRequest,
   onSaveCustomFlower,
   onUpdateCustomQty,
   onRemoveCustomItem,
@@ -69,7 +68,6 @@ export function CatalogHintCards({
   onCustomWrappingChange,
   onCustomCardTextChange,
   onCommitCustomBouquet,
-  onOpenCart,
 }: CatalogHintCardsProps) {
   const [filter, setFilter] = useState<"ALL" | CatalogItemType>("ALL")
   const [activePackage, setActivePackage] = useState<CatalogSummaryItem | null>(null)
@@ -268,7 +266,7 @@ export function CatalogHintCards({
             borderWidth="1px"
             borderColor="status.warn.border"
             fontWeight="600"
-            onClick={onAddBudgetRequest}
+            onClick={onScrollToBudgetRequest}
           >
             <Flex align="center" gap={1.5}>
               <Sparkles size={14} strokeWidth={1.75} aria-hidden="true" />
@@ -440,7 +438,6 @@ export function CatalogHintCards({
                 onRemoveItem={onRemoveCustomItem}
                 onClearAll={onClearCustomDraft}
                 onCommitToOrderDetail={onCommitCustomBouquet}
-                onOpenCart={onOpenCart}
               />
             </Box>
           </SimpleGrid>

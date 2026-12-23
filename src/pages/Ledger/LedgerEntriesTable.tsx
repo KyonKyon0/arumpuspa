@@ -12,7 +12,9 @@ import {
 import {
   ArrowDownRight,
   ArrowUpRight,
+  Copy,
   Download,
+  QrCode,
   ReceiptText,
   Send,
   ShoppingBag,
@@ -112,6 +114,8 @@ export interface LedgerEntriesTableProps {
   isLoading?: boolean
   onDownloadInvoice?: (orderId: string) => void
   onResendEmail?: (orderId: string) => void
+  onOpenPaymentLink?: (order: OrderDTO) => void
+  onCopyPaymentLink?: (order: OrderDTO) => void
   resendingOrderId?: string | null
 }
 
@@ -121,6 +125,8 @@ export function LedgerEntriesTable({
   isLoading = false,
   onDownloadInvoice,
   onResendEmail,
+  onOpenPaymentLink,
+  onCopyPaymentLink,
   resendingOrderId = null,
 }: LedgerEntriesTableProps) {
   if (isLoading) {
@@ -176,10 +182,56 @@ export function LedgerEntriesTable({
 
     const canDownload = Boolean(onDownloadInvoice)
     const canResend = Boolean(onResendEmail && order.emailStatus === "FAILED")
+    const canPayLink =
+      order.paymentStatus !== "PAID" &&
+      (order.status === "CONFIRMED" ||
+        order.status === "IN_PRODUCTION" ||
+        order.status === "COMPLETED") &&
+      Boolean(onOpenPaymentLink)
     const isResending = resendingOrderId === order.id
 
     return (
       <Flex align="center" gap={2} wrap="wrap" justify={{ base: "flex-start", md: "flex-end" }}>
+        {canPayLink && (
+          <>
+            <Button
+              type="button"
+              size="sm"
+              minH="44px"
+              px={3.5}
+              rounded="full"
+              bg="status.safe.bg"
+              color="status.safe.fg"
+              borderWidth="1px"
+              borderColor="garden.sage"
+              onClick={() => onOpenPaymentLink?.(order)}
+            >
+              <Flex align="center" gap={1.5}>
+                <QrCode size={14} strokeWidth={1.75} aria-hidden="true" />
+                <Text as="span" fontSize="12px" fontWeight="700">
+                  Link Bayar
+                </Text>
+              </Flex>
+            </Button>
+            {onCopyPaymentLink && (
+              <Button
+                type="button"
+                size="sm"
+                minW="44px"
+                minH="44px"
+                p={0}
+                rounded="full"
+                variant="outline"
+                borderColor="border.subtle"
+                color="fg.muted"
+                aria-label={`Salin link bayar ${order.orderCode}`}
+                onClick={() => onCopyPaymentLink(order)}
+              >
+                <Copy size={14} strokeWidth={1.75} aria-hidden="true" />
+              </Button>
+            )}
+          </>
+        )}
         {canDownload && (
           <Button
             type="button"

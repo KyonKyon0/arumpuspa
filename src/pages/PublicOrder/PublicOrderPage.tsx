@@ -14,11 +14,14 @@ import {
 } from "@chakra-ui/react"
 import { AlertCircle, ArrowLeft, ArrowRight, RefreshCw, ShoppingBag, Store } from "lucide-react"
 import { motion } from "motion/react"
-import { Link as RouterLink, useNavigate, useParams } from "react-router-dom"
+import { useEffect } from "react"
+import { Link as RouterLink, useLocation, useParams } from "react-router-dom"
 import { usePublicStore } from "../../api/hooks/publicOrder"
 import { toaster } from "../../components/ui/Toaster"
+import { BudgetRequestSection } from "./BudgetRequestSection"
 import type { CatalogSummaryItem } from "./CatalogDetailDialog"
 import { CatalogHintCards } from "./CatalogHintCards"
+import { PublicFaqSection } from "./PublicFaqSection"
 import { PublicFloatingNavbar } from "./PublicFloatingNavbar"
 import { PublicFooter } from "./PublicFooter"
 import { PublicOrderHero } from "./PublicOrderHero"
@@ -28,7 +31,7 @@ const MotionBox = motion.create(Box)
 
 export function PublicOrderPage() {
   const { storeSlug } = useParams<{ storeSlug: string }>()
-  const navigate = useNavigate()
+  const location = useLocation()
   const defaultSlug = (import.meta.env.VITE_DEFAULT_STORE_SLUG ?? "arumpuspa-demo").trim()
   const safeSlug = (storeSlug ?? defaultSlug).trim()
   const catalogPath = storeSlug ? `/order/${safeSlug}` : "/"
@@ -64,11 +67,11 @@ export function PublicOrderPage() {
     })
   }
 
-  const handleAddBudgetRequest = () => {
-    addBudgetRequestToCart("Custom budget Rp80.000, nuansa biru, kartu ucapan gratis", 80000)
+  const handleAddBudgetRequest = (requestText: string, budgetAmount: number) => {
+    addBudgetRequestToCart(requestText, budgetAmount)
     toaster.create({
       title: "Request budget masuk ke keranjang",
-      description: "Anda dapat menyesuaikan detailnya pada catatan saat checkout.",
+      description: `Budget Rp${budgetAmount.toLocaleString("id-ID")} · "${requestText.slice(0, 64)}${requestText.length > 64 ? "..." : ""}"`,
       type: "success",
     })
   }
@@ -95,6 +98,16 @@ export function PublicOrderPage() {
   const scrollToSection = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" })
   }
+
+  useEffect(() => {
+    if (!data || !location.hash) return
+    const targetId = location.hash.replace(/^#/, "")
+    if (!targetId) return
+    const timer = window.setTimeout(() => {
+      document.getElementById(targetId)?.scrollIntoView({ behavior: "smooth", block: "start" })
+    }, 80)
+    return () => window.clearTimeout(timer)
+  }, [data, location.hash])
 
   const isNotFound = isError && error?.status === 404
 
@@ -264,7 +277,7 @@ export function PublicOrderPage() {
                     customWrappingColor={customWrappingColor}
                     customCardText={customCardText}
                     onAddPackageToCart={handleAddPackageToCart}
-                    onAddBudgetRequest={handleAddBudgetRequest}
+                    onScrollToBudgetRequest={() => scrollToSection("request-budget")}
                     onSaveCustomFlower={handleSaveCustomFlower}
                     onUpdateCustomQty={updateCustomDraftQty}
                     onRemoveCustomItem={removeCustomDraftItem}
@@ -272,9 +285,12 @@ export function PublicOrderPage() {
                     onCustomWrappingChange={setCustomWrappingColor}
                     onCustomCardTextChange={setCustomCardText}
                     onCommitCustomBouquet={handleCommitCustomBouquet}
-                    onOpenCart={() => navigate(cartPath)}
                   />
                 </Box>
+
+                <BudgetRequestSection onSubmitBudgetRequest={handleAddBudgetRequest} />
+
+                <PublicFaqSection />
               </Stack>
             )}
 
@@ -282,7 +298,7 @@ export function PublicOrderPage() {
         </MotionBox>
       </Container>
 
-      <PublicFooter />
+      <PublicFooter catalogPath={catalogPath} />
 
       {/* Mobile floating glass cart pill when cart has saved items */}
       {cartCount > 0 && data && !isError && (

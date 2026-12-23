@@ -384,7 +384,7 @@ export function PublicCartPage() {
         </MotionBox>
       </Container>
 
-      <PublicFooter />
+      <PublicFooter catalogPath={catalogPath} />
 
       {/* Sticky mobile/tablet frosted checkout bar at thumb reach */}
       {showMobileCheckoutBar && (

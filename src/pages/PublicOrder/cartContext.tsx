@@ -78,7 +78,9 @@ export function serializeCartToRawMessage(
       return `- ${qtyPrefix}Custom Bouquet: ${parts.join(", ")}${wrap}${card}`
     }
     if (entry.kind === "BUDGET_REQUEST") {
-      return `- ${entry.qty}x Request sesuai budget: ${entry.note ?? entry.subtitle}`
+      const budgetText =
+        entry.unitPrice > 0 ? ` (budget Rp${entry.unitPrice.toLocaleString("id-ID")})` : ""
+      return `- ${entry.qty}x Request sesuai budget${budgetText}: ${entry.note ?? entry.subtitle}`
     }
     const wrap = entry.wrappingColor ? `, wrapping ${entry.wrappingColor.toLowerCase()}` : ""
     return `- ${entry.qty}x ${entry.name}${wrap}`

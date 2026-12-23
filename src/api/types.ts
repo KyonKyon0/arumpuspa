@@ -311,3 +311,23 @@ export interface PublicOrderResponse {
   status: "PENDING_APPROVAL"
   agentRunId: string
 }
+
+export interface PublicPaymentDetailResponse {
+  orderCode: string
+  storeName: string
+  storeSlug?: string
+  customerName: string
+  pickupDatetime: string
+  totalPrice: number
+  status: OrderStatus
+  paymentStatus: PaymentStatus
+  paymentUrl: string
+  isDemoSimulation: boolean
+}
+
+export interface ConfirmPaymentResponse {
+  orderCode: string
+  paymentStatus: "PAID"
+  alreadyPaid: boolean
+  paidAt: string
+}

@@ -11,12 +11,14 @@ import {
 import { AlertCircle, RefreshCw } from "lucide-react"
 import { motion } from "motion/react"
 import { useMemo, useState } from "react"
+import { useNavigate } from "react-router-dom"
 import {
   downloadOrderInvoicePdf,
   useLedgerOrders,
   useLedgerSummary,
   useResendOrderEmail,
 } from "../../api/hooks/ledger"
+import { buildSimulatedPaymentPath } from "../../api/hooks/publicPayment"
 import type { OrderDTO, PaymentStatus } from "../../api/types"
 import { toaster } from "../../components/ui/Toaster"
 import { formatPercent, formatRupiah } from "../../utils/format"
@@ -36,6 +38,7 @@ const PAYMENT_FILTERS: { id: PaymentFilter; label: string }[] = [
 ]
 
 export function LedgerPage() {
+  const navigate = useNavigate()
   const ledgerQuery = useLedgerSummary()
   const ordersQuery = useLedgerOrders()
   const resendMutation = useResendOrderEmail()
@@ -108,6 +111,28 @@ export function LedgerPage() {
       })
     } finally {
       setResendingOrderId(null)
+    }
+  }
+
+  const handleOpenPaymentLink = (order: OrderDTO) => {
+    navigate(buildSimulatedPaymentPath(order.orderCode))
+  }
+
+  const handleCopyPaymentLink = async (order: OrderDTO) => {
+    const url = `${window.location.origin}${buildSimulatedPaymentPath(order.orderCode)}`
+    try {
+      await navigator.clipboard.writeText(url)
+      toaster.create({
+        title: "Link pembayaran disalin",
+        description: `Tautan simulasi QR untuk ${order.orderCode} siap dibagikan.`,
+        type: "success",
+      })
+    } catch {
+      toaster.create({
+        title: "Gagal menyalin link",
+        description: "Buka langsung tombol Link Bayar untuk melihat halaman pembayaran.",
+        type: "warning",
+      })
     }
   }
 
@@ -344,6 +369,8 @@ export function LedgerPage() {
               isLoading={ledgerQuery.isLoading}
               onDownloadInvoice={handleDownloadInvoice}
               onResendEmail={handleResendEmail}
+              onOpenPaymentLink={handleOpenPaymentLink}
+              onCopyPaymentLink={(order) => void handleCopyPaymentLink(order)}
               resendingOrderId={resendingOrderId}
             />
           </Stack>

@@ -11,7 +11,7 @@ import {
   Stack,
   Text,
 } from "@chakra-ui/react"
-import { ArrowDownRight, Flower2, Minus, Plus, Send, Trash2 } from "lucide-react"
+import { Flower2, Minus, Plus, Send, Trash2 } from "lucide-react"
 import { StatusBadge } from "../../components/ui/StatusBadge"
 import { formatRupiah } from "../../utils/format"
 import type { CatalogSummaryItem } from "./CatalogDetailDialog"
@@ -44,7 +44,6 @@ export interface CustomBouquetTrayProps {
   onRemoveItem: (draftId: string) => void
   onClearAll: () => void
   onCommitToOrderDetail: () => void
-  onOpenCart: () => void
 }
 
 export function CustomBouquetTray({
@@ -57,7 +56,6 @@ export function CustomBouquetTray({
   onRemoveItem,
   onClearAll,
   onCommitToOrderDetail,
-  onOpenCart,
 }: CustomBouquetTrayProps) {
   const totalStems = items.reduce(
     (sum, entry) => sum + entry.qty * entry.item.stemsPerPack,
@@ -422,23 +420,6 @@ export function CustomBouquetTray({
               Pilih warna wrapping terlebih dahulu.
             </Text>
           )}
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            minH="40px"
-            rounded="full"
-            color="status.safe.fg"
-            onClick={onOpenCart}
-            _hover={{ bg: "status.safe.bg" }}
-          >
-            <Flex align="center" gap={1.5}>
-              <ArrowDownRight size={14} strokeWidth={1.75} aria-hidden="true" />
-              <Text as="span" fontSize="12px" fontWeight="600">
-                Lihat Keranjang
-              </Text>
-            </Flex>
-          </Button>
         </Stack>
       </Stack>
     </Card.Root>
