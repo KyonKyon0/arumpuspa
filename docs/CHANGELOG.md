@@ -194,3 +194,9 @@
   - Routing: `src/router.tsx` (mengganti 3 placeholder dengan halaman aktif).
 - **Verification:** `npx tsc --noEmit` & `npm run build` diverifikasi hijau; audit jumlah baris seluruh file Hana `< 500` baris. Pengujian live end-to-end dengan backend nyata menunggu merge route Oscar/Ridho (`TS-02`, `TS-04`–`TS-11`).
 - **Pending:** `P6-D2-1` (audit responsif/browser nyata `375px`–`1440px` & Motion) dan `P7-D2-1` (video demo *one-take*).
+
+## 2026-12-23 · DOCS-D1-QR-PAYMENT-ADR · Owner: Hakim
+- **Category:** Docs
+- **What & Why:** Menambahkan [ADR-002](./decisions/ADR-002-simulated-qr-payment-confirmation.md) untuk mendokumentasikan konteks alur **Simulasi Pembayaran QR pasca-Approve** agar seluruh tim & AI coding agent (`Oscar`, `Ridho`, `Hana`, `Hakim`) memahami kontrak API baru (`GET /api/public/orders/:orderCode/payment?token=...`, `POST /api/public/orders/:orderCode/confirm-payment`), aturan keamanan HMAC token + idempotency + larangan double-ledger write, integrasi QR di email Resend / Nota PDF, label jujur **Simulasi Pembayaran (Demo)**, serta pembagian tugas tanpa overlap file.
+- **Verification:** File terstruktur mengikuti format `ADR-001` (`Status`, `Date`, `Owner`, `Context`, `Decision`, `Alternatives Considered`, `Consequences`).
+- **Files:** `docs/decisions/ADR-002-simulated-qr-payment-confirmation.md`, `docs/CHANGELOG.md`
