@@ -63,10 +63,14 @@ export function InventoryPage() {
     return map
   }, [materials])
 
-  const pendingRestockCount = restockDrafts.filter(
-    (d) => d.status === "PENDING_APPROVAL"
-  ).length
-  const lowStockCount = materials.filter((m) => m.stockQty <= m.minStock).length
+  const pendingRestockCount = useMemo(
+    () => restockDrafts.filter((d) => d.status === "PENDING_APPROVAL").length,
+    [restockDrafts]
+  )
+  const lowStockCount = useMemo(
+    () => materials.filter((m) => m.stockQty <= m.minStock).length,
+    [materials]
+  )
 
   const handleQuickAdjust = async (material: MaterialDTO, delta: number) => {
     setPendingDeltaId(material.id)

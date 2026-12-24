@@ -10,12 +10,19 @@ import {
   Text,
 } from "@chakra-ui/react"
 import { ArrowDown, Flower2, Package, Sparkles } from "lucide-react"
-import { useState } from "react"
+import { lazy, Suspense, useMemo, useState } from "react"
 import type { CatalogItemType, CraftType } from "../../api/types"
 import { formatRupiah } from "../../utils/format"
-import { CatalogDetailDialog, type CatalogSummaryItem } from "./CatalogDetailDialog"
+import { buildImageKitSrcSet, optimizeImageKitUrl } from "../../utils/imageUrl"
+import type { CatalogSummaryItem } from "./CatalogDetailDialog"
 import { CustomBouquetTray, type CustomDraftItem } from "./CustomBouquetTray"
-import { CustomFlowerDialog } from "./CustomFlowerDialog"
+
+const CatalogDetailDialog = lazy(() =>
+  import("./CatalogDetailDialog").then((m) => ({ default: m.CatalogDetailDialog }))
+)
+const CustomFlowerDialog = lazy(() =>
+  import("./CustomFlowerDialog").then((m) => ({ default: m.CustomFlowerDialog }))
+)
 
 const FILTER_OPTIONS: { key: "ALL" | CatalogItemType; label: string }[] = [
   { key: "ALL", label: "Semua" },
@@ -73,17 +80,23 @@ export function CatalogHintCards({
   const [activePackage, setActivePackage] = useState<CatalogSummaryItem | null>(null)
   const [activeFlower, setActiveFlower] = useState<CatalogSummaryItem | null>(null)
 
-  if (items.length === 0) return null
+  const packages = useMemo(() => items.filter((item) => item.itemType === "PACKAGE"), [items])
+  const centerpieces = useMemo(
+    () => items.filter((item) => item.itemType === "CENTERPIECE"),
+    [items]
+  )
+  const fillers = useMemo(() => items.filter((item) => item.itemType === "FILLER"), [items])
+  const customFlowers = useMemo(
+    () =>
+      filter === "CENTERPIECE"
+        ? centerpieces
+        : filter === "FILLER"
+          ? fillers
+          : [...centerpieces, ...fillers],
+    [filter, centerpieces, fillers]
+  )
 
-  const packages = items.filter((item) => item.itemType === "PACKAGE")
-  const centerpieces = items.filter((item) => item.itemType === "CENTERPIECE")
-  const fillers = items.filter((item) => item.itemType === "FILLER")
-  const customFlowers =
-    filter === "CENTERPIECE"
-      ? centerpieces
-      : filter === "FILLER"
-        ? fillers
-        : [...centerpieces, ...fillers]
+  if (items.length === 0) return null
 
   const showPackages = filter === "ALL" || filter === "PACKAGE"
   const showCustomSection =
@@ -147,8 +160,10 @@ export function CatalogHintCards({
               >
                 {flower.imageUrl ? (
                   <Image
-                    src={flower.imageUrl}
+                    src={optimizeImageKitUrl(flower.imageUrl, 200, 75)}
                     alt={flower.name}
+                    width={96}
+                    height={96}
                     loading="lazy"
                     decoding="async"
                     w="full"
@@ -325,8 +340,12 @@ export function CatalogHintCards({
               >
                 {item.imageUrl ? (
                   <Image
-                    src={item.imageUrl}
+                    src={optimizeImageKitUrl(item.imageUrl, 480, 76)}
+                    srcSet={buildImageKitSrcSet(item.imageUrl, [320, 480, 720], 76)}
+                    sizes="(max-width: 767px) 46vw, (max-width: 1023px) 30vw, 23vw"
                     alt={item.name}
+                    width={400}
+                    height={500}
                     loading="lazy"
                     decoding="async"
                     w="full"
@@ -449,19 +468,27 @@ export function CatalogHintCards({
         Bisa request jenis bunga di luar katalog
       </Text>
 
-      <CatalogDetailDialog
-        item={activePackage}
-        open={Boolean(activePackage)}
-        onClose={() => setActivePackage(null)}
-        onAddToCart={onAddPackageToCart}
-      />
+      {activePackage && (
+        <Suspense fallback={null}>
+          <CatalogDetailDialog
+            item={activePackage}
+            open={Boolean(activePackage)}
+            onClose={() => setActivePackage(null)}
+            onAddToCart={onAddPackageToCart}
+          />
+        </Suspense>
+      )}
 
-      <CustomFlowerDialog
-        item={activeFlower}
-        open={Boolean(activeFlower)}
-        onClose={() => setActiveFlower(null)}
-        onSaveToCustomTray={onSaveCustomFlower}
-      />
+      {activeFlower && (
+        <Suspense fallback={null}>
+          <CustomFlowerDialog
+            item={activeFlower}
+            open={Boolean(activeFlower)}
+            onClose={() => setActiveFlower(null)}
+            onSaveToCustomTray={onSaveCustomFlower}
+          />
+        </Suspense>
+      )}
     </Stack>
   )
 }

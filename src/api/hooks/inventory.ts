@@ -69,7 +69,35 @@ export function useUpdateMaterial() {
   return useMutation({
     mutationFn: ({ id, payload }: { id: string; payload: PatchMaterialPayload }) =>
       apiClient.patch<{ item: MaterialDTO }>(`/materials/${id}`, payload),
-    onSuccess: () => {
+    onMutate: async ({ id, payload }) => {
+      await queryClient.cancelQueries({ queryKey: ["materials"] })
+      const previous = queryClient.getQueryData<{ items: MaterialDTO[] }>(["materials"])
+      if (previous) {
+        queryClient.setQueryData<{ items: MaterialDTO[] }>(["materials"], {
+          items: previous.items.map((mat) =>
+            mat.id === id
+              ? {
+                  ...mat,
+                  ...(payload.name !== undefined ? { name: payload.name } : {}),
+                  ...(payload.category !== undefined ? { category: payload.category } : {}),
+                  ...(payload.color !== undefined ? { color: payload.color } : {}),
+                  ...(payload.unit !== undefined ? { unit: payload.unit } : {}),
+                  ...(payload.stockQty !== undefined ? { stockQty: payload.stockQty } : {}),
+                  ...(payload.minStock !== undefined ? { minStock: payload.minStock } : {}),
+                  ...(payload.unitCost !== undefined ? { unitCost: payload.unitCost } : {}),
+                }
+              : mat
+          ),
+        })
+      }
+      return { previous }
+    },
+    onError: (_err, _vars, context) => {
+      if (context?.previous) {
+        queryClient.setQueryData(["materials"], context.previous)
+      }
+    },
+    onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: ["materials"] })
     },
   })

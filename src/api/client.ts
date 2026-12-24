@@ -1,5 +1,4 @@
 import type { ApiErrorBody } from "./types"
-import { handleMockRequest, MockNotFoundError } from "./mocks"
 
 const TOKEN_STORAGE_KEY = "arumpuspa_session_token"
 const DEFAULT_TIMEOUT_MS = 15_000
@@ -105,6 +104,7 @@ export async function apiRequest<T>(
   const method = options.method ?? "GET"
 
   if (isMockMode()) {
+    const { handleMockRequest, MockNotFoundError } = await import("./mocks")
     try {
       return await handleMockRequest<T>(method, path, options.body)
     } catch (error) {

@@ -191,14 +191,14 @@ export function LedgerEntriesTable({
     const isResending = resendingOrderId === order.id
 
     return (
-      <Flex align="center" gap={2} wrap="wrap" justify={{ base: "flex-start", md: "flex-end" }}>
+      <Flex align="center" gap={1.5} wrap="wrap" justify={{ base: "flex-start", md: "flex-end" }}>
         {canPayLink && (
           <>
             <Button
               type="button"
               size="sm"
-              minH="44px"
-              px={3.5}
+              minH={{ base: "44px", md: "34px" }}
+              px={{ base: 3.5, md: 2.5 }}
               rounded="full"
               bg="status.safe.bg"
               color="status.safe.fg"
@@ -206,9 +206,9 @@ export function LedgerEntriesTable({
               borderColor="garden.sage"
               onClick={() => onOpenPaymentLink?.(order)}
             >
-              <Flex align="center" gap={1.5}>
-                <QrCode size={14} strokeWidth={1.75} aria-hidden="true" />
-                <Text as="span" fontSize="12px" fontWeight="700">
+              <Flex align="center" gap={1}>
+                <QrCode size={13} strokeWidth={1.75} aria-hidden="true" />
+                <Text as="span" fontSize="11.5px" fontWeight="700" whiteSpace="nowrap">
                   Link Bayar
                 </Text>
               </Flex>
@@ -217,8 +217,8 @@ export function LedgerEntriesTable({
               <Button
                 type="button"
                 size="sm"
-                minW="44px"
-                minH="44px"
+                minW={{ base: "44px", md: "34px" }}
+                minH={{ base: "44px", md: "34px" }}
                 p={0}
                 rounded="full"
                 variant="outline"
@@ -227,7 +227,7 @@ export function LedgerEntriesTable({
                 aria-label={`Salin link bayar ${order.orderCode}`}
                 onClick={() => onCopyPaymentLink(order)}
               >
-                <Copy size={14} strokeWidth={1.75} aria-hidden="true" />
+                <Copy size={13} strokeWidth={1.75} aria-hidden="true" />
               </Button>
             )}
           </>
@@ -236,17 +236,17 @@ export function LedgerEntriesTable({
           <Button
             type="button"
             size="sm"
-            minH="44px"
-            px={3.5}
+            minH={{ base: "44px", md: "34px" }}
+            px={{ base: 3.5, md: 2.5 }}
             rounded="full"
             variant="outline"
             borderColor="border.subtle"
             color="fg.default"
             onClick={() => onDownloadInvoice?.(order.id)}
           >
-            <Flex align="center" gap={1.5}>
-              <Download size={14} strokeWidth={1.75} aria-hidden="true" />
-              <Text as="span" fontSize="12px" fontWeight="600">
+            <Flex align="center" gap={1}>
+              <Download size={13} strokeWidth={1.75} aria-hidden="true" />
+              <Text as="span" fontSize="11.5px" fontWeight="600" whiteSpace="nowrap">
                 Nota PDF
               </Text>
             </Flex>
@@ -256,8 +256,8 @@ export function LedgerEntriesTable({
           <Button
             type="button"
             size="sm"
-            minH="44px"
-            px={3.5}
+            minH={{ base: "44px", md: "34px" }}
+            px={{ base: 3.5, md: 2.5 }}
             rounded="full"
             bg="status.danger.bg"
             color="status.danger.fg"
@@ -267,9 +267,9 @@ export function LedgerEntriesTable({
             disabled={isResending}
             onClick={() => onResendEmail?.(order.id)}
           >
-            <Flex align="center" gap={1.5}>
-              <Send size={14} strokeWidth={1.75} aria-hidden="true" />
-              <Text as="span" fontSize="12px" fontWeight="600">
+            <Flex align="center" gap={1}>
+              <Send size={13} strokeWidth={1.75} aria-hidden="true" />
+              <Text as="span" fontSize="11.5px" fontWeight="600" whiteSpace="nowrap">
                 Kirim Ulang
               </Text>
             </Flex>
@@ -295,21 +295,18 @@ export function LedgerEntriesTable({
           <Table.Root size="sm">
             <Table.Header bg="bg.subtle">
               <Table.Row borderColor="border.subtle">
-                <Table.ColumnHeader py={3} px={4} fontSize="12px" color="fg.muted">
-                  Waktu
-                </Table.ColumnHeader>
-                <Table.ColumnHeader py={3} px={4} fontSize="12px" color="fg.muted">
+                <Table.ColumnHeader py={3} px={3} fontSize="12px" color="fg.muted">
                   Jenis
                 </Table.ColumnHeader>
-                <Table.ColumnHeader py={3} px={4} fontSize="12px" color="fg.muted">
-                  Deskripsi &amp; Status
+                <Table.ColumnHeader py={3} px={3} fontSize="12px" color="fg.muted">
+                  Transaksi &amp; Status
                 </Table.ColumnHeader>
-                <Table.ColumnHeader py={3} px={4} fontSize="12px" color="fg.muted" textAlign="right">
+                <Table.ColumnHeader py={3} px={3} fontSize="12px" color="fg.muted" textAlign="right">
                   Nominal
                 </Table.ColumnHeader>
                 {orderById && (
-                  <Table.ColumnHeader py={3} px={4} fontSize="12px" color="fg.muted" textAlign="right">
-                    Nota &amp; Email
+                  <Table.ColumnHeader py={3} px={3} fontSize="12px" color="fg.muted" textAlign="right">
+                    Aksi
                   </Table.ColumnHeader>
                 )}
               </Table.Row>
@@ -324,38 +321,42 @@ export function LedgerEntriesTable({
                     borderColor="border.subtle"
                     _hover={{ bg: "bg.subtle" }}
                   >
-                    <Table.Cell py={3.5} px={4} whiteSpace="nowrap" fontSize="13px" color="fg.muted" className="tabular-nums">
-                      {formatDateTimeID(entry.createdAt)}
-                    </Table.Cell>
-                    <Table.Cell py={3.5} px={4} whiteSpace="nowrap">
+                    <Table.Cell py={3} px={3} whiteSpace="nowrap" verticalAlign="top">
                       <EntryTypeBadge entryType={entry.entryType} />
                     </Table.Cell>
-                    <Table.Cell py={3.5} px={4}>
+                    <Table.Cell py={3} px={3} whiteSpace="normal">
                       <Stack gap={1}>
-                        <Text fontSize="13px" fontWeight="600" color="fg.default">
+                        <Text fontSize="13px" fontWeight="600" color="fg.default" lineHeight="1.35">
                           {entry.description}
                         </Text>
-                        {order && entry.entryType === "REVENUE" && (
-                          <Flex align="center" gap={2} wrap="wrap">
-                            <Text fontFamily="mono" fontSize="11px" color="fg.muted">
-                              {order.orderCode}
-                            </Text>
-                            <StatusBadge variant={order.paymentStatus} />
-                            <StatusBadge
-                              variant={emailBadgeVariant(order)}
-                              label={
-                                order.emailStatus === "PENDING"
-                                  ? "Email Menunggu"
-                                  : undefined
-                              }
-                            />
-                          </Flex>
-                        )}
+                        <Flex align="center" gap={1.5} wrap="wrap">
+                          <Text fontSize="11px" color="fg.muted" className="tabular-nums">
+                            {formatDateTimeID(entry.createdAt)}
+                          </Text>
+                          {order && entry.entryType === "REVENUE" && (
+                            <>
+                              <Text fontSize="11px" color="fg.muted">·</Text>
+                              <Text fontFamily="mono" fontSize="11px" color="fg.muted">
+                                {order.orderCode}
+                              </Text>
+                              <StatusBadge variant={order.paymentStatus} size="sm" />
+                              <StatusBadge
+                                variant={emailBadgeVariant(order)}
+                                size="sm"
+                                label={
+                                  order.emailStatus === "PENDING"
+                                    ? "Email Menunggu"
+                                    : undefined
+                                }
+                              />
+                            </>
+                          )}
+                        </Flex>
                       </Stack>
                     </Table.Cell>
                     <Table.Cell
-                      py={3.5}
-                      px={4}
+                      py={3}
+                      px={3}
                       textAlign="right"
                       whiteSpace="nowrap"
                       fontSize="13px"
@@ -367,7 +368,7 @@ export function LedgerEntriesTable({
                       {formatRupiah(entry.amount)}
                     </Table.Cell>
                     {orderById && (
-                      <Table.Cell py={3.5} px={4} textAlign="right" whiteSpace="nowrap">
+                      <Table.Cell py={3} px={3} textAlign="right">
                         {renderOrderActions(entry)}
                       </Table.Cell>
                     )}

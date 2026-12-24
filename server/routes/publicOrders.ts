@@ -126,6 +126,7 @@ export function createPublicOrdersRouter(options?: PublicOrdersRouterOptions): H
       .where(and(eq(catalogItems.storeId, store.id), eq(catalogItems.isActive, 1)))
       .orderBy(asc(catalogItems.itemType), asc(catalogItems.name))
 
+    c.header("Cache-Control", "public, max-age=30, stale-while-revalidate=120")
     return c.json({ store, catalogSummary })
   })
 

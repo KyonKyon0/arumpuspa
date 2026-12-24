@@ -67,8 +67,8 @@ export function PublicFloatingNavbar({
       mx="auto"
       align="center"
       justify="space-between"
-      gap={{ base: 2, md: 4 }}
-      px={{ base: 2.5, sm: 3.5, md: 5 }}
+      gap={{ base: 1.5, sm: 2.5, md: 4 }}
+      px={{ base: 2, sm: 3.5, md: 5 }}
       py={{ base: 1.5, md: 2.5 }}
       borderRadius="pill"
       className="glass-navbar-float"
@@ -78,8 +78,8 @@ export function PublicFloatingNavbar({
       <Flex
         asChild
         align="center"
-        gap={{ base: 2, md: 2.5 }}
-        minW={0}
+        gap={{ base: 1.5, sm: 2, md: 2.5 }}
+        flexShrink={0}
         textDecoration="none"
         _focusVisible={{
           outline: "2px solid",
@@ -92,20 +92,20 @@ export function PublicFloatingNavbar({
           <Image
             src="/favicon.svg"
             alt="Arumpuspa"
-            boxSize={{ base: "30px", md: "36px" }}
-            borderRadius="10px"
+            boxSize={{ base: "28px", sm: "32px", md: "36px" }}
+            borderRadius="9px"
             borderWidth="1px"
             borderColor="rgba(30, 36, 27, 0.12)"
             flexShrink={0}
           />
-          <Stack gap={0} minW={0}>
+          <Stack gap={0}>
             <Text
               fontFamily="display"
-              fontSize={{ base: "15px", sm: "16px", md: "18px" }}
+              fontSize={{ base: "14px", sm: "16px", md: "18px" }}
               fontWeight="600"
               color="fg.default"
               lineHeight="1.1"
-              truncate
+              whiteSpace="nowrap"
             >
               Arumpuspa
             </Text>
@@ -213,13 +213,13 @@ export function PublicFloatingNavbar({
             asChild
             size="xs"
             minH="36px"
-            px={{ base: 2.5, sm: 3.5 }}
+            px={{ base: 2, sm: 3.5 }}
             rounded="full"
             variant="plain"
             bg={activeTab === "catalog" ? "brand.solid" : "transparent"}
             color={activeTab === "catalog" ? "white" : "fg.default"}
             fontWeight="600"
-            fontSize="12px"
+            fontSize={{ base: "11.5px", sm: "12px" }}
           >
             <RouterLink to={catalogPath}>Katalog</RouterLink>
           </Button>
@@ -228,21 +228,21 @@ export function PublicFloatingNavbar({
             asChild
             size="xs"
             minH="36px"
-            px={{ base: 2.5, sm: 3.5 }}
+            px={{ base: 2, sm: 3.5 }}
             rounded="full"
             variant="plain"
             bg={activeTab === "cart" ? "brand.solid" : "transparent"}
             color={activeTab === "cart" ? "white" : "fg.default"}
             fontWeight="600"
-            fontSize="12px"
+            fontSize={{ base: "11.5px", sm: "12px" }}
           >
             <RouterLink to={cartPath} aria-label={`Keranjang, ${cartCount} item`}>
               <Flex align="center" gap={1}>
                 <Text as="span">Keranjang</Text>
                 {showBadge && (
                   <Badge
-                    minW="17px"
-                    h="17px"
+                    minW="16px"
+                    h="16px"
                     px={1}
                     rounded="full"
                     display="inline-flex"
@@ -267,10 +267,10 @@ export function PublicFloatingNavbar({
           asChild
           display={{ base: "inline-flex", sm: "none" }}
           size="sm"
-          minW="40px"
-          w="40px"
-          minH="40px"
-          h="40px"
+          minW="38px"
+          w="38px"
+          minH="38px"
+          h="38px"
           p={0}
           rounded="full"
           bg="brand.solid"
@@ -281,7 +281,7 @@ export function PublicFloatingNavbar({
           }}
         >
           <RouterLink to="/admin/login" aria-label="Masuk Penjual">
-            <UserRound size={16} strokeWidth={2} aria-hidden="true" />
+            <UserRound size={15} strokeWidth={2} aria-hidden="true" />
           </RouterLink>
         </Button>
 

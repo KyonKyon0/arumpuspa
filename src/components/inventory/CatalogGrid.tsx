@@ -15,6 +15,7 @@ import { Clock, Flower2, Layers, Pencil, X, ZoomIn } from "lucide-react"
 import { useState } from "react"
 import type { CatalogItemDTO, CatalogItemType } from "../../api/types"
 import { formatQuantity, formatRupiah } from "../../utils/format"
+import { buildImageKitSrcSet, optimizeImageKitUrl } from "../../utils/imageUrl"
 import { EmptyStateCard } from "../ui/EmptyStateCard"
 import type { CatalogGridProps } from "./types"
 
@@ -87,7 +88,9 @@ export function CatalogGrid({
                 }}
               >
                 <Image
-                  src={item.imageUrl}
+                  src={optimizeImageKitUrl(item.imageUrl, 480, 76)}
+                  srcSet={buildImageKitSrcSet(item.imageUrl, [360, 560], 76)}
+                  sizes="(max-width: 767px) 92vw, (max-width: 1279px) 46vw, 30vw"
                   alt={item.name}
                   loading="lazy"
                   decoding="async"
@@ -304,7 +307,7 @@ export function CatalogGrid({
                       p={2}
                     >
                       <Image
-                        src={previewItem.imageUrl}
+                        src={optimizeImageKitUrl(previewItem.imageUrl, 1200, 84)}
                         alt={previewItem.name}
                         maxH="72dvh"
                         w="auto"

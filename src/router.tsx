@@ -5,11 +5,17 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-route
 import { apiClient, getAuthToken } from "./api/client"
 import { useAuthSession } from "./api/hooks/auth"
 import type { OrderDTO } from "./api/types"
-import { AppShell } from "./components/layout/AppShell"
 import { CartProvider } from "./pages/PublicOrder/cartContext"
-import { PublicCartPage } from "./pages/PublicOrder/PublicCartPage"
 import { PublicOrderPage } from "./pages/PublicOrder/PublicOrderPage"
 
+const AppShell = lazy(() =>
+  import("./components/layout/AppShell").then((m) => ({ default: m.AppShell }))
+)
+const PublicCartPage = lazy(() =>
+  import("./pages/PublicOrder/PublicCartPage").then((m) => ({
+    default: m.PublicCartPage,
+  }))
+)
 const PublicPaymentPage = lazy(() =>
   import("./pages/PublicPayment/PublicPaymentPage").then((m) => ({
     default: m.PublicPaymentPage,

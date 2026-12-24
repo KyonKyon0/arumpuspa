@@ -1,6 +1,16 @@
 import PDFDocument from "pdfkit"
 import QRCode from "qrcode"
 import type { PaymentStatus } from "../../shared/schemas"
+import {
+  drawArumpuspaLogo,
+  drawPdfLine,
+  drawStatusStamp,
+  formatInvoiceDateTimeId,
+  formatInvoiceRupiah,
+  PAYMENT_STYLE,
+  PDF_COLORS,
+  sanitizePdfText,
+} from "./pdfInvoiceTheme"
 
 export interface InvoiceLineItem {
   name: string
@@ -32,64 +42,9 @@ export interface InvoicePdfInput {
   pickupNotes?: string | null
   /**
    * Optional link for ADR-002 simulated QR payment confirmation flow.
-   * Rendered as a clearly labeled demo notice + clickable URL inside the PDF.
+   * Rendered as a clearly labeled demo notice + scannable QR + clickable URL.
    */
   paymentSimulationUrl?: string | null
-}
-
-/** Soft Garden palette (WCAG-paired inks only, no white text on pastel Sage/Rose). */
-const COLORS = {
-  ink: "#1E241B",
-  muted: "#4E5649",
-  sageDeep: "#4A5A35",
-  sageSoft: "#EDF2E4",
-  sageBorder: "#C9D6B5",
-  roseDeep: "#8E5252",
-  roseSoft: "#FFDCDC",
-  butterSoft: "#FFF9D6",
-  ochre: "#7D5A1F",
-  canvas: "#FAF9F5",
-  border: "#E1E4DA",
-}
-
-const PAYMENT_LABEL: Record<PaymentStatus, { label: string; bg: string; fg: string }> = {
-  PAID: { label: "LUNAS", bg: COLORS.sageSoft, fg: COLORS.sageDeep },
-  DP: { label: "DP", bg: COLORS.butterSoft, fg: COLORS.ochre },
-  UNPAID: { label: "BELUM BAYAR", bg: COLORS.roseSoft, fg: COLORS.roseDeep },
-}
-
-function formatRupiah(amount: number): string {
-  const safe = Number.isFinite(amount) ? Math.round(amount) : 0
-  return `Rp${safe.toLocaleString("id-ID")}`
-}
-
-function formatDateTimeId(iso: string): string {
-  const parsed = new Date(iso)
-  if (Number.isNaN(parsed.getTime())) return iso
-  return new Intl.DateTimeFormat("id-ID", {
-    day: "2-digit",
-    month: "long",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZone: "Asia/Jakarta",
-  }).format(parsed) + " WIB"
-}
-
-/**
- * Strips unsupported non-WinAnsi characters (e.g. emojis) so built-in PDFKit
- * Helvetica/Times fonts never render garbled boxes.
- */
-function safeText(raw: string | null | undefined): string {
-  if (!raw) return ""
-  return raw
-    .replace(/[\u2014\u2013]/g, "-")
-    .replace(/[^\x20-\x7E\xA0-\xFF\n]/g, "")
-    .trim()
-}
-
-function drawHorizontalRule(doc: PDFKit.PDFDocument, x: number, y: number, width: number, color = COLORS.border): void {
-  doc.save().strokeColor(color).lineWidth(0.75).moveTo(x, y).lineTo(x + width, y).stroke().restore()
 }
 
 async function generateQrPngBuffer(url: string): Promise<Buffer | null> {
@@ -99,7 +54,7 @@ async function generateQrPngBuffer(url: string): Promise<Buffer | null> {
       width: 192,
       margin: 1,
       errorCorrectionLevel: "M",
-      color: { dark: COLORS.ink, light: "#FFFFFF" },
+      color: { dark: PDF_COLORS.ink, light: PDF_COLORS.white },
     })
   } catch {
     return null
@@ -107,25 +62,23 @@ async function generateQrPngBuffer(url: string): Promise<Buffer | null> {
 }
 
 /**
- * Generates an A4 Soft Garden Nota / Bukti Pengambilan PDF as a server-side `Buffer`
- * using PDFKit built-in fonts (zero filesystem font dependencies on Vercel).
- * Embeds a scannable QR code PNG when `paymentSimulationUrl` is supplied (ADR-002).
- *
- * @param input - Structured order/store invoice payload (all amounts pre-computed by backend)
- * @returns PDF binary `Buffer` ready for ImageKit upload, email attachment, or direct HTTP stream
+ * Generates an A4 Soft Garden Nota Pembelian & Bukti Pengambilan PDF as a server-side `Buffer`
+ * using PDFKit built-in fonts & crisp vector Arumpuspa emblem (zero filesystem dependencies).
+ * Layout follows a clean commercial receipt grid with framed payment details, dashed subtotal
+ * divider, status stamp, scannable ADR-002 QR code, and structured brand footer.
  */
 export async function generateInvoicePdf(input: InvoicePdfInput): Promise<Buffer> {
-  const simUrl = safeText(input.paymentSimulationUrl)
+  const simUrl = sanitizePdfText(input.paymentSimulationUrl)
   const qrPngBuffer = simUrl ? await generateQrPngBuffer(simUrl) : null
 
   return new Promise<Buffer>((resolve, reject) => {
     const doc = new PDFDocument({
       size: "A4",
-      margin: 44,
+      margin: 42,
       info: {
-        Title: `Nota ${safeText(input.orderCode)} - ${safeText(input.storeName)}`,
-        Author: safeText(input.storeName),
-        Subject: "Nota & Bukti Pengambilan Pesanan Buket",
+        Title: `Nota ${sanitizePdfText(input.orderCode)} - ${sanitizePdfText(input.storeName)}`,
+        Author: sanitizePdfText(input.storeName),
+        Subject: "Nota Pembelian & Bukti Pengambilan Pesanan Buket",
       },
     })
 
@@ -135,220 +88,363 @@ export async function generateInvoicePdf(input: InvoicePdfInput): Promise<Buffer
     doc.on("error", reject)
 
     const pageW = doc.page.width
-    const margin = 44
+    const margin = 42
     const contentW = pageW - margin * 2
+    const storeLabel = sanitizePdfText(input.storeName) || "Arumpuspa"
+    const orderCodeClean = sanitizePdfText(input.orderCode)
+    const payStyle = PAYMENT_STYLE[input.paymentStatus]
 
-    // Top botanical accent bar
-    doc.rect(0, 0, pageW, 10).fill(COLORS.sageDeep)
+    // Subtle top Soft Garden accent bar
+    doc.rect(0, 0, pageW, 6).fill(PDF_COLORS.sageDeep)
 
-    // Header band
-    doc.rect(0, 10, pageW, 104).fill(COLORS.canvas)
-    drawHorizontalRule(doc, 0, 114, pageW, COLORS.sageBorder)
-
+    // 1. Header: Left Receipt Title + Order ID | Right Arumpuspa Logo + Wordmark
+    const headerY = 34
     doc
-      .fillColor(COLORS.sageDeep)
-      .font("Times-Bold")
-      .fontSize(24)
-      .text(safeText(input.storeName), margin, 32, { width: 320 })
-
-    doc
-      .fillColor(COLORS.muted)
-      .font("Times-Italic")
-      .fontSize(10.5)
-      .text("Harumnya Bunga, Hangatnya Cerita.", margin, 60, { width: 320 })
-
-    doc
-      .fillColor(COLORS.ink)
+      .fillColor(PDF_COLORS.ink)
       .font("Helvetica-Bold")
-      .fontSize(10)
-      .text("NOTA & BUKTI PENGAMBILAN", margin, 34, { width: contentW, align: "right" })
+      .fontSize(20)
+      .text("Nota Pembelian", margin, headerY, { width: 280 })
 
     doc
-      .fillColor(COLORS.sageDeep)
-      .font("Courier-Bold")
-      .fontSize(12)
-      .text(safeText(input.orderCode), margin, 50, { width: contentW, align: "right" })
-
-    const badge = PAYMENT_LABEL[input.paymentStatus]
-    const badgeW = 96
-    const badgeX = pageW - margin - badgeW
-    doc.roundedRect(badgeX, 72, badgeW, 22, 6).fill(badge.bg)
-    doc
-      .fillColor(badge.fg)
-      .font("Helvetica-Bold")
-      .fontSize(8.5)
-      .text(badge.label, badgeX, 79, { width: badgeW, align: "center" })
-
-    // Buyer & Pickup metadata (2 columns)
-    let y = 136
-    const colW = (contentW - 24) / 2
-
-    doc.fillColor(COLORS.muted).font("Helvetica-Bold").fontSize(8).text("DATA PEMBELI", margin, y)
-    doc.text("JADWAL PENGAMBILAN", margin + colW + 24, y)
-    y += 14
-
-    doc.fillColor(COLORS.ink).font("Helvetica-Bold").fontSize(11).text(safeText(input.customerName), margin, y, { width: colW })
-    doc.text(formatDateTimeId(input.pickupDatetime), margin + colW + 24, y, { width: colW })
-    y += 16
-
-    const contactParts = [safeText(input.customerEmail), safeText(input.customerContact)].filter(Boolean)
-    doc
-      .fillColor(COLORS.muted)
+      .fillColor(PDF_COLORS.muted)
       .font("Helvetica")
-      .fontSize(9.5)
-      .text(contactParts.length > 0 ? contactParts.join(" | ") : "Kontak tidak dicantumkan", margin, y, { width: colW })
+      .fontSize(10.5)
+      .text("Order ID ", margin, headerY + 26, { continued: true })
+      .fillColor(PDF_COLORS.sageDeep)
+      .font("Helvetica-Bold")
+      .text(`#${orderCodeClean}`)
 
-    const issuedLabel = `Diterbitkan: ${formatDateTimeId(input.issuedAt ?? new Date().toISOString())}`
-    doc.text(issuedLabel, margin + colW + 24, y, { width: colW })
+    const logoSize = 32
+    const brandRightX = margin + contentW
+    const wordmarkW = 102
+    const logoX = brandRightX - wordmarkW - logoSize - 8
 
-    y += 30
-    drawHorizontalRule(doc, margin, y, contentW)
-    y += 16
+    drawArumpuspaLogo(doc, logoX, headerY + 1, logoSize)
+    doc
+      .fillColor(PDF_COLORS.ink)
+      .font("Times-Bold")
+      .fontSize(20)
+      .text("Arumpuspa", logoX + logoSize + 8, headerY + 3, {
+        width: wordmarkW + 6,
+        align: "right",
+      })
+    doc
+      .fillColor(PDF_COLORS.muted)
+      .font("Times-Italic")
+      .fontSize(8)
+      .text("Harumnya Bunga, Hangatnya Cerita.", brandRightX - 190, headerY + 37, {
+        width: 190,
+        align: "right",
+      })
 
-    // Item table header (10px right padding matches subtotal/total column alignment)
-    const tableRight = margin + contentW - 10
-    const colName = margin
-    const colQty = margin + 255
-    const colPrice = margin + 325
-    const colSub = tableRight - 82
+    // 2. Buyer & Pickup Info Box (left) + Status Receipt Stamp (right)
+    let y = 96
+    const stampW = 78
+    const infoBoxH = 52
+    const infoBoxW = contentW - stampW - 14
 
-    doc.rect(margin, y, contentW, 24).fill(COLORS.sageSoft)
-    doc.fillColor(COLORS.sageDeep).font("Helvetica-Bold").fontSize(8.5)
-    doc.text("ITEM / RANGKAIAN", colName + 10, y + 8, { width: 235 })
-    doc.text("QTY", colQty, y + 8, { width: 62, align: "right" })
-    doc.text("HARGA", colPrice, y + 8, { width: 78, align: "right" })
-    doc.text("SUBTOTAL", colSub, y + 8, { width: 82, align: "right" })
-    y += 30
+    doc.roundedRect(margin, y, infoBoxW, infoBoxH, 8).fill(PDF_COLORS.white)
+    doc
+      .roundedRect(margin, y, infoBoxW, infoBoxH, 8)
+      .strokeColor(PDF_COLORS.border)
+      .lineWidth(0.9)
+      .stroke()
 
-    for (const item of input.items) {
-      const titleText = safeText(item.name) + (item.isNonCatalog ? " (Custom)" : "")
-      const detailText = safeText(item.detail)
+    const c1W = 122
+    const c2W = 152
+    const c3W = infoBoxW - c1W - c2W - 36
+    const c1X = margin + 14
+    const c2X = c1X + c1W + 8
+    const c3X = c2X + c2W + 8
 
-      doc.fillColor(COLORS.ink).font("Helvetica-Bold").fontSize(9.5)
-      doc.text(titleText, colName + 10, y, { width: 235 })
-      const titleBottom = doc.y
+    doc.fillColor(PDF_COLORS.muted).font("Helvetica-Bold").fontSize(7.5)
+    doc.text("Nama Pembeli", c1X, y + 11, { width: c1W })
+    doc.text("Email / Kontak", c2X, y + 11, { width: c2W })
+    doc.text("Jadwal Pengambilan", c3X, y + 11, { width: c3W })
 
-      let rowBottom = titleBottom
-      if (detailText) {
-        doc.fillColor(COLORS.muted).font("Helvetica").fontSize(8.5)
-        doc.text(detailText, colName + 10, titleBottom + 2, { width: 235 })
-        rowBottom = doc.y
-      }
+    const contactLine =
+      [sanitizePdfText(input.customerEmail), sanitizePdfText(input.customerContact)]
+        .filter(Boolean)
+        .join(" · ") || "-"
 
-      const qtyText = `${item.qty}${item.unitLabel ? ` ${safeText(item.unitLabel)}` : ""}`
-      doc.fillColor(COLORS.ink).font("Courier").fontSize(9)
-      doc.text(qtyText, colQty, y, { width: 62, align: "right" })
-      doc.text(formatRupiah(item.unitPrice), colPrice, y, { width: 78, align: "right" })
-      doc.font("Courier-Bold").text(formatRupiah(item.subtotal), colSub, y, { width: 82, align: "right" })
+    doc.fillColor(PDF_COLORS.ink).font("Helvetica-Bold").fontSize(9.2)
+    doc.text(sanitizePdfText(input.customerName), c1X, y + 24, { width: c1W, ellipsis: true })
+    doc.font("Helvetica").fontSize(8.3).fillColor(PDF_COLORS.ink)
+    doc.text(contactLine, c2X, y + 24, { width: c2W, lineGap: 1.5 })
+    doc.font("Helvetica-Bold").fontSize(8.5).fillColor(PDF_COLORS.sageDeep)
+    doc.text(formatInvoiceDateTimeId(input.pickupDatetime), c3X, y + 24, { width: c3W })
 
-      y = Math.max(rowBottom, y + 16) + 8
-      drawHorizontalRule(doc, margin, y, contentW)
-      y += 8
+    drawStatusStamp(doc, margin + infoBoxW + 14, y, stampW, infoBoxH, input.paymentStatus)
+    y += infoBoxH + 22
 
-      if (y > 670) {
-        doc.addPage()
-        y = margin
-      }
-    }
+    // 3. Framed "Rincian Pembayaran" Card
+    doc
+      .fillColor(PDF_COLORS.ink)
+      .font("Helvetica-Bold")
+      .fontSize(12)
+      .text("Rincian Pembayaran", margin, y)
+    y += 18
 
-    // Wrapping & ribbon summary strip
-    const metaParts: string[] = []
-    if (input.wrappingColor) metaParts.push(`Wrapping: ${safeText(input.wrappingColor)}`)
+    const cardTopY = y
+    const padX = 14
+    const colNo = margin + padX
+    const colProd = colNo + 26
+    const colDesc = colProd + 138
+    const colQty = margin + contentW - padX - 150
+    const colTot = margin + contentW - padX - 92
+
+    doc.save()
+    doc.roundedRect(margin, cardTopY, contentW, 26, 8).fill(PDF_COLORS.sageSoft)
+    doc.rect(margin, cardTopY + 18, contentW, 8).fill(PDF_COLORS.sageSoft)
+    doc.restore()
+
+    doc.fillColor(PDF_COLORS.sageDeep).font("Helvetica-Bold").fontSize(8.2)
+    doc.text("No.", colNo, cardTopY + 9, { width: 22 })
+    doc.text("Produk", colProd, cardTopY + 9, { width: 132 })
+    doc.text("Deskripsi", colDesc, cardTopY + 9, { width: 152 })
+    doc.text("Qty", colQty, cardTopY + 9, { width: 52, align: "right" })
+    doc.text("Total", colTot, cardTopY + 9, { width: 92, align: "right" })
+
+    y = cardTopY + 34
+
+    let itemsSubtotal = 0
+    input.items.forEach((item, index) => {
+      itemsSubtotal += item.subtotal
+      const prodText = sanitizePdfText(item.name) + (item.isNonCatalog ? " (Custom)" : "")
+      const descParts: string[] = []
+      if (item.detail) descParts.push(sanitizePdfText(item.detail))
+      descParts.push(
+        `${formatInvoiceRupiah(item.unitPrice)} / ${sanitizePdfText(item.unitLabel) || "unit"}`
+      )
+      const qtyText = `${item.qty}${item.unitLabel ? ` ${sanitizePdfText(item.unitLabel)}` : ""}`
+
+      doc.fillColor(PDF_COLORS.muted).font("Helvetica").fontSize(8.5)
+      doc.text(String(index + 1), colNo, y, { width: 22 })
+
+      doc.fillColor(PDF_COLORS.ink).font("Helvetica-Bold").fontSize(9)
+      doc.text(prodText, colProd, y, { width: 132 })
+      const prodBottom = doc.y
+
+      doc.fillColor(PDF_COLORS.muted).font("Helvetica").fontSize(8.3)
+      doc.text(descParts.join(" · "), colDesc, y, { width: 152 })
+      const descBottom = doc.y
+
+      doc.fillColor(PDF_COLORS.ink).font("Helvetica").fontSize(8.8)
+      doc.text(qtyText, colQty, y, { width: 52, align: "right" })
+      doc.font("Helvetica-Bold").text(formatInvoiceRupiah(item.subtotal), colTot, y, {
+        width: 92,
+        align: "right",
+      })
+
+      y = Math.max(prodBottom, descBottom, y + 14) + 10
+    })
+
+    // Dashed horizontal divider inside framed card
+    drawPdfLine(doc, margin + padX, y, margin + contentW - padX, PDF_COLORS.sageBorder, true)
+    y += 12
+
+    // Left: wrapping/ribbon details | Right: subtotal & additional fees
+    const metaNotes: string[] = []
+    if (input.wrappingColor) metaNotes.push(`Wrapping: ${sanitizePdfText(input.wrappingColor)}`)
     if (typeof input.wrappingSheets === "number") {
-      metaParts.push(`Kebutuhan kertas: ${input.wrappingSheets.toFixed(1).replace(".", ",")} lembar`)
+      metaNotes.push(`Kertas: ${input.wrappingSheets.toFixed(1).replace(".", ",")} lembar`)
     }
     if (typeof input.ribbonMeters === "number") {
-      metaParts.push(`Pita: ${input.ribbonMeters.toFixed(1).replace(".", ",")} m`)
+      metaNotes.push(`Pita: ${input.ribbonMeters.toFixed(1).replace(".", ",")} m`)
     }
-    if (metaParts.length > 0) {
-      doc.fillColor(COLORS.muted).font("Helvetica").fontSize(8.2).text(metaParts.join("  |  "), margin, y + 2, { width: 268 })
+    if (metaNotes.length > 0) {
+      doc
+        .fillColor(PDF_COLORS.muted)
+        .font("Helvetica-Bold")
+        .fontSize(7.5)
+        .text("DETAIL KEMASAN", colNo, y)
+      doc
+        .fillColor(PDF_COLORS.muted)
+        .font("Helvetica")
+        .fontSize(8.2)
+        .text(metaNotes.join("\n"), colNo, y + 12, { width: 210, lineGap: 2 })
     }
 
-    // Totals block (aligned to `tableRight` with 10px right padding inside the TOTAL pill)
-    const totalsBoxX = margin + 284
-    const totalsBoxW = contentW - 284
-    doc.fillColor(COLORS.muted).font("Helvetica").fontSize(9.2).text("Biaya Merangkai & Wrapping", totalsBoxX + 10, y, { width: 132 })
-    doc.fillColor(COLORS.ink).font("Courier").fontSize(9.2).text(formatRupiah(input.serviceFee), colSub, y, { width: 82, align: "right" })
-    y += 22
+    const sumLabelX = margin + 240
+    const sumLabelW = 160
 
-    doc.roundedRect(totalsBoxX, y - 4, totalsBoxW, 28, 6).fill(COLORS.sageSoft)
-    doc.fillColor(COLORS.sageDeep).font("Helvetica-Bold").fontSize(10.5).text("TOTAL", totalsBoxX + 10, y + 5, { width: 110 })
-    doc.font("Courier-Bold").fontSize(11).text(formatRupiah(input.totalPrice), colSub - 12, y + 4, { width: 94, align: "right" })
-    y += 44
+    doc.fillColor(PDF_COLORS.ink).font("Helvetica-Bold").fontSize(8.8)
+    doc.text("Subtotal Rangkaian", sumLabelX, y, { width: sumLabelW, align: "right" })
+    doc.text(formatInvoiceRupiah(itemsSubtotal), colTot, y, { width: 92, align: "right" })
+    y += 18
 
-    // Greeting card callout
-    const cardClean = safeText(input.cardText)
+    doc.fillColor(PDF_COLORS.ink).font("Helvetica-Bold").fontSize(8.2)
+    doc.text("Biaya Tambahan", sumLabelX, y, { width: sumLabelW, align: "right" })
+    y += 13
+
+    const wrapSuffix = input.wrappingColor ? ` (${sanitizePdfText(input.wrappingColor)})` : ""
+    doc.fillColor(PDF_COLORS.muted).font("Helvetica").fontSize(8.3)
+    doc.text(`Jasa Merangkai & Wrapping${wrapSuffix}`, sumLabelX - 24, y, {
+      width: sumLabelW + 24,
+      align: "right",
+    })
+    doc.fillColor(PDF_COLORS.ink).font("Helvetica").fontSize(8.5)
+    doc.text(formatInvoiceRupiah(input.serviceFee), colTot, y, { width: 92, align: "right" })
+    y += 13
+
+    doc.fillColor(PDF_COLORS.muted).font("Helvetica").fontSize(8.3)
+    doc.text("Kartu Ucapan", sumLabelX, y, { width: sumLabelW, align: "right" })
+    doc.fillColor(PDF_COLORS.sageDeep).font("Helvetica-Bold").fontSize(8.3)
+    doc.text("Gratis (Rp0)", colTot, y, { width: 92, align: "right" })
+    y += 18
+
+    // Card bottom summary strip
+    const footerStripY = y
+    const footerStripH = 48
+    doc.save()
+    doc.roundedRect(margin, footerStripY, contentW, footerStripH, 8).fill(PDF_COLORS.canvas)
+    doc.rect(margin, footerStripY, contentW, 8).fill(PDF_COLORS.canvas)
+    doc.restore()
+    drawPdfLine(doc, margin, footerStripY, margin + contentW, PDF_COLORS.border)
+
+    const issuedFormatted = formatInvoiceDateTimeId(input.issuedAt ?? new Date().toISOString())
+    doc.fillColor(PDF_COLORS.ink).font("Helvetica-Bold").fontSize(8.5)
+    doc.text("Waktu terbit & status pembayaran", colNo, footerStripY + 12, { width: 260 })
+    doc.fillColor(PDF_COLORS.muted).font("Helvetica").fontSize(8)
+    doc.text(`${issuedFormatted} · Status: ${payStyle.text}`, colNo, footerStripY + 25, {
+      width: 280,
+    })
+
+    doc.fillColor(PDF_COLORS.muted).font("Helvetica-Bold").fontSize(8.2)
+    doc.text("Total Pembayaran", colTot - 48, footerStripY + 9, { width: 140, align: "right" })
+    doc.fillColor(PDF_COLORS.ink).font("Helvetica-Bold").fontSize(14.5)
+    doc.text(formatInvoiceRupiah(input.totalPrice), colTot - 48, footerStripY + 22, {
+      width: 140,
+      align: "right",
+    })
+
+    const cardBottomY = footerStripY + footerStripH
+    doc
+      .roundedRect(margin, cardTopY, contentW, cardBottomY - cardTopY, 8)
+      .strokeColor(PDF_COLORS.border)
+      .lineWidth(0.9)
+      .stroke()
+
+    y = cardBottomY + 14
+
+    // 4. Optional Kartu Ucapan callout
+    const cardClean = sanitizePdfText(input.cardText)
     if (cardClean) {
-      doc.roundedRect(margin, y, contentW, 48, 8).fill(COLORS.canvas)
-      doc.roundedRect(margin, y, contentW, 48, 8).strokeColor(COLORS.sageBorder).lineWidth(0.75).stroke()
-      doc.fillColor(COLORS.sageDeep).font("Helvetica-Bold").fontSize(8).text("KARTU UCAPAN", margin + 12, y + 10)
-      doc.fillColor(COLORS.ink).font("Times-Italic").fontSize(10.5).text(`"${cardClean}"`, margin + 12, y + 23, { width: contentW - 24 })
-      y += 62
+      doc.font("Times-Italic").fontSize(9.5)
+      const measuredCardH = doc.heightOfString(`"${cardClean}"`, { width: contentW - 28 })
+      const cardBoxH = Math.max(42, measuredCardH + 26)
+      doc.roundedRect(margin, y, contentW, cardBoxH, 8).fill(PDF_COLORS.canvas)
+      doc
+        .roundedRect(margin, y, contentW, cardBoxH, 8)
+        .strokeColor(PDF_COLORS.sageBorder)
+        .lineWidth(0.8)
+        .stroke()
+      doc
+        .fillColor(PDF_COLORS.sageDeep)
+        .font("Helvetica-Bold")
+        .fontSize(7.5)
+        .text("KARTU UCAPAN", margin + 14, y + 9)
+      doc
+        .fillColor(PDF_COLORS.ink)
+        .font("Times-Italic")
+        .fontSize(9.5)
+        .text(`"${cardClean}"`, margin + 14, y + 21, { width: contentW - 28 })
+      y += cardBoxH + 12
     }
 
-    // Optional ADR-002 Simulated QR Payment box (real scannable QR + clickable link)
+    // 5. Optional ADR-002 Simulated QR Payment box
     if (simUrl) {
-      const boxH = qrPngBuffer ? 96 : 54
-      doc.roundedRect(margin, y, contentW, boxH, 8).fill(COLORS.butterSoft)
+      const boxH = qrPngBuffer ? 88 : 52
+      doc.roundedRect(margin, y, contentW, boxH, 8).fill(PDF_COLORS.butterSoft)
+      doc
+        .roundedRect(margin, y, contentW, boxH, 8)
+        .strokeColor(PDF_COLORS.butterBorder)
+        .lineWidth(0.8)
+        .stroke()
 
-      const textX = qrPngBuffer ? margin + 102 : margin + 12
-      const textW = qrPngBuffer ? contentW - 116 : contentW - 24
+      const textX = qrPngBuffer ? margin + 96 : margin + 14
+      const textW = qrPngBuffer ? contentW - 110 : contentW - 28
 
       if (qrPngBuffer) {
-        doc.roundedRect(margin + 10, y + 8, 80, 80, 6).fill("#FFFFFF")
-        doc.image(qrPngBuffer, margin + 14, y + 12, { width: 72, height: 72 })
+        doc.roundedRect(margin + 10, y + 8, 72, 72, 6).fill(PDF_COLORS.white)
+        doc.image(qrPngBuffer, margin + 13, y + 11, { width: 66, height: 66 })
       }
 
       doc
-        .fillColor(COLORS.ochre)
+        .fillColor(PDF_COLORS.ochre)
         .font("Helvetica-Bold")
-        .fontSize(8.5)
-        .text("SIMULASI PEMBAYARAN (DEMO)", textX, y + (qrPngBuffer ? 16 : 10), {
-          width: textW,
-        })
+        .fontSize(8)
+        .text("SIMULASI PEMBAYARAN (DEMO)", textX, y + (qrPngBuffer ? 12 : 10), { width: textW })
       doc
-        .fillColor(COLORS.ink)
+        .fillColor(PDF_COLORS.ink)
         .font("Helvetica")
-        .fontSize(8.5)
+        .fontSize(8)
         .text(
           qrPngBuffer
             ? "Pesanan sudah dikonfirmasi penjual. Pindai QR di samping atau buka tautan di bawah untuk simulasi konfirmasi pembayaran (bukan QRIS/bank asli):"
             : "Pesanan sudah dikonfirmasi penjual. Buka tautan berikut untuk simulasi konfirmasi pembayaran (bukan QRIS/bank asli):",
           textX,
-          y + (qrPngBuffer ? 30 : 22),
+          y + (qrPngBuffer ? 25 : 22),
           { width: textW }
         )
       doc
-        .fillColor(COLORS.sageDeep)
+        .fillColor(PDF_COLORS.sageDeep)
         .font("Courier")
-        .fontSize(7.5)
-        .text(simUrl, textX, y + (qrPngBuffer ? 60 : 38), {
+        .fontSize(7.2)
+        .text(simUrl, textX, y + (qrPngBuffer ? 52 : 37), {
           width: textW,
           link: simUrl,
           underline: true,
         })
-      y += boxH + 16
+      y += boxH + 12
     }
 
-    // Pickup notes
+    // 6. Structured Bottom Footer
+    const footerInfoY = Math.max(y + 8, 722)
     const notesClean =
-      safeText(input.pickupNotes) ||
+      sanitizePdfText(input.pickupNotes) ||
       "Harap tunjukkan nota ini (kode pesanan ARP) saat pengambilan buket. Simpan di tempat sejuk dan kering."
-    doc.fillColor(COLORS.muted).font("Helvetica-Bold").fontSize(8).text("CATATAN PENGAMBILAN", margin, y)
-    doc.fillColor(COLORS.muted).font("Helvetica").fontSize(9).text(notesClean, margin, y + 13, { width: contentW })
 
-    // Footer
-    const storeLabel = safeText(input.storeName)
-    const footerText =
-      storeLabel.toLowerCase() === "arumpuspa"
-        ? "Dokumen ini dibuat otomatis oleh Arumpuspa."
-        : `Dokumen ini dibuat otomatis oleh ${storeLabel} melalui Arumpuspa.`
-    drawHorizontalRule(doc, margin, 776, contentW)
+    doc.fillColor(PDF_COLORS.ink).font("Helvetica-Bold").fontSize(9).text(storeLabel, margin, footerInfoY)
     doc
-      .fillColor(COLORS.muted)
+      .fillColor(PDF_COLORS.muted)
+      .font("Helvetica")
+      .fontSize(7.8)
+      .text(notesClean, margin, footerInfoY + 13, { width: 295, lineGap: 1.5 })
+
+    const rightFooterX = margin + 320
+    const rightFooterW = contentW - 320
+    doc
+      .fillColor(PDF_COLORS.ink)
+      .font("Helvetica-Bold")
+      .fontSize(8)
+      .text("Informasi Layanan", rightFooterX, footerInfoY, { width: rightFooterW, align: "right" })
+    doc
+      .fillColor(PDF_COLORS.muted)
+      .font("Helvetica")
+      .fontSize(7.8)
+      .text(
+        `Kode Pesanan: #${orderCodeClean}\nDokumen resmi otomatis via Arumpuspa`,
+        rightFooterX,
+        footerInfoY + 13,
+        { width: rightFooterW, align: "right", lineGap: 1.5 }
+      )
+
+    const subFooterY = Math.max(footerInfoY + 46, 774)
+    drawPdfLine(doc, margin, subFooterY, margin + contentW, PDF_COLORS.border)
+
+    drawArumpuspaLogo(doc, margin, subFooterY + 8, 15)
+    doc
+      .fillColor(PDF_COLORS.sageDeep)
+      .font("Times-Bold")
+      .fontSize(10.5)
+      .text("Arumpuspa", margin + 20, subFooterY + 10)
+
+    doc
+      .fillColor(PDF_COLORS.muted)
       .font("Helvetica")
       .fontSize(8)
-      .text(footerText, margin, 786, { width: contentW, align: "center" })
+      .text("Halaman 1 dari 1", margin, subFooterY + 11, { width: contentW, align: "right" })
 
     doc.end()
   })

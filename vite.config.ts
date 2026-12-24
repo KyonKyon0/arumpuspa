@@ -42,4 +42,23 @@ function honoApiDevPlugin(): Plugin {
 
 export default defineConfig({
   plugins: [react(), honoApiDevPlugin()],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (!id.includes("node_modules")) return undefined
+          if (id.includes("node_modules/motion") || id.includes("node_modules/framer-motion")) {
+            return "vendor-motion"
+          }
+          if (id.includes("node_modules/@tanstack")) {
+            return "vendor-query"
+          }
+          if (id.includes("node_modules/qrcode")) {
+            return "vendor-qrcode"
+          }
+          return undefined
+        },
+      },
+    },
+  },
 })

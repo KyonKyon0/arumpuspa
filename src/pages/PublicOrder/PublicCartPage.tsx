@@ -12,7 +12,7 @@ import {
 } from "@chakra-ui/react"
 import { ArrowLeft, ArrowRight, ChevronRight, ShoppingBag, Trash2 } from "lucide-react"
 import { motion } from "motion/react"
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import { Link as RouterLink, useNavigate, useParams } from "react-router-dom"
 import { usePublicStore } from "../../api/hooks/publicOrder"
 import type { PublicOrderResponse } from "../../api/types"
@@ -58,7 +58,7 @@ export function PublicCartPage() {
   const [mode, setMode] = useState<"cart" | "checkout">("cart")
   const [receiptState, setReceiptState] = useState<ReceiptState | null>(null)
 
-  const selectedItems = items.filter((entry) => entry.selected)
+  const selectedItems = useMemo(() => items.filter((entry) => entry.selected), [items])
   const allSelected = items.length > 0 && selectedItems.length === items.length
   const subtotal = selectedItems.reduce((sum, entry) => sum + entry.unitPrice * entry.qty, 0)
   const customFeeMin = selectedItems.reduce(

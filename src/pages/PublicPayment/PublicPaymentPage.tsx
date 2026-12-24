@@ -143,8 +143,8 @@ export function PublicPaymentPage() {
                     >
                       {detail?.storeName ?? "Arumpuspa"}
                     </Text>
-                    <Text fontSize="11px" color="fg.muted">
-                      Pembayaran Pesanan
+                    <Text fontSize="11px" color="fg.muted" whiteSpace="nowrap">
+                      Pembayaran
                     </Text>
                   </Stack>
                 </RouterLink>

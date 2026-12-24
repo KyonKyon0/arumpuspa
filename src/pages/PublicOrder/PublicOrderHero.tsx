@@ -59,29 +59,29 @@ export function PublicOrderHero({
           direction="column"
           justify="space-between"
           minH={{ base: "430px", sm: "480px", md: "540px", lg: "600px" }}
-          px={{ base: 4, sm: 6, md: 9, lg: 12 }}
+          px={{ base: 3.5, sm: 6, md: 9, lg: 12 }}
           py={{ base: 4, md: 7 }}
         >
           {/* Integrated Top Navigation inside Hero (observed to trigger floating popup cleanly) */}
-          <Flex id="hero-top-nav" align="center" justify="space-between" gap={{ base: 2, md: 4 }}>
-            <Flex align="center" gap={{ base: 2, md: 2.5 }} minW={0}>
+          <Flex id="hero-top-nav" align="center" justify="space-between" gap={{ base: 1.5, sm: 2.5, md: 4 }}>
+            <Flex align="center" gap={{ base: 1.5, sm: 2, md: 2.5 }} flexShrink={0}>
               <Image
                 src="/favicon.svg"
                 alt="Arumpuspa"
-                boxSize={{ base: "32px", md: "36px" }}
-                borderRadius="10px"
+                boxSize={{ base: "28px", sm: "32px", md: "36px" }}
+                borderRadius="9px"
                 borderWidth="1px"
                 borderColor="rgba(255,255,255,0.22)"
                 flexShrink={0}
               />
-              <Stack gap={0} minW={0}>
+              <Stack gap={0}>
                 <Text
                   fontFamily="display"
-                  fontSize={{ base: "16px", md: "18px" }}
+                  fontSize={{ base: "14px", sm: "16px", md: "18px" }}
                   fontWeight="600"
                   color="white"
                   lineHeight="1.1"
-                  truncate
+                  whiteSpace="nowrap"
                 >
                   Arumpuspa
                 </Text>
@@ -193,14 +193,14 @@ export function PublicOrderHero({
                   type="button"
                   size="xs"
                   minH="36px"
-                  px={{ base: 2.5, sm: 3.5 }}
+                  px={{ base: 2, sm: 3.5 }}
                   rounded="full"
                   variant="plain"
                   aria-current="page"
                   className="glass-nav-active-dark"
                   color="white"
                   fontWeight="600"
-                  fontSize="12px"
+                  fontSize={{ base: "11.5px", sm: "12px" }}
                   onClick={onScrollToCatalog}
                 >
                   Katalog
@@ -209,20 +209,20 @@ export function PublicOrderHero({
                   asChild
                   size="xs"
                   minH="36px"
-                  px={{ base: 2.5, sm: 3.5 }}
+                  px={{ base: 2, sm: 3.5 }}
                   rounded="full"
                   variant="plain"
                   color="rgba(255, 255, 255, 0.88)"
                   fontWeight="600"
-                  fontSize="12px"
+                  fontSize={{ base: "11.5px", sm: "12px" }}
                 >
                   <RouterLink to={cartPath} aria-label={`Keranjang, ${cartCount} item`}>
                     <Flex align="center" gap={1}>
                       <Text as="span">Keranjang</Text>
                       {showBadge && (
                         <Badge
-                          minW="17px"
-                          h="17px"
+                          minW="16px"
+                          h="16px"
                           px={1}
                           rounded="full"
                           display="inline-flex"
@@ -246,10 +246,10 @@ export function PublicOrderHero({
                 asChild
                 display={{ base: "inline-flex", sm: "none" }}
                 size="sm"
-                minW="40px"
-                w="40px"
-                minH="40px"
-                h="40px"
+                minW="38px"
+                w="38px"
+                minH="38px"
+                h="38px"
                 p={0}
                 rounded="full"
                 bg="white"
@@ -257,7 +257,7 @@ export function PublicOrderHero({
                 _hover={{ bg: "garden.sageSoft" }}
               >
                 <RouterLink to="/admin/login" aria-label="Masuk Penjual">
-                  <UserRound size={16} strokeWidth={2} aria-hidden="true" />
+                  <UserRound size={15} strokeWidth={2} aria-hidden="true" />
                 </RouterLink>
               </Button>
 
