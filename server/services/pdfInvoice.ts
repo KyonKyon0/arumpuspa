@@ -1,4 +1,5 @@
 import PDFDocument from "pdfkit"
+import QRCode from "qrcode"
 import type { PaymentStatus } from "../../shared/schemas"
 
 export interface InvoiceLineItem {
@@ -91,14 +92,32 @@ function drawHorizontalRule(doc: PDFKit.PDFDocument, x: number, y: number, width
   doc.save().strokeColor(color).lineWidth(0.75).moveTo(x, y).lineTo(x + width, y).stroke().restore()
 }
 
+async function generateQrPngBuffer(url: string): Promise<Buffer | null> {
+  try {
+    return await QRCode.toBuffer(url, {
+      type: "png",
+      width: 192,
+      margin: 1,
+      errorCorrectionLevel: "M",
+      color: { dark: COLORS.ink, light: "#FFFFFF" },
+    })
+  } catch {
+    return null
+  }
+}
+
 /**
  * Generates an A4 Soft Garden Nota / Bukti Pengambilan PDF as a server-side `Buffer`
  * using PDFKit built-in fonts (zero filesystem font dependencies on Vercel).
+ * Embeds a scannable QR code PNG when `paymentSimulationUrl` is supplied (ADR-002).
  *
  * @param input - Structured order/store invoice payload (all amounts pre-computed by backend)
  * @returns PDF binary `Buffer` ready for ImageKit upload, email attachment, or direct HTTP stream
  */
 export async function generateInvoicePdf(input: InvoicePdfInput): Promise<Buffer> {
+  const simUrl = safeText(input.paymentSimulationUrl)
+  const qrPngBuffer = simUrl ? await generateQrPngBuffer(simUrl) : null
+
   return new Promise<Buffer>((resolve, reject) => {
     const doc = new PDFDocument({
       size: "A4",
@@ -267,23 +286,48 @@ export async function generateInvoicePdf(input: InvoicePdfInput): Promise<Buffer
       y += 62
     }
 
-    // Optional ADR-002 Simulated QR Payment notice
-    const simUrl = safeText(input.paymentSimulationUrl)
+    // Optional ADR-002 Simulated QR Payment box (real scannable QR + clickable link)
     if (simUrl) {
-      doc.roundedRect(margin, y, contentW, 50, 8).fill(COLORS.butterSoft)
-      doc.fillColor(COLORS.ochre).font("Helvetica-Bold").fontSize(8.5).text("SIMULASI PEMBAYARAN (DEMO)", margin + 12, y + 10)
-      doc.fillColor(COLORS.ink).font("Helvetica").fontSize(8.5).text(
-        "Pesanan sudah dikonfirmasi penjual. Buka tautan berikut untuk simulasi konfirmasi pembayaran (bukan QRIS/bank asli):",
-        margin + 12,
-        y + 22,
-        { width: contentW - 24 }
-      )
-      doc.fillColor(COLORS.sageDeep).font("Courier").fontSize(7.5).text(simUrl, margin + 12, y + 36, {
-        width: contentW - 24,
-        link: simUrl,
-        underline: true,
-      })
-      y += 64
+      const boxH = qrPngBuffer ? 96 : 54
+      doc.roundedRect(margin, y, contentW, boxH, 8).fill(COLORS.butterSoft)
+
+      const textX = qrPngBuffer ? margin + 102 : margin + 12
+      const textW = qrPngBuffer ? contentW - 116 : contentW - 24
+
+      if (qrPngBuffer) {
+        doc.roundedRect(margin + 10, y + 8, 80, 80, 6).fill("#FFFFFF")
+        doc.image(qrPngBuffer, margin + 14, y + 12, { width: 72, height: 72 })
+      }
+
+      doc
+        .fillColor(COLORS.ochre)
+        .font("Helvetica-Bold")
+        .fontSize(8.5)
+        .text("SIMULASI PEMBAYARAN (DEMO)", textX, y + (qrPngBuffer ? 16 : 10), {
+          width: textW,
+        })
+      doc
+        .fillColor(COLORS.ink)
+        .font("Helvetica")
+        .fontSize(8.5)
+        .text(
+          qrPngBuffer
+            ? "Pesanan sudah dikonfirmasi penjual. Pindai QR di samping atau buka tautan di bawah untuk simulasi konfirmasi pembayaran (bukan QRIS/bank asli):"
+            : "Pesanan sudah dikonfirmasi penjual. Buka tautan berikut untuk simulasi konfirmasi pembayaran (bukan QRIS/bank asli):",
+          textX,
+          y + (qrPngBuffer ? 30 : 22),
+          { width: textW }
+        )
+      doc
+        .fillColor(COLORS.sageDeep)
+        .font("Courier")
+        .fontSize(7.5)
+        .text(simUrl, textX, y + (qrPngBuffer ? 60 : 38), {
+          width: textW,
+          link: simUrl,
+          underline: true,
+        })
+      y += boxH + 16
     }
 
     // Pickup notes

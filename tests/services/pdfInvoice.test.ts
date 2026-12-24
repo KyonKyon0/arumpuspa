@@ -41,8 +41,9 @@ describe("generateInvoicePdf", () => {
     })
 
     assert.equal(Buffer.isBuffer(buffer), true)
-    assert.ok(buffer.length > 1500, `Expected non-trivial PDF, got ${buffer.length} bytes`)
+    assert.ok(buffer.length > 2500, `Expected PDF with embedded QR image, got ${buffer.length} bytes`)
     assert.equal(buffer.subarray(0, 5).toString("ascii"), "%PDF-")
+    assert.equal(buffer.toString("latin1").includes("/Subtype /Image"), true)
     assert.equal(buffer.toString("latin1").includes("%%EOF"), true)
   })
 
