@@ -1,4 +1,5 @@
 import { eq } from "drizzle-orm"
+import { buildDefaultCatalogItems } from "./catalogSeedData"
 import type { AppDb } from "./client"
 import { catalogItems, materials, productionSlots } from "./schema"
 
@@ -7,9 +8,9 @@ function formatDateIso(date: Date): string {
 }
 
 /**
- * Seeds default synthetic materials, catalog BOM items, and 7 days of
- * production slots for a store. Idempotent when `replaceExisting` is false
- * (skips if materials already exist for this store).
+ * Seeds default synthetic materials, 22 catalog BOM items (matching
+ * `src/api/mocks/catalog.ts` & ImageKit `/arumpuspa-media/catalog/*`), and 7 days of production
+ * slots for a store. Idempotent when `replaceExisting` is false.
  */
 export async function seedStoreDefaults(
   db: AppDb,
@@ -141,65 +142,18 @@ export async function seedStoreDefaults(
 
   await db
     .insert(catalogItems)
-    .values([
-      {
-        id: `${pfx}_cat_pkg_crochet50`,
-        storeId,
-        name: "Paket Mini Full Crochet 50k",
-        itemType: "PACKAGE",
-        craftType: "CROCHET",
-        sellingPrice: 50_000,
-        stemsPerPack: 3,
-        craftMinutes: 45,
-        bomRecipeJson: [
-          { material_id: matYarnPink, qty_needed: 120 },
-          { material_id: matWrapCream, qty_needed: 1.5 },
-          { material_id: matRibbonSage, qty_needed: 0.8 },
-          { material_id: matCard, qty_needed: 1 },
-        ],
-        imageUrl: "/catalog/single-bouquet-daisy-pink.jpg",
-        isActive: 1,
-      },
-      {
-        id: `${pfx}_cat_lily_pink`,
-        storeId,
-        name: "Lily Pipewire Pink",
-        itemType: "CENTERPIECE",
-        craftType: "PIPEWIRE",
-        sellingPrice: 22_000,
-        stemsPerPack: 1,
-        craftMinutes: 20,
-        bomRecipeJson: [{ material_id: matPipePink, qty_needed: 6 }],
-        imageUrl: "/catalog/single-lily-pink.jpg",
-        isActive: 1,
-      },
-      {
-        id: `${pfx}_cat_daisy_crochet`,
-        storeId,
-        name: "Daisy Crochet Cream",
-        itemType: "CENTERPIECE",
-        craftType: "CROCHET",
-        sellingPrice: 20_000,
-        stemsPerPack: 1,
-        craftMinutes: 25,
-        bomRecipeJson: [{ material_id: matYarnPink, qty_needed: 40 }],
-        imageUrl: "/catalog/single-bouquet-lily-pink.jpg",
-        isActive: 1,
-      },
-      {
-        id: `${pfx}_cat_fmn_pack`,
-        storeId,
-        name: "Forget Me Not Pack",
-        itemType: "FILLER",
-        craftType: "ARTIFICIAL",
-        sellingPrice: 12_000,
-        stemsPerPack: 4,
-        craftMinutes: 5,
-        bomRecipeJson: [{ material_id: matFmnStem, qty_needed: 4 }],
-        imageUrl: "/catalog/stems/forget-me-not.jpg",
-        isActive: 1,
-      },
-    ])
+    .values(
+      buildDefaultCatalogItems(storeId, pfx, {
+        matWrapPink,
+        matWrapCream,
+        matRibbonSage,
+        matPipePink,
+        matPipeCream,
+        matYarnPink,
+        matFmnStem,
+        matCard,
+      })
+    )
     .onConflictDoNothing()
 
   const baseDate = new Date()

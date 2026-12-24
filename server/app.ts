@@ -9,9 +9,14 @@ import { authRouter, demoRouter } from "./routes/auth"
 import { catalogRouter } from "./routes/catalog"
 import { ledgerRouter } from "./routes/ledger"
 import { materialsRouter } from "./routes/materials"
+import { createOrdersRouter } from "./routes/orders"
 import { publicOrdersRouter } from "./routes/publicOrders"
+import { createRestockRouter } from "./routes/restock"
+import { createUploadsRouter } from "./routes/uploads"
 import { createWebhooksRouter } from "./routes/webhooks"
 import { createTursoAgentDeps } from "./services/agentDeps"
+import { createTursoOrdersStore } from "./services/tursoOrdersStore"
+import { createTursoRestockStore } from "./services/tursoRestockStore"
 
 export const app = new Hono().basePath("/api")
 
@@ -68,6 +73,26 @@ app.route("/materials", materialsRouter)
 app.route("/catalog", catalogRouter)
 app.route("/public", publicOrdersRouter)
 app.route("/ledger", ledgerRouter)
+app.route(
+  "/orders",
+  createOrdersRouter({
+    store: createTursoOrdersStore(),
+    verifySellerJwt: tryVerifySellerJwt,
+  })
+)
+app.route(
+  "/restock-drafts",
+  createRestockRouter({
+    store: createTursoRestockStore(),
+    verifySellerJwt: tryVerifySellerJwt,
+  })
+)
+app.route(
+  "/uploads",
+  createUploadsRouter({
+    verifySellerJwt: tryVerifySellerJwt,
+  })
+)
 
 app.route(
   "/webhooks",

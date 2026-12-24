@@ -14,7 +14,7 @@ export const MOCK_CATALOG: CatalogItemDTO[] = [
     stemsPerPack: 1,
     craftMinutes: 15,
     bomRecipe: [],
-    imageUrl: "/catalog/single-lily-purple.jpg",
+    imageUrl: "https://ik.imagekit.io/devilsdudde/arumpuspa-media/catalog/single-lily-purple.jpg",
     isActive: true,
   },
   {
@@ -27,7 +27,7 @@ export const MOCK_CATALOG: CatalogItemDTO[] = [
     stemsPerPack: 1,
     craftMinutes: 15,
     bomRecipe: [],
-    imageUrl: "/catalog/single-lily-pink.jpg",
+    imageUrl: "https://ik.imagekit.io/devilsdudde/arumpuspa-media/catalog/single-lily-pink.jpg",
     isActive: true,
   },
   {
@@ -40,7 +40,7 @@ export const MOCK_CATALOG: CatalogItemDTO[] = [
     stemsPerPack: 1,
     craftMinutes: 15,
     bomRecipe: [],
-    imageUrl: "/catalog/single-lily-blue.jpg",
+    imageUrl: "https://ik.imagekit.io/devilsdudde/arumpuspa-media/catalog/single-lily-blue.jpg",
     isActive: true,
   },
   // Single Bouquet (25k)
@@ -54,7 +54,7 @@ export const MOCK_CATALOG: CatalogItemDTO[] = [
     stemsPerPack: 1,
     craftMinutes: 25,
     bomRecipe: [],
-    imageUrl: "/catalog/single-bouquet-daisy-pink.jpg",
+    imageUrl: "https://ik.imagekit.io/devilsdudde/arumpuspa-media/catalog/single-bouquet-daisy-pink.jpg",
     isActive: true,
   },
   {
@@ -67,7 +67,7 @@ export const MOCK_CATALOG: CatalogItemDTO[] = [
     stemsPerPack: 1,
     craftMinutes: 25,
     bomRecipe: [],
-    imageUrl: "/catalog/single-bouquet-lily-pink.jpg",
+    imageUrl: "https://ik.imagekit.io/devilsdudde/arumpuspa-media/catalog/single-bouquet-lily-pink.jpg",
     isActive: true,
   },
   {
@@ -80,7 +80,7 @@ export const MOCK_CATALOG: CatalogItemDTO[] = [
     stemsPerPack: 1,
     craftMinutes: 25,
     bomRecipe: [],
-    imageUrl: "/catalog/single-bouquet-garbera-blue.jpg",
+    imageUrl: "https://ik.imagekit.io/devilsdudde/arumpuspa-media/catalog/single-bouquet-garbera-blue.jpg",
     isActive: true,
   },
   // Medium Bouquet (55k & 65k)
@@ -94,7 +94,7 @@ export const MOCK_CATALOG: CatalogItemDTO[] = [
     stemsPerPack: 1,
     craftMinutes: 45,
     bomRecipe: [],
-    imageUrl: "/catalog/medium-bouquet-cosmos-garbera.jpg",
+    imageUrl: "https://ik.imagekit.io/devilsdudde/arumpuspa-media/catalog/medium-bouquet-cosmos-garbera.jpg",
     isActive: true,
   },
   {
@@ -107,7 +107,7 @@ export const MOCK_CATALOG: CatalogItemDTO[] = [
     stemsPerPack: 1,
     craftMinutes: 45,
     bomRecipe: [],
-    imageUrl: "/catalog/medium-bouquet-lily-garbera-pink.jpg",
+    imageUrl: "https://ik.imagekit.io/devilsdudde/arumpuspa-media/catalog/medium-bouquet-lily-garbera-pink.jpg",
     isActive: true,
   },
   {
@@ -120,7 +120,7 @@ export const MOCK_CATALOG: CatalogItemDTO[] = [
     stemsPerPack: 1,
     craftMinutes: 45,
     bomRecipe: [],
-    imageUrl: "/catalog/medium-bouquet-lily-garbera-white.jpg",
+    imageUrl: "https://ik.imagekit.io/devilsdudde/arumpuspa-media/catalog/medium-bouquet-lily-garbera-white.jpg",
     isActive: true,
   },
   {
@@ -133,7 +133,7 @@ export const MOCK_CATALOG: CatalogItemDTO[] = [
     stemsPerPack: 1,
     craftMinutes: 55,
     bomRecipe: [],
-    imageUrl: "/catalog/medium-bouquet-twin-lily.jpg",
+    imageUrl: "https://ik.imagekit.io/devilsdudde/arumpuspa-media/catalog/medium-bouquet-twin-lily.jpg",
     isActive: true,
   },
   // Large Bouquet (130k)
@@ -147,7 +147,7 @@ export const MOCK_CATALOG: CatalogItemDTO[] = [
     stemsPerPack: 1,
     craftMinutes: 95,
     bomRecipe: [],
-    imageUrl: "/catalog/large-bouquet-pink-lilac.jpg",
+    imageUrl: "https://ik.imagekit.io/devilsdudde/arumpuspa-media/catalog/large-bouquet-pink-lilac.jpg",
     isActive: true,
   },
   {
@@ -160,7 +160,7 @@ export const MOCK_CATALOG: CatalogItemDTO[] = [
     stemsPerPack: 1,
     craftMinutes: 95,
     bomRecipe: [],
-    imageUrl: "/catalog/large-bouquet-peach-orange.jpg",
+    imageUrl: "https://ik.imagekit.io/devilsdudde/arumpuspa-media/catalog/large-bouquet-peach-orange.jpg",
     isActive: true,
   },
   // Custom Bouquet — Bunga Utama (Centerpiece)
@@ -174,7 +174,7 @@ export const MOCK_CATALOG: CatalogItemDTO[] = [
     stemsPerPack: 1,
     craftMinutes: 20,
     bomRecipe: [{ materialId: "mat_pipe_blue", qtyNeeded: 5 }],
-    imageUrl: "/catalog/stems/garbera.jpg",
+    imageUrl: "https://ik.imagekit.io/devilsdudde/arumpuspa-media/catalog/stems/garbera.jpg",
     isActive: true,
   },
   {
@@ -187,7 +187,7 @@ export const MOCK_CATALOG: CatalogItemDTO[] = [
     stemsPerPack: 1,
     craftMinutes: 25,
     bomRecipe: [{ materialId: "mat_yarn_blush", qtyNeeded: 20 }],
-    imageUrl: "/catalog/stems/rose.jpg",
+    imageUrl: "https://ik.imagekit.io/devilsdudde/arumpuspa-media/catalog/stems/rose.jpg",
     isActive: true,
   },
   {
@@ -200,7 +200,7 @@ export const MOCK_CATALOG: CatalogItemDTO[] = [
     stemsPerPack: 1,
     craftMinutes: 25,
     bomRecipe: [{ materialId: "mat_pipe_blue", qtyNeeded: 6 }],
-    imageUrl: "/catalog/stems/daffodil.jpg",
+    imageUrl: "https://ik.imagekit.io/devilsdudde/arumpuspa-media/catalog/stems/daffodil.jpg",
     isActive: true,
   },
   {
@@ -213,7 +213,7 @@ export const MOCK_CATALOG: CatalogItemDTO[] = [
     stemsPerPack: 1,
     craftMinutes: 25,
     bomRecipe: [{ materialId: "mat_pipe_blue", qtyNeeded: 6 }],
-    imageUrl: "/catalog/stems/lily.jpg",
+    imageUrl: "https://ik.imagekit.io/devilsdudde/arumpuspa-media/catalog/stems/lily.jpg",
     isActive: true,
   },
   // Custom Bouquet — Filler Flowers
@@ -227,7 +227,7 @@ export const MOCK_CATALOG: CatalogItemDTO[] = [
     stemsPerPack: 4,
     craftMinutes: 15,
     bomRecipe: [{ materialId: "mat_pipe_blue", qtyNeeded: 4 }],
-    imageUrl: "/catalog/stems/forget-me-not.jpg",
+    imageUrl: "https://ik.imagekit.io/devilsdudde/arumpuspa-media/catalog/stems/forget-me-not.jpg",
     isActive: true,
   },
   {
@@ -240,7 +240,7 @@ export const MOCK_CATALOG: CatalogItemDTO[] = [
     stemsPerPack: 1,
     craftMinutes: 15,
     bomRecipe: [{ materialId: "mat_pipe_blue", qtyNeeded: 4 }],
-    imageUrl: "/catalog/stems/lily-of-the-valley.jpg",
+    imageUrl: "https://ik.imagekit.io/devilsdudde/arumpuspa-media/catalog/stems/lily-of-the-valley.jpg",
     isActive: true,
   },
   {
@@ -253,7 +253,7 @@ export const MOCK_CATALOG: CatalogItemDTO[] = [
     stemsPerPack: 1,
     craftMinutes: 15,
     bomRecipe: [{ materialId: "mat_pipe_blue", qtyNeeded: 4 }],
-    imageUrl: "/catalog/stems/mini-lily.jpg",
+    imageUrl: "https://ik.imagekit.io/devilsdudde/arumpuspa-media/catalog/stems/mini-lily.jpg",
     isActive: true,
   },
   {
@@ -266,7 +266,7 @@ export const MOCK_CATALOG: CatalogItemDTO[] = [
     stemsPerPack: 2,
     craftMinutes: 15,
     bomRecipe: [{ materialId: "mat_pipe_blue", qtyNeeded: 3 }],
-    imageUrl: "/catalog/stems/mini-daffodil.jpg",
+    imageUrl: "https://ik.imagekit.io/devilsdudde/arumpuspa-media/catalog/stems/mini-daffodil.jpg",
     isActive: true,
   },
   {
@@ -279,7 +279,7 @@ export const MOCK_CATALOG: CatalogItemDTO[] = [
     stemsPerPack: 1,
     craftMinutes: 15,
     bomRecipe: [{ materialId: "mat_pipe_blue", qtyNeeded: 4 }],
-    imageUrl: "/catalog/stems/cala-lily.jpg",
+    imageUrl: "https://ik.imagekit.io/devilsdudde/arumpuspa-media/catalog/stems/cala-lily.jpg",
     isActive: true,
   },
   {
@@ -292,7 +292,7 @@ export const MOCK_CATALOG: CatalogItemDTO[] = [
     stemsPerPack: 1,
     craftMinutes: 15,
     bomRecipe: [{ materialId: "mat_pipe_blue", qtyNeeded: 4 }],
-    imageUrl: "/catalog/stems/poppy.jpg",
+    imageUrl: "https://ik.imagekit.io/devilsdudde/arumpuspa-media/catalog/stems/poppy.jpg",
     isActive: true,
   },
 ]

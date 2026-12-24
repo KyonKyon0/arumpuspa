@@ -19,6 +19,7 @@ import type {
   MaterialDTO,
 } from "../../api/types"
 import type { CatalogFormValues } from "./types"
+import { CatalogImageUploader } from "./CatalogImageUploader"
 
 export interface CatalogFormDialogProps {
   open: boolean
@@ -272,6 +273,14 @@ export function CatalogFormDialog({
                     />
                   </Field.Root>
                 </SimpleGrid>
+
+                <CatalogImageUploader
+                  value={values.imageUrl}
+                  onChange={(nextUrl) =>
+                    setValues((prev) => ({ ...prev, imageUrl: nextUrl }))
+                  }
+                  disabled={isSaving}
+                />
 
                 {/* BOM recipe editor */}
                 <Stack gap={2} pt={1}>

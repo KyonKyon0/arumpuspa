@@ -3,7 +3,7 @@ import type { FileUploadParams, FileUploadResponse } from "@imagekit/nodejs/reso
 import { getEnv } from "../env"
 
 const DEFAULT_TIMEOUT_MS = 15_000
-const DEFAULT_INVOICE_FOLDER = "/arumpuspa/invoices"
+const DEFAULT_INVOICE_FOLDER = "/arumpuspa-media/invoices"
 
 export interface ImageKitUploadTransport {
   upload(params: FileUploadParams, timeoutMs: number): Promise<FileUploadResponse>
@@ -108,7 +108,8 @@ export interface ImageKitService {
    */
   uploadBuffer(input: UploadBufferInput): Promise<ImageKitUploadResult>
   /**
-   * Uploads a generated Nota PDF Buffer to `/arumpuspa/invoices/<storeSlug>/`
+   * Uploads a generated Nota PDF Buffer to `/arumpuspa-media/invoices/<storeSlug>/`
+   * (avoids collision with custom `/arumpuspa` URL endpoint prefixes)
    * with stable order-scoped naming so re-uploads do not litter orphaned files.
    */
   uploadInvoicePdf(params: {

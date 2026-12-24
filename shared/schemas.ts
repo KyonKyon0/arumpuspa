@@ -83,7 +83,15 @@ export const CreateCatalogItemSchema = z.object({
   stemsPerPack: z.number().int().min(1).default(1),
   craftMinutes: z.number().int().min(1).default(15),
   bomRecipe: z.array(BomRecipeItemSchema).default([]),
-  imageUrl: z.string().url().nullable().optional(),
+  imageUrl: z
+    .string()
+    .trim()
+    .refine(
+      (val) => /^https?:\/\//i.test(val) || /^\/[a-zA-Z0-9._\-\/]+$/.test(val),
+      "URL foto harus berupa tautan http(s):// atau path lokal /..."
+    )
+    .nullable()
+    .optional(),
   isActive: z.boolean().optional(),
 })
 

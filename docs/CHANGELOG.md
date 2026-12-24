@@ -319,3 +319,56 @@
 - **What & Why:** Audited all 127 `.ts`/`.tsx` source files (`src/`, `server/`, `shared/`, `api/`) and `docs/` for modularity, secret leaks, and multi-tenant isolation before pushing to GitHub and updating the aaPanel VPS deployment.
 - **Verification:** `0` files `>= 500` lines; `0` secret/key/token hits; every protected route filters by `session.storeId`.
 - **Files:** `tasks/todo.md`, `docs/CHANGELOG.md`.
+
+## 2026-12-24 · INTEGRATION-D4 (Mount `/api/orders` & `/api/restock-drafts` to Turso + Atomic Commits) · Owner: Ridho
+- **Category:** Added / Changed
+- **What & Why:** Menyambungkan dua router terakhir ke database Turso nyata sehingga seluruh endpoint MVP (`health`, `auth`, `demo`, `materials`, `catalog`, `public`, `ledger`, `webhooks`, `orders`, `restock-drafts`) terpasang penuh di `server/app.ts`:
+  - `server/services/tursoOrdersStore.ts` (`484` baris): implementasi `OrdersStorePort` mematuhi `docs/BACKEND-ALGORITHMS.md` (zero N+1 batch `inArray`, `Map`/`Set` O(1), `Promise.all` parallel reads, strict `storeId`), memetakan `stepsLogJson` snake_case → camelCase `AgentStepLogDTO`, memanggil `commitOrderApproval` (`BEGIN IMMEDIATE`, tanpa I/O eksternal di dalam transaksi), menjalankan `runPostApprovalFulfillment` (PDF QR + ImageKit fallback + Resend terisolasi), serta otomatis membuat baris `restock_drafts` (`PENDING_APPROVAL`) bila ada bahan `<= min_stock`.
+  - `server/services/tursoRestockStore.ts` (`136` baris): implementasi `RestockStorePort` memanggil `commitRestockApproval` atomik dan guarded `rejectDraft`.
+  - `server/app.ts`: memasang `/orders` dan `/restock-drafts` memakai `tryVerifySellerJwt` milik Oscar.
+- **Verification:** `npx tsc --noEmit` exit `0`; `npx tsx --test tests/domain/*.test.ts tests/services/*.test.ts tests/agent/*.test.ts tests/routes/*.test.ts tests/integration/*.test.ts` lulus **`46/46`** (`0 fail`); `npm run build` exit `0` (`8.94s`). Seluruh file `< 500` baris.
+- **Note / Follow-up:** Untuk mengaktifkan `ADR-002` QR payment live, masih perlu menambahkan route `GET /api/public/orders/:orderCode/payment` & `POST /api/public/orders/:orderCode/confirm-payment` dan mengoper `paymentSimulationUrl` bertanda tangan HMAC ke `invoiceInput`. Untuk mengaktifkan live web lokal, ubah `VITE_USE_MOCKS=false` dan isi `TURSO_*`, `JWT_SECRET`, `WEBHOOK_SECRET` di `.env` lokal.
+- **Files:** `server/services/{tursoOrdersStore,tursoRestockStore}.ts`, `server/app.ts`, `tasks/todo.md`, `docs/CHANGELOG.md`
+
+## 2026-12-24 · CHORE-QA-CLEANUP (Remove Duplicate Root Files & Deduplicate Invoice Loader) · Owner: Ridho
+- **Category:** Changed / Removed
+- **What & Why:** Merapikan struktur repo & menghilangkan redundansi yang ditemukan saat audit QA:
+  - Menghapus duplikat `schema.sql` di root (identik dengan salinan aktif `server/db/schema.sql` yang dibaca `server/db/migrate.ts`).
+  - Menghapus salinan usang `theme.ts` di root (superset aktifnya adalah `src/theme.ts` dengan token `glass.*` dan CSS mobile-native).
+  - Mengekstrak helper bersama `loadInvoiceContext()` di `server/services/tursoOrdersStore.ts` agar query store/order/items/catalog tidak terduplikasi antara `commitApprovedOrder` dan `getInvoiceInput` (`484` → `453` baris).
+- **Kept Intentionally:** `SETUP.md` (masih dirujuk `tasks/plan.md` hingga final `README.md` di Phase 7), aset brand master/favicon di `public/brand/` & `public/favicon-*.png`, serta `.agents/` & `skills-lock.json` (keputusan tim `CHORE-PM-KEEP-SKILLS`).
+- **Verification:** `npx tsc --noEmit` exit `0`; `npx tsx --test tests/domain/*.test.ts tests/services/*.test.ts tests/agent/*.test.ts tests/routes/*.test.ts tests/integration/*.test.ts` lulus **`46/46`** (`0 fail`); `npm run build` exit `0` (`6.33s`).
+- **Files:** `server/services/tursoOrdersStore.ts`, `docs/CHANGELOG.md` (removed: `schema.sql`, `theme.ts`)
+
+## 2026-12-24 · DX-UNIFIED-DEV (Serve Hono `/api/*` Inside `npm run dev`) · Owner: Ridho
+- **Category:** Changed
+- **What & Why:** Menambahkan plugin dev-only `honoApiDevPlugin` (`apply: "serve"`) di `vite.config.ts` memakai `server.ssrLoadModule("/server/app.ts")` dan `getRequestListener` dari `@hono/node-server` sehingga `npm run dev` menjalankan frontend + backend `/api/*` secara *same-origin* di 1 port (`http://localhost:5173`) tanpa terminal kedua, tanpa dependency tambahan, dan tanpa terdampak hang `tsx watch` di Windows/Node 26.
+- **Verification:** Smoke test live pada `npx vite --port 5179`: `GET /` `200`, `GET /api/health` `{"ok":true,"db":"ok"}`, `GET /api/public/stores/arumpuspa-demo` (`4` katalog), `POST /api/auth/demo` (`demo@arumpuspa.example`), `GET /api/materials` (`8`), `GET /api/orders` (`0`), `GET /api/restock-drafts` (`0`), `GET /api/ledger/summary` (`7` slots). `npx tsc --noEmit` & `npm run build` lulus.
+- **Files:** `vite.config.ts`, `docs/CHANGELOG.md`
+
+## 2026-12-24 · DATA-CATALOG-SYNC (Seed 22 Mockup Catalog Items & Real Photos to Turso) · Owner: Ridho
+- **Category:** Changed / Data
+- **What & Why:** Mengganti 4 item katalog placeholder di `server/db/autoSeed.ts` dengan seluruh **22 item katalog asli** sesuai mockup `src/api/mocks/catalog.ts` (`12 PACKAGE`: 17k/25k/55k/65k/130k, `4 CENTERPIECE`, `6 FILLER` termasuk *Forget Me Not* `4 stems/pack` & *Mini Daffodil* `2 stems/pack`) lengkap dengan `imageUrl` `/catalog/*.jpg` & `/catalog/stems/*.jpg` serta resep `bomRecipeJson` yang merujuk ID material Turso asli. Mengekstrak data ke `server/db/catalogSeedData.ts` agar `autoSeed.ts` tetap ringkas (`< 500` baris).
+- **Verification:** Sinkronisasi aman `resetDemoStore()` (diverifikasi `0` order sebelum reset) menghasilkan **22/22 baris katalog** di Turso `store_demo_01` dengan **`0` file gambar hilang**; `npx tsc --noEmit` exit `0`, **`46/46` tests pass**, `npm run build` exit `0`.
+- **Files:** `server/db/catalogSeedData.ts`, `server/db/autoSeed.ts`, `docs/CHANGELOG.md`
+
+## 2026-12-24 · FEAT-CATALOG-UPLOAD (Admin ImageKit Photo Upload UI & API) · Owner: Ridho
+- **Category:** Added / Changed
+- **What & Why:** Menambahkan fitur unggah foto katalog langsung ke ImageKit agar penjual dapat menambah/mengedit item katalog beserta fotonya tanpa menyimpan gambar di repositori:
+  - `server/routes/uploads.ts` (`167` baris): endpoint `POST /api/uploads/catalog-image` (JWT wajib, validasi MIME `JPG`/`PNG`/`WebP`, maks `5 MB`, sanitasi nama file, folder terisolasi `/arumpuspa/catalog/<storeId>/`, error ImageKit terisolasi `502`/`503`). Ter-mount di `server/app.ts`.
+  - `shared/schemas.ts`: melonggarkan validasi `imageUrl` agar menerima baik URL `http(s)://...` maupun path relatif `/...` (mencegah error `400` saat mengedit katalog bawaan).
+  - `src/api/hooks/uploads.ts` & `src/components/inventory/CatalogImageUploader.tsx` (`226` baris): tombol unggah/ganti/hapus `>= 44px`, pratinjau gambar, input URL alternatif, validasi client-side, dan fallback preview mock; dipasang ke `CatalogFormDialog.tsx` (`425` baris).
+- **Safety Gate (Migrasi 22 Foto Ditahan):** Cek ulang live upload `single-lily-pink.jpg` ke ImageKit masih menghasilkan CDN `GET 404` (`ik-error: ENOENT - Resource not found at any upstream origin`). Folder `public/catalog/` **sengaja belum dihapus** dan `image_url` Turso belum dialihkan agar storefront tidak *broken*; migrasi penuh siap dijalankan begitu Default URL Endpoint di dashboard ImageKit mengembalikan `200 OK`.
+- **Verification:** `npx tsc --noEmit` exit `0`; **`50/50` tests pass** (termasuk `tests/routes/uploads.test.ts` `4/4`); `npm run build` exit `0` (`6.15s`).
+- **Files:** `server/routes/uploads.ts`, `server/app.ts`, `shared/schemas.ts`, `src/api/hooks/uploads.ts`, `src/components/inventory/{CatalogImageUploader,CatalogFormDialog}.tsx`, `tests/routes/uploads.test.ts`, `docs/CHANGELOG.md`
+
+## 2026-12-24 · FIX-IMAGEKIT-CLOUD-MIGRATION (Fix URL Endpoint Collision & Migrate All 22 Catalog Images to ImageKit) · Owner: Ridho
+- **Category:** Fixed / Changed / Removed
+- **What & Why:** Menemukan akar masalah `404 ENOENT` & thumbnail abu-abu di dashboard ImageKit: akun memiliki custom URL endpoint `/devilsdudde/arumpuspa/` yang memetakan path setelahnya ke root Media Library, sehingga setiap file di folder `/arumpuspa/...` bertabrakan dengan endpoint tersebut (URL `/arumpuspa/catalog/...` malah dicari di `/catalog/...`). Solusi permanen:
+  - Mengganti prefix folder upload ke `/arumpuspa-media/catalog/` (`server/routes/uploads.ts`) dan `/arumpuspa-media/invoices/` (`server/services/imagekit.ts`) sehingga URL bawaan ImageKit (`https://ik.imagekit.io/devilsdudde/arumpuspa-media/...`) dan thumbnail Media Library langsung berfungsi normal tanpa bergantung pada endpoint kustom `/arumpuspa/`.
+  - Menghapus file lama yang bertabrakan `/arumpuspa/catalog/single-lily-pink.jpg` di ImageKit.
+  - Mengunggah seluruh **22 foto katalog** (12 buket + 10 `stems/`) ke `/arumpuspa-media/catalog/` dan memverifikasi **`22/22` `HEAD 200 image/jpeg`**.
+  - Memperbarui seluruh `image_url` di database Turso (`22/22` baris terupdate, `0` tersisa lokal), `server/db/catalogSeedData.ts`, `src/api/mocks/catalog.ts`, komentar `server/db/autoSeed.ts`, dan unit test terkait.
+  - Menghapus folder lokal `public/catalog/` (tetap menyimpan `public/brand/`, `public/videos/`, dan favicon).
+- **Verification:** `22/22` URL CDN ImageKit terverifikasi `HTTP 200 image/jpeg` (plus thumbnail `tr:n-ik_ml_thumbnail` `200`); `22/22` baris Turso `catalog_items` mengarah ke `https://ik.imagekit.io/devilsdudde/arumpuspa-media/catalog/...`; `npx tsc --noEmit` exit `0`; **`50/50` tests pass** (`16` suites); `npm run build` exit `0` (`6.12s`).
+- **Files:** `server/services/imagekit.ts`, `server/routes/uploads.ts`, `server/db/{catalogSeedData,autoSeed}.ts`, `src/api/mocks/catalog.ts`, `tests/services/imagekit.test.ts`, `tests/routes/uploads.test.ts`, `docs/CHANGELOG.md` (removed: `public/catalog/`)

@@ -13,9 +13,9 @@ describe("createImageKitService", () => {
       async upload(params): Promise<FileUploadResponse> {
         captured.push(params)
         return {
-          url: "https://ik.imagekit.io/demo/arumpuspa/invoices/arumpuspa-demo/nota-ARP-20261223-01.pdf",
+          url: "https://ik.imagekit.io/demo/arumpuspa-media/invoices/arumpuspa-demo/nota-ARP-20261223-01.pdf",
           fileId: "file_123",
-          filePath: "/arumpuspa/invoices/arumpuspa-demo/nota-ARP-20261223-01.pdf",
+          filePath: "/arumpuspa-media/invoices/arumpuspa-demo/nota-ARP-20261223-01.pdf",
           name: "nota-ARP-20261223-01.pdf",
           size: 42,
         }
@@ -36,7 +36,7 @@ describe("createImageKitService", () => {
     }
     assert.equal(captured.length, 1)
     assert.equal(captured[0]?.fileName, "nota-ARP_20261223_01.pdf")
-    assert.equal(captured[0]?.folder, "/arumpuspa/invoices/arumpuspa_demo")
+    assert.equal(captured[0]?.folder, "/arumpuspa-media/invoices/arumpuspa_demo")
     assert.equal(captured[0]?.useUniqueFileName, false)
     assert.deepEqual(captured[0]?.tags, ["arumpuspa", "invoice", "arumpuspa_demo"])
   })

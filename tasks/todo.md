@@ -221,7 +221,7 @@
   - **Dependencies:** P0-D4-2 (uses typed invoice input).
   - **Files:** `server/services/pdfInvoice.ts`, `tests/services/pdfInvoice.test.ts`
   - **Scope:** Small (2 files) · **Skills:** `api-and-interface-design`, `antislop-copywriting`
-- [x] **P2-D4-2:** Build `server/services/imagekit.ts` (`@imagekit/nodejs` `toFile` upload) with isolated error handling. (`Owner: Ridho` · `2026-12-23` · `imagekit.ts` & `tests/services/imagekit.test.ts` 5/5 pass; upload/delete live OK, CDN `404 ENOENT` dipantau di `P0-D4-1`; bagian Resend `mailer.ts` dialihkan ke Oscar/`P2-D3-3`.)
+- [x] **P2-D4-2:** Build `server/services/imagekit.ts` (`@imagekit/nodejs` `toFile` upload) with isolated error handling. (`Owner: Ridho` · `2026-12-23`, updated `2026-12-24` · `imagekit.ts` & `tests/services/imagekit.test.ts` 5/5 pass; root-cause tabrakan URL endpoint `/arumpuspa` teratasi via folder `/arumpuspa-media/`, 22/22 foto katalog terunggah & terverifikasi `200 OK` dari CDN, `public/catalog/` dihapus; bagian Resend `mailer.ts` dialihkan ke Oscar/`P2-D3-3`.)
   - **Acceptance criteria:** Upload failures return structured `{ ok: false, status: 'MISSING_CONFIG' | 'FAILED' }` instead of crashing; zero secret logging.
   - **Verification:** `tests/services/imagekit.test.ts` tests success & failure paths.
   - **Dependencies:** None.
@@ -324,7 +324,7 @@
 - **DoD P4 — D3:** Guard & recalculation pure domain lulus unit test 100%, siap dipakai `orderCommit` & route `orders`.
 
 ### D4
-- [x] **P4-D4-1:** Implement `server/routes/orders.ts` (`GET /orders`, `GET /orders/:id`, `POST /orders/:id/reject`, plus `POST /orders/:id/approve` guard stub returning `409` on lock). (`Owner: Ridho` · `2026-12-23` · Memakai `validateApprovalGate` milik Oscar; `tests/routes/ordersLock.test.ts` 6/6 pass, total 38/38 pass, `tsc` exit 0. Wiring DB/commit & mount `app.ts` menunggu `auth.ts` & `orderCommit.ts` Oscar.)
+- [x] **P4-D4-1:** Implement `server/routes/orders.ts` (`GET /orders`, `GET /orders/:id`, `POST /orders/:id/reject`, plus `POST /orders/:id/approve` guard stub returning `409` on lock). (`Owner: Ridho` · `2026-12-24` · Terhubung Turso via `tursoOrdersStore.ts` & ter-mount di `server/app.ts`; `46/46` tests pass, `tsc` & `build` exit 0.)
   - **Acceptance criteria:** Cross-tenant IDs return `404`; forced approve with unpriced non-catalog returns `409`; reject causes zero stock/slot/ledger change.
   - **Verification:** `tests/routes/ordersLock.test.ts` passes.
   - **Dependencies:** P4-D3-1 (can mock until merged).
@@ -381,13 +381,13 @@
 - **DoD P5 — D3:** Transaksi atomik order & restock + `/ledger/summary` teruji rollback & anti race condition.
 
 ### D4
-- [x] **P5-D4-1:** Complete `POST /orders/:id/approve` (commit → optional restock draft + Stage 3 summary → PDF → ImageKit w/ fallback → Resend isolated), `GET /orders/:id/invoice.pdf`, `POST /orders/:id/resend-email`. (`Owner: Ridho` · `2026-12-23` · `postApproval.ts` + `orderInvoiceHandlers.ts` selesai memakai `mailer.ts` Oscar; `tests/integration/postApproval.test.ts` 2/2 pass, total 43/43 pass, `tsc` exit 0. Plug `orderCommit.ts` nyata menunggu Oscar.)
+- [x] **P5-D4-1:** Complete `POST /orders/:id/approve` (commit → optional restock draft + Stage 3 summary → PDF → ImageKit w/ fallback → Resend isolated), `GET /orders/:id/invoice.pdf`, `POST /orders/:id/resend-email`. (`Owner: Ridho` · `2026-12-24` · Terhubung ke `commitOrderApproval` Oscar + `runPostApprovalFulfillment` + insert `restock_drafts` & ter-mount di `server/app.ts`; `46/46` tests pass.)
   - **Acceptance criteria:** ImageKit fail falls back to local PDF stream; Resend fail keeps `CONFIRMED` + sets `email_status = 'FAILED'`.
   - **Verification:** `tests/integration/postApproval.test.ts` covers `TS-09`, `TS-10`, `TS-11` failure/success paths.
   - **Dependencies:** P2-D4-2, P5-D3-1.
   - **Files:** `server/routes/orders.ts`, `tests/integration/postApproval.test.ts`
   - **Scope:** Small (2 files) · **Skills:** `api-and-interface-design`, `debugging-and-error-recovery`, `code-review-and-quality`
-- [x] **P5-D4-2:** Implement `server/routes/restock.ts` (`GET /restock-drafts`, `POST /:id/approve`, `POST /:id/reject`). (`Owner: Ridho` · `2026-12-23` · Support `{ items }` & `{ adjustedItems }`, reject toleran body kosong; `tests/routes/restock.test.ts` 3/3 pass, total 43/43 pass, `tsc` exit 0. Plug `restockCommit.ts` nyata menunggu Oscar.)
+- [x] **P5-D4-2:** Implement `server/routes/restock.ts` (`GET /restock-drafts`, `POST /:id/approve`, `POST /:id/reject`). (`Owner: Ridho` · `2026-12-24` · Terhubung ke `commitRestockApproval` Oscar via `tursoRestockStore.ts` & ter-mount di `server/app.ts`; `46/46` tests pass.)
   - **Acceptance criteria:** Approving calls `restockCommit`; rejecting leaves stock/ledger unchanged; cross-tenant returns `404`.
   - **Verification:** Integration test confirms `RESTOCK_EXPENSE` & stock increase.
   - **Dependencies:** P5-D3-1.
