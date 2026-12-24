@@ -115,11 +115,22 @@ export function LedgerPage() {
   }
 
   const handleOpenPaymentLink = (order: OrderDTO) => {
+    if (order.paymentUrl) {
+      try {
+        const parsed = new URL(order.paymentUrl, window.location.origin)
+        navigate(`${parsed.pathname}${parsed.search}`)
+        return
+      } catch {
+        // Fallback to relative helper below
+      }
+    }
     navigate(buildSimulatedPaymentPath(order.orderCode))
   }
 
   const handleCopyPaymentLink = async (order: OrderDTO) => {
-    const url = `${window.location.origin}${buildSimulatedPaymentPath(order.orderCode)}`
+    const url =
+      order.paymentUrl ||
+      `${window.location.origin}${buildSimulatedPaymentPath(order.orderCode)}`
     try {
       await navigator.clipboard.writeText(url)
       toaster.create({

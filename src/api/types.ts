@@ -145,6 +145,7 @@ export interface OrderDTO {
   paymentStatus: PaymentStatus
   status: OrderStatus
   invoicePdfUrl: string | null
+  paymentUrl?: string | null
   emailStatus: EmailStatus
   rejectionReason: string | null
   createdAt: string
@@ -240,6 +241,7 @@ export interface ApproveOrderRequest {
 export interface ApproveOrderResponse {
   order: OrderDTO
   invoicePdfUrl: string | null
+  paymentUrl?: string | null
   emailStatus: EmailStatus
   restockDraft?: RestockDraftDTO | null
 }

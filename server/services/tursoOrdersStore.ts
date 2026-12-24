@@ -25,9 +25,23 @@ import {
   commitOrderApproval,
 } from "./orderCommit"
 import type { InvoicePdfInput } from "./pdfInvoice"
+import { tryBuildPaymentSimulationUrl } from "./paymentToken"
 import { runPostApprovalFulfillment } from "./postApproval"
 
+const PAYABLE_ORDER_STATUSES = new Set<string>([
+  "CONFIRMED",
+  "IN_PRODUCTION",
+  "COMPLETED",
+])
+
 function toOrderRecord(row: typeof orders.$inferSelect): OrderRecord {
+  const paymentUrl = PAYABLE_ORDER_STATUSES.has(row.status)
+    ? tryBuildPaymentSimulationUrl({
+        orderCode: row.orderCode,
+        orderId: row.id,
+        storeId: row.storeId,
+      })
+    : null
   return {
     id: row.id,
     storeId: row.storeId,
@@ -49,6 +63,7 @@ function toOrderRecord(row: typeof orders.$inferSelect): OrderRecord {
     paymentStatus: row.paymentStatus,
     status: row.status as OrderStatus,
     invoicePdfUrl: row.invoicePdfUrl,
+    paymentUrl,
     emailStatus: row.emailStatus as EmailStatus,
     rejectionReason: row.rejectionReason,
     createdAt: row.createdAt,
@@ -160,6 +175,11 @@ async function loadInvoiceContext(
       serviceFee: orderRow.serviceFee,
       totalPrice: orderRow.totalPrice,
       paymentStatus: orderRow.paymentStatus as InvoicePdfInput["paymentStatus"],
+      paymentSimulationUrl: tryBuildPaymentSimulationUrl({
+        orderCode: orderRow.orderCode,
+        orderId: orderRow.id,
+        storeId: orderRow.storeId,
+      }),
     },
   }
 }

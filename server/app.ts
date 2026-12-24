@@ -11,6 +11,7 @@ import { ledgerRouter } from "./routes/ledger"
 import { materialsRouter } from "./routes/materials"
 import { createOrdersRouter } from "./routes/orders"
 import { publicOrdersRouter } from "./routes/publicOrders"
+import { createPublicPaymentRouter } from "./routes/publicPayment"
 import { createRestockRouter } from "./routes/restock"
 import { createUploadsRouter } from "./routes/uploads"
 import { createWebhooksRouter } from "./routes/webhooks"
@@ -72,6 +73,7 @@ app.route("/demo", demoRouter)
 app.route("/materials", materialsRouter)
 app.route("/catalog", catalogRouter)
 app.route("/public", publicOrdersRouter)
+app.route("/public", createPublicPaymentRouter())
 app.route("/ledger", ledgerRouter)
 app.route(
   "/orders",
