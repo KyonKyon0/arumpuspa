@@ -7,6 +7,10 @@ export function useIncomingOrders() {
     queryKey: ["orders", "all"],
     queryFn: () => apiClient.get<{ orders: OrderDTO[] }>("/orders"),
     staleTime: 10_000,
+    refetchInterval: (query) => {
+      const list = query.state.data?.orders ?? []
+      return list.some((o) => o.status === "ANALYZING") ? 3_000 : false
+    },
   })
 }
 

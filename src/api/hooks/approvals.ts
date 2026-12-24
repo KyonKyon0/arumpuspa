@@ -13,6 +13,10 @@ export function useApprovalOrders() {
     queryKey: ["orders", "all"],
     queryFn: () => apiClient.get<{ orders: OrderDTO[] }>("/orders"),
     staleTime: 10_000,
+    refetchInterval: (query) => {
+      const list = query.state.data?.orders ?? []
+      return list.some((o) => o.status === "ANALYZING") ? 3_000 : false
+    },
   })
 }
 
@@ -22,6 +26,8 @@ export function useOrderDetail(orderId: string | null) {
     queryFn: () => apiClient.get<OrderDetailResponse>(`/orders/${orderId}`),
     enabled: Boolean(orderId),
     staleTime: 10_000,
+    refetchInterval: (query) =>
+      query.state.data?.order.status === "ANALYZING" ? 3_000 : false,
   })
 }
 

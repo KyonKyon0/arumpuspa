@@ -6,6 +6,11 @@ import { runOrchestrator } from "./orchestrator"
 import { runTriage } from "./triage"
 
 export interface RunAgentIntakeInput {
+  existingCheckpoint?: {
+    orderId: string
+    orderCode: string
+    agentRunId: string
+  }
   storeId: string
   source: OrderSource
   customerName?: string
@@ -97,6 +102,7 @@ export async function runAgentIntakePipeline(
 
   // Persist HITL checkpoint ONLY (never deducts stock, slots, or ledger)
   const checkpoint = await deps.saveOrderCheckpoint({
+    ...(input.existingCheckpoint ? { existingCheckpoint: input.existingCheckpoint } : {}),
     storeId: input.storeId,
     orderMode: orch.state.orderMode,
     source: input.source,

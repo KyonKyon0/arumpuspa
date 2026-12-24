@@ -310,7 +310,7 @@ export interface PublicOrderRequest {
 
 export interface PublicOrderResponse {
   orderCode: string
-  status: "PENDING_APPROVAL"
+  status: "PENDING_APPROVAL" | "ANALYZING"
   agentRunId: string
 }
 

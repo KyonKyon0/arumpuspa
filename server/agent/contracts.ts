@@ -131,6 +131,12 @@ export interface DomainEvaluationResult {
 }
 
 export interface ApprovalCheckpointInput {
+  /** Optional pre-created ANALYZING order to update in place (async public checkout). */
+  existingCheckpoint?: {
+    orderId: string
+    orderCode: string
+    agentRunId: string
+  }
   storeId: string
   orderMode: OrderMode
   source: "PUBLIC_LINK" | "WEB_PASTE" | "SIMULATOR" | "WEBHOOK_N8N"

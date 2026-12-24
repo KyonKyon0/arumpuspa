@@ -270,40 +270,79 @@ export function createTursoAgentDeps(): AgentToolDeps {
 
     async saveOrderCheckpoint(input: ApprovalCheckpointInput): Promise<ApprovalCheckpointResult> {
       const db = getDb()
-      const orderId = `ord_${crypto.randomBytes(6).toString("hex")}`
-      const agentRunId = `run_${crypto.randomBytes(6).toString("hex")}`
+      const existing = input.existingCheckpoint
+      const orderId = existing?.orderId ?? `ord_${crypto.randomBytes(6).toString("hex")}`
+      const agentRunId = existing?.agentRunId ?? `run_${crypto.randomBytes(6).toString("hex")}`
       const dateStamp = new Date().toISOString().slice(0, 10).replace(/-/g, "")
-      const orderCode = `${ORDER_CODE_PREFIX}-${dateStamp}-${crypto.randomBytes(2).toString("hex").toUpperCase()}`
+      const orderCode =
+        existing?.orderCode ??
+        `${ORDER_CODE_PREFIX}-${dateStamp}-${crypto.randomBytes(2).toString("hex").toUpperCase()}`
       const now = new Date().toISOString()
 
       const catalog = await this.getCatalog(input.storeId)
       const catalogMap = new Map(catalog.map((c) => [c.id, c]))
+      const stepsLogJson = input.stepsLog.map((s) => ({
+        stage: s.stage,
+        model: s.model,
+        tool_name: s.toolName,
+        input: s.input,
+        output: s.output,
+        duration_ms: s.durationMs,
+        status: s.status,
+      }))
+      const warningsJson = input.warnings.map((w) => ({
+        code: w.code,
+        severity: w.severity,
+        message: w.message,
+      }))
 
       await db.transaction(async (tx) => {
-        await tx.insert(orders).values({
-          id: orderId,
-          storeId: input.storeId,
-          orderCode,
-          source: input.source,
-          customerName: input.customerName,
-          customerEmail: input.customerEmail?.trim() || null,
-          customerContact: input.customerContact?.trim() || null,
-          orderMode: input.orderMode,
-          rawChatText: input.rawChatText,
-          wrappingColor: input.wrappingColor ?? null,
-          cardText: input.cardText ?? null,
-          pickupDatetime: input.pickupDatetime,
-          serviceFee: input.evaluation.serviceFee,
-          overheadFee: input.evaluation.overheadFee,
-          totalPrice: input.evaluation.totalPrice,
-          estimatedHpp: input.evaluation.estimatedHpp,
-          estimatedProfit: input.evaluation.estimatedProfit,
-          paymentStatus: "UNPAID",
-          status: "PENDING_APPROVAL",
-          emailStatus: "PENDING",
-          createdAt: now,
-          updatedAt: now,
-        })
+        if (existing) {
+          await tx
+            .update(orders)
+            .set({
+              orderMode: input.orderMode,
+              rawChatText: input.rawChatText,
+              wrappingColor: input.wrappingColor ?? null,
+              cardText: input.cardText ?? null,
+              pickupDatetime: input.pickupDatetime,
+              serviceFee: input.evaluation.serviceFee,
+              overheadFee: input.evaluation.overheadFee,
+              totalPrice: input.evaluation.totalPrice,
+              estimatedHpp: input.evaluation.estimatedHpp,
+              estimatedProfit: input.evaluation.estimatedProfit,
+              status: "PENDING_APPROVAL",
+              updatedAt: now,
+            })
+            .where(and(eq(orders.id, orderId), eq(orders.storeId, input.storeId)))
+
+          await tx.delete(orderItems).where(eq(orderItems.orderId, orderId))
+        } else {
+          await tx.insert(orders).values({
+            id: orderId,
+            storeId: input.storeId,
+            orderCode,
+            source: input.source,
+            customerName: input.customerName,
+            customerEmail: input.customerEmail?.trim() || null,
+            customerContact: input.customerContact?.trim() || null,
+            orderMode: input.orderMode,
+            rawChatText: input.rawChatText,
+            wrappingColor: input.wrappingColor ?? null,
+            cardText: input.cardText ?? null,
+            pickupDatetime: input.pickupDatetime,
+            serviceFee: input.evaluation.serviceFee,
+            overheadFee: input.evaluation.overheadFee,
+            totalPrice: input.evaluation.totalPrice,
+            estimatedHpp: input.evaluation.estimatedHpp,
+            estimatedProfit: input.evaluation.estimatedProfit,
+            paymentStatus: "UNPAID",
+            status: "PENDING_APPROVAL",
+            emailStatus: "PENDING",
+            createdAt: now,
+            updatedAt: now,
+          })
+        }
 
         if (input.items.length > 0) {
           await tx.insert(orderItems).values(
@@ -324,30 +363,32 @@ export function createTursoAgentDeps(): AgentToolDeps {
           )
         }
 
-        await tx.insert(agentRuns).values({
-          id: agentRunId,
-          storeId: input.storeId,
-          orderId,
-          status: "PENDING_APPROVAL",
-          intentJson: input.intent as unknown as Record<string, unknown>,
-          stepsLogJson: input.stepsLog.map((s) => ({
-            stage: s.stage,
-            model: s.model,
-            tool_name: s.toolName,
-            input: s.input,
-            output: s.output,
-            duration_ms: s.durationMs,
-            status: s.status,
-          })),
-          proposedCompositionJson: input.evaluation as unknown as Record<string, unknown>,
-          proposedReply: input.proposedReply,
-          warningsJson: input.warnings.map((w) => ({
-            code: w.code,
-            severity: w.severity,
-            message: w.message,
-          })),
-          createdAt: now,
-        })
+        if (existing) {
+          await tx
+            .update(agentRuns)
+            .set({
+              status: "PENDING_APPROVAL",
+              intentJson: input.intent as unknown as Record<string, unknown>,
+              stepsLogJson,
+              proposedCompositionJson: input.evaluation as unknown as Record<string, unknown>,
+              proposedReply: input.proposedReply,
+              warningsJson,
+            })
+            .where(and(eq(agentRuns.id, agentRunId), eq(agentRuns.storeId, input.storeId)))
+        } else {
+          await tx.insert(agentRuns).values({
+            id: agentRunId,
+            storeId: input.storeId,
+            orderId,
+            status: "PENDING_APPROVAL",
+            intentJson: input.intent as unknown as Record<string, unknown>,
+            stepsLogJson,
+            proposedCompositionJson: input.evaluation as unknown as Record<string, unknown>,
+            proposedReply: input.proposedReply,
+            warningsJson,
+            createdAt: now,
+          })
+        }
       })
 
       return {
