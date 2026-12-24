@@ -203,26 +203,45 @@ export function LedgerPage() {
                   type="button"
                   role="tab"
                   aria-selected={active}
+                  position="relative"
                   size="sm"
                   minH="38px"
                   px={3.5}
                   flexShrink={0}
                   rounded="10px"
                   variant="plain"
-                  bg={active ? "bg.surface" : "transparent"}
+                  bg="transparent"
                   color={active ? "fg.default" : "fg.muted"}
-                  boxShadow={active ? "soft" : "none"}
                   fontSize="12px"
                   fontWeight={active ? "700" : "600"}
                   whiteSpace="nowrap"
                   onClick={() => setPaymentFilter(opt.id)}
+                  css={{
+                    transition:
+                      "color 150ms cubic-bezier(0.23, 1, 0.32, 1), transform 140ms cubic-bezier(0.23, 1, 0.32, 1)",
+                    "&:active": { transform: "scale(0.95)" },
+                  }}
                   _focusVisible={{
                     outline: "2px solid",
                     outlineColor: "brand.focusRing",
                     outlineOffset: "2px",
                   }}
                 >
-                  {opt.label}
+                  {active && (
+                    <MotionBox
+                      layoutId="ledger-payment-filter-pill"
+                      position="absolute"
+                      inset={0}
+                      rounded="10px"
+                      bg="bg.surface"
+                      boxShadow="soft"
+                      transition={{ type: "spring", duration: 0.38, bounce: 0.16 }}
+                      zIndex={0}
+                    />
+                  )}
+                  <Box as="span" position="relative" zIndex={1}>
+                    {opt.label}
+                  </Box>
                 </Button>
               )
             })}
