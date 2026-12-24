@@ -5,6 +5,7 @@ import {
   RejectRestockSchema,
   type RestockStatus,
 } from "../../shared/schemas"
+import { requireStoreId } from "./routeAuth"
 
 export interface RestockItemAdjustment {
   materialId: string
@@ -83,26 +84,10 @@ async function parseOptionalJson(c: Context): Promise<{ ok: true; data: unknown 
  */
 export function createRestockRouter(options: RestockRouterOptions): Hono {
   const router = new Hono()
-
-  async function requireStoreId(c: Context): Promise<string | Response> {
-    const session = await options.verifySellerJwt(c)
-    if (!session?.storeId) {
-      return c.json(
-        {
-          ok: false,
-          error: {
-            code: "UNAUTHORIZED",
-            message: "Diperlukan sesi penjual yang valid.",
-          },
-        },
-        401
-      )
-    }
-    return session.storeId
-  }
+  const authStore = (c: Context) => requireStoreId(c, options.verifySellerJwt)
 
   router.get("/", async (c) => {
-    const storeOrRes = await requireStoreId(c)
+    const storeOrRes = await authStore(c)
     if (storeOrRes instanceof Response) return storeOrRes
 
     const rawStatus = c.req.query("status")
@@ -128,7 +113,7 @@ export function createRestockRouter(options: RestockRouterOptions): Hono {
   })
 
   router.post("/:id/approve", async (c) => {
-    const storeOrRes = await requireStoreId(c)
+    const storeOrRes = await authStore(c)
     if (storeOrRes instanceof Response) return storeOrRes
 
     const parsedBody = await parseOptionalJson(c)
@@ -197,7 +182,7 @@ export function createRestockRouter(options: RestockRouterOptions): Hono {
   })
 
   router.post("/:id/reject", async (c) => {
-    const storeOrRes = await requireStoreId(c)
+    const storeOrRes = await authStore(c)
     if (storeOrRes instanceof Response) return storeOrRes
 
     const parsedBody = await parseOptionalJson(c)

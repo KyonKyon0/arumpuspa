@@ -372,3 +372,14 @@
   - Menghapus folder lokal `public/catalog/` (tetap menyimpan `public/brand/`, `public/videos/`, dan favicon).
 - **Verification:** `22/22` URL CDN ImageKit terverifikasi `HTTP 200 image/jpeg` (plus thumbnail `tr:n-ik_ml_thumbnail` `200`); `22/22` baris Turso `catalog_items` mengarah ke `https://ik.imagekit.io/devilsdudde/arumpuspa-media/catalog/...`; `npx tsc --noEmit` exit `0`; **`50/50` tests pass** (`16` suites); `npm run build` exit `0` (`6.12s`).
 - **Files:** `server/services/imagekit.ts`, `server/routes/uploads.ts`, `server/db/{catalogSeedData,autoSeed}.ts`, `src/api/mocks/catalog.ts`, `tests/services/imagekit.test.ts`, `tests/routes/uploads.test.ts`, `docs/CHANGELOG.md` (removed: `public/catalog/`)
+
+## 2026-12-24 · CHORE-QA-DEDUP (QA Folder Audit & Deduplicate Shared Helpers) · Owner: Ridho
+- **Category:** Changed / Refactored
+- **What & Why:** Melakukan audit QA menyeluruh terhadap struktur folder, file yatim/dead, ukuran modul, dan duplikasi helper di seluruh repo (`src/`, `server/`, `shared/`, `api/`, `tests/`, `public/`):
+  - Mengekstrak `server/loadDotEnv.ts` untuk menghapus 3 salinan duplikat `loadDotEnv` di `server/dev.ts`, `server/db/migrate.ts`, dan `server/db/seed.ts` (sekaligus menghapus import `fs` tak terpakai di `seed.ts`).
+  - Mengekstrak `server/routes/routeAuth.ts` (`requireStoreId`) untuk menghapus duplikasi guard `401 UNAUTHORIZED` di `server/routes/orders.ts`, `server/routes/restock.ts`, dan `server/routes/uploads.ts`.
+  - Menghapus helper lokal `formatRupiah` di `src/pages/PublicOrder/CatalogDetailDialog.tsx` dan memusatkan ke `src/utils/format.ts`.
+  - Mengekspor `round2` dari `src/utils/format.ts` untuk menggantikan salinan duplikat di `src/pages/Inventory/InventoryPage.tsx` dan `src/api/mocks/hanaHandlers.ts`.
+- **Audit Results:** `0` file `>= 500` baris (tertinggi `CatalogHintCards.tsx` & `server/agent/tools.ts`: `445` baris); `0` file sumber tak terpakai; `public/videos/hero-tulips.mp4` (`5.4 MB`) & `hero-poster.jpg` aktif dipakai `HeroVideoBackground.tsx`; aset `public/brand/*`, `SETUP.md`, dan `.agents/` sengaja dipertahankan.
+- **Verification:** `npx tsc --noEmit` exit `0`; **`50/50` tests pass** (`16` suites); `npm run build` exit `0` (`6.26s`).
+- **Files:** `server/loadDotEnv.ts`, `server/routes/{routeAuth,orders,restock,uploads}.ts`, `server/dev.ts`, `server/db/{migrate,seed}.ts`, `src/utils/format.ts`, `src/pages/PublicOrder/CatalogDetailDialog.tsx`, `src/pages/Inventory/InventoryPage.tsx`, `src/api/mocks/hanaHandlers.ts`, `docs/CHANGELOG.md`

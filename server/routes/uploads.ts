@@ -1,8 +1,9 @@
-import { Hono, type Context } from "hono"
+import { Hono } from "hono"
 import {
   createImageKitService,
   type ImageKitService,
 } from "../services/imagekit"
+import { requireStoreId, type SellerJwtVerifier } from "./routeAuth"
 
 const MAX_CATALOG_IMAGE_BYTES = 5 * 1024 * 1024 // 5 MB
 const ALLOWED_MIME_TYPES = new Set([
@@ -19,7 +20,7 @@ const EXT_BY_MIME: Record<string, string> = {
 
 export interface UploadsRouterOptions {
   imageKit?: ImageKitService
-  verifySellerJwt: (c: Context) => Promise<{ storeId: string } | null>
+  verifySellerJwt: SellerJwtVerifier
 }
 
 /**
@@ -32,19 +33,9 @@ export function createUploadsRouter(options: UploadsRouterOptions): Hono {
   const router = new Hono()
 
   router.post("/catalog-image", async (c) => {
-    const session = await options.verifySellerJwt(c)
-    if (!session?.storeId) {
-      return c.json(
-        {
-          ok: false,
-          error: {
-            code: "UNAUTHORIZED",
-            message: "Diperlukan sesi penjual yang valid.",
-          },
-        },
-        401
-      )
-    }
+    const storeOrRes = await requireStoreId(c, options.verifySellerJwt)
+    if (storeOrRes instanceof Response) return storeOrRes
+    const safeStoreId = storeOrRes.replace(/[^a-zA-Z0-9_-]/g, "")
 
     let formData: FormData
     try {
@@ -125,7 +116,6 @@ export function createUploadsRouter(options: UploadsRouterOptions): Hono {
       .replace(/^-|-$/g, "")
       .slice(0, 60)
     const fileName = `${baseName || "catalog-item"}.${ext}`
-    const safeStoreId = session.storeId.replace(/[^a-zA-Z0-9_-]/g, "")
     const buffer = Buffer.from(await fileEntry.arrayBuffer())
 
     const imageKit = options.imageKit ?? createImageKitService()

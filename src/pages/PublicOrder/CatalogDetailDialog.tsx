@@ -15,6 +15,7 @@ import {
 import { Flower2, Minus, Package, Plus, X } from "lucide-react"
 import { useEffect, useState } from "react"
 import type { CatalogItemType, CraftType, PublicStoreResponse } from "../../api/types"
+import { formatRupiah } from "../../utils/format"
 
 export type CatalogSummaryItem = PublicStoreResponse["catalogSummary"][number]
 
@@ -38,10 +39,6 @@ const WRAP_PALETTE = [
   { key: "Sage", dot: "#8EA66B", border: "#4A5A35" },
   { key: "Krem", dot: "#FDE68A", border: "#D97706" },
 ] as const
-
-function formatRupiah(amount: number): string {
-  return `Rp${amount.toLocaleString("id-ID")}`
-}
 
 function resolveDetailSizeLabel(item: CatalogSummaryItem): string | null {
   if (item.stemsPerPack > 1) return `${item.stemsPerPack} tangkai/pack`

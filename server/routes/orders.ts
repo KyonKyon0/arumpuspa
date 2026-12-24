@@ -23,6 +23,7 @@ import {
   handleGetOrderInvoicePdf,
   handleResendOrderEmail,
 } from "./orderInvoiceHandlers"
+import { requireStoreId } from "./routeAuth"
 
 export interface OrderRecord {
   id: string
@@ -123,26 +124,10 @@ const VALID_ORDER_STATUS_SET = new Set<string>(ORDER_STATUSES)
  */
 export function createOrdersRouter(options: OrdersRouterOptions): Hono {
   const router = new Hono()
-
-  async function requireStoreId(c: Context): Promise<string | Response> {
-    const session = await options.verifySellerJwt(c)
-    if (!session?.storeId) {
-      return c.json(
-        {
-          ok: false,
-          error: {
-            code: "UNAUTHORIZED",
-            message: "Diperlukan sesi penjual yang valid.",
-          },
-        },
-        401
-      )
-    }
-    return session.storeId
-  }
+  const authStore = (c: Context) => requireStoreId(c, options.verifySellerJwt)
 
   router.get("/", async (c) => {
-    const storeOrRes = await requireStoreId(c)
+    const storeOrRes = await authStore(c)
     if (storeOrRes instanceof Response) return storeOrRes
 
     const rawStatus = c.req.query("status")
@@ -187,7 +172,7 @@ export function createOrdersRouter(options: OrdersRouterOptions): Hono {
   })
 
   router.get("/:id", async (c) => {
-    const storeOrRes = await requireStoreId(c)
+    const storeOrRes = await authStore(c)
     if (storeOrRes instanceof Response) return storeOrRes
 
     const detail = await options.store.getOrderDetail(storeOrRes, c.req.param("id"))
@@ -231,7 +216,7 @@ export function createOrdersRouter(options: OrdersRouterOptions): Hono {
       return undefined
     }),
     async (c) => {
-      const storeOrRes = await requireStoreId(c)
+      const storeOrRes = await authStore(c)
       if (storeOrRes instanceof Response) return storeOrRes
 
       const orderId = c.req.param("id")
@@ -303,7 +288,7 @@ export function createOrdersRouter(options: OrdersRouterOptions): Hono {
       return undefined
     }),
     async (c) => {
-      const storeOrRes = await requireStoreId(c)
+      const storeOrRes = await authStore(c)
       if (storeOrRes instanceof Response) return storeOrRes
 
       const orderId = c.req.param("id")
@@ -392,13 +377,13 @@ export function createOrdersRouter(options: OrdersRouterOptions): Hono {
   )
 
   router.get("/:id/invoice.pdf", async (c) => {
-    const storeOrRes = await requireStoreId(c)
+    const storeOrRes = await authStore(c)
     if (storeOrRes instanceof Response) return storeOrRes
     return handleGetOrderInvoicePdf(c, storeOrRes, c.req.param("id"), options.store)
   })
 
   router.post("/:id/resend-email", async (c) => {
-    const storeOrRes = await requireStoreId(c)
+    const storeOrRes = await authStore(c)
     if (storeOrRes instanceof Response) return storeOrRes
     return handleResendOrderEmail(c, storeOrRes, c.req.param("id"), options.store, options.resendClient)
   })

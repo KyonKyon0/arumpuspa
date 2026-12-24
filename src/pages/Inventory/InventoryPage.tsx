@@ -29,12 +29,9 @@ import type {
 import { ErrorBannerSoft } from "../../components/ui/ErrorBannerSoft"
 import { PageHeader } from "../../components/ui/PageHeader"
 import { toaster } from "../../components/ui/Toaster"
+import { round2 } from "../../utils/format"
 
 const MotionBox = motion.create(Box)
-
-function round2(value: number): number {
-  return Math.round(value * 100) / 100
-}
 
 export function InventoryPage() {
   const [activeTab, setActiveTab] = useState<InventoryTabId>("materials")

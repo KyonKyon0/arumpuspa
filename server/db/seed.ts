@@ -2,7 +2,7 @@ import bcrypt from "bcryptjs"
 import { eq } from "drizzle-orm"
 import { fileURLToPath } from "node:url"
 import path from "node:path"
-import fs from "node:fs"
+import { loadDotEnv } from "../loadDotEnv"
 import { seedStoreDefaults } from "./autoSeed"
 import { getDb, type AppDb } from "./client"
 import {
@@ -91,27 +91,11 @@ export async function resetDemoStore(db: AppDb, storeId: string): Promise<string
   return new Date().toISOString()
 }
 
-function loadLocalEnv(): void {
-  const envPath = path.join(process.cwd(), ".env")
-  if (!fs.existsSync(envPath)) return
-  for (const line of fs.readFileSync(envPath, "utf8").split(/\r?\n/)) {
-    if (!line || line.trim().startsWith("#")) continue
-    const idx = line.indexOf("=")
-    if (idx === -1) continue
-    const key = line.slice(0, idx).trim()
-    let val = line.slice(idx + 1).trim()
-    if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
-      val = val.slice(1, -1)
-    }
-    if (!process.env[key]) process.env[key] = val
-  }
-}
-
 const isDirectRun =
   process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 
 if (isDirectRun) {
-  loadLocalEnv()
+  loadDotEnv()
   ensureDemoStore(getDb())
     .then(() => {
       console.log("[seed] Demo store ready:", DEMO_STORE_SLUG)

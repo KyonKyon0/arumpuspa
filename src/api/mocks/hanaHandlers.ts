@@ -17,6 +17,7 @@ import {
   MOCK_RESTOCK_DRAFTS,
   MOCK_STORE,
 } from "./data"
+import { round2 } from "../../utils/format"
 
 export class HanaMockError extends Error {
   readonly code: string
@@ -27,10 +28,6 @@ export class HanaMockError extends Error {
     this.code = code
     this.status = status
   }
-}
-
-function round2(value: number): number {
-  return Math.round(value * 100) / 100
 }
 
 /**

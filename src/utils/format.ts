@@ -99,6 +99,13 @@ const ORDER_MODE_LABELS: Record<string, string> = {
 }
 
 /**
+ * Round a fractional numeric quantity to 2 decimals to prevent float drift.
+ */
+export function round2(value: number): number {
+  return Math.round(value * 100) / 100
+}
+
+/**
  * Format order mode enum values into readable Indonesian labels without underscores.
  */
 export function formatOrderMode(mode: string): string {
