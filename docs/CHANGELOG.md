@@ -392,3 +392,9 @@
   - **Link Terpadu PDF/Email/Ledger:** `server/services/tursoOrdersStore.ts` mengisi `paymentUrl` di `OrderDTO` (order `CONFIRMED`+) dan `paymentSimulationUrl` di `loadInvoiceContext()` (otomatis tersemat sebagai QR code di Nota PDF dan link di email Resend). `src/pages/Ledger/LedgerPage.tsx` kini memakai `order.paymentUrl` asli dari server saat menekan **Link Bayar** / **Salin Link Bayar**.
 - **Verification:** `npx tsc --noEmit` exit `0`; **`53/53` tests pass** (`17` suites, termasuk `tests/routes/publicPayment.test.ts` `3/3`); `npm run build` exit `0` (`5.30s`).
 - **Files:** `server/routes/{publicOrders,publicPayment}.ts`, `server/services/{paymentToken,tursoOrdersStore}.ts`, `server/app.ts`, `src/api/types.ts`, `src/pages/Ledger/LedgerPage.tsx`, `tests/routes/publicPayment.test.ts`, `docs/CHANGELOG.md`
+
+## 2026-12-24 · Backend Optimization Pass (Task 1, 2a, 3) · Owner: Oscar
+- **Category:** Changed
+- **What & Why:** Replaced sequential `UPDATE` loops inside `BEGIN IMMEDIATE` write transactions in `orderCommit.ts` and `restockCommit.ts` with single SQL `CASE id WHEN ? THEN ? END` batch `UPDATE` statements (`O(m)` write RTT → `1 RTT`, preserving `round2`, `rowsAffected` guards, and zero external I/O in tx). Parallelized read-only tool calls in `orchestrator.ts` via `Promise.all` while keeping stateful tools sequential and preserving `tool_call_id` order. Kept `postApproval.ts` sequential because `mailer.ts` embeds the `invoicePdfUrl` returned by ImageKit.
+- **Verification:** `npx tsc --noEmit` exit `0`; `npx tsx --test tests/domain/*.test.ts tests/services/*.test.ts tests/agent/*.test.ts tests/routes/*.test.ts tests/integration/*.test.ts` passed **`53/53`** (`0 fail`); `EXPLAIN QUERY PLAN` confirmed `SEARCH ... USING INDEX` across all 5 multi-tenant queries (`0` full table scans).
+- **Files:** `server/services/{orderCommit,restockCommit}.ts`, `server/agent/orchestrator.ts`, `docs/CHANGELOG.md`.

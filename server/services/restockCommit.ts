@@ -115,12 +115,30 @@ export async function commitRestockApproval(
         stockMap.set(String(row.id), Number(row.stock_qty))
       }
 
+      const stockUpdates: Array<{ id: string; nextQty: number }> = []
       for (const item of finalItems) {
         const current = stockMap.get(item.material_id)
         if (current === undefined) continue
+        stockUpdates.push({
+          id: item.material_id,
+          nextQty: round2(current + item.qty_to_buy),
+        })
+      }
+
+      if (stockUpdates.length > 0) {
+        const qtyCase = stockUpdates.map(() => "WHEN ? THEN ?").join(" ")
+        const idPlaceholders = stockUpdates.map(() => "?").join(", ")
         await tx.execute({
-          sql: `UPDATE materials SET stock_qty = ?, updated_at = ? WHERE id = ? AND store_id = ?`,
-          args: [round2(current + item.qty_to_buy), now, item.material_id, params.storeId],
+          sql: `UPDATE materials
+                SET stock_qty = CASE id ${qtyCase} ELSE stock_qty END,
+                    updated_at = ?
+                WHERE store_id = ? AND id IN (${idPlaceholders})`,
+          args: [
+            ...stockUpdates.flatMap((u) => [u.id, u.nextQty]),
+            now,
+            params.storeId,
+            ...stockUpdates.map((u) => u.id),
+          ],
         })
       }
     }

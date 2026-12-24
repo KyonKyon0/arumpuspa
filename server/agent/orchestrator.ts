@@ -13,6 +13,11 @@ import {
 } from "./tools"
 
 const MAX_TOOL_ITERATIONS = 4
+const READ_ONLY_TOOLS = new Set([
+  "check_catalog_and_rules",
+  "find_material_substitution",
+  "check_craft_time_and_slots",
+])
 
 const ORCHESTRATOR_SYSTEM_PROMPT = `Kamu adalah Stage 2 Orchestrator untuk asisten operasional toko buket bunga Arumpuspa.
 Tugasmu: validasi pesanan dengan tool deterministik secara efisien, lalu berhenti di checkpoint PENDING_APPROVAL.
@@ -137,14 +142,51 @@ export async function runOrchestrator(
       tool_calls: toolCalls,
     })
 
-    for (const call of toolCalls) {
-      const exec = await executeAgentTool({
+    // Run read-only tools in parallel while keeping stateful tools sequential,
+    // preserving exact `tool_call_id` ordering in `messages` and `stepsLog`.
+    const execResults: Array<Awaited<ReturnType<typeof executeAgentTool>>> = new Array(
+      toolCalls.length
+    )
+    const readOnlyTasks: Array<Promise<void>> = []
+    const statefulIndices: number[] = []
+
+    for (let i = 0; i < toolCalls.length; i += 1) {
+      const call = toolCalls[i]!
+      if (READ_ONLY_TOOLS.has(call.function.name)) {
+        readOnlyTasks.push(
+          executeAgentTool({
+            name: call.function.name,
+            rawArgs: call.function.arguments ?? "{}",
+            storeId,
+            deps,
+            state,
+          }).then((res) => {
+            execResults[i] = res
+          })
+        )
+      } else {
+        statefulIndices.push(i)
+      }
+    }
+
+    if (readOnlyTasks.length > 0) {
+      await Promise.all(readOnlyTasks)
+    }
+
+    for (const i of statefulIndices) {
+      const call = toolCalls[i]!
+      execResults[i] = await executeAgentTool({
         name: call.function.name,
         rawArgs: call.function.arguments ?? "{}",
         storeId,
         deps,
         state,
       })
+    }
+
+    for (let i = 0; i < toolCalls.length; i += 1) {
+      const call = toolCalls[i]!
+      const exec = execResults[i]!
       stepsLog.push(exec.stepLog)
       messages.push({
         role: "tool",

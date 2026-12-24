@@ -236,24 +236,32 @@ export async function commitOrderApproval(
       )
     }
 
-    // Persist unlocked non-catalog pricing overrides.
-    for (const override of params.input.nonCatalogPricing ?? []) {
+    // Persist unlocked non-catalog pricing overrides in a single batch UPDATE (1 RTT).
+    const overrides = params.input.nonCatalogPricing ?? []
+    if (overrides.length > 0) {
+      const priceCase = overrides.map(() => "WHEN ? THEN ?").join(" ")
+      const costCase = overrides.map(() => "WHEN ? THEN ?").join(" ")
+      const minCase = overrides.map(() => "WHEN ? THEN ?").join(" ")
+      const idPlaceholders = overrides.map(() => "?").join(", ")
       await tx.execute({
         sql: `UPDATE order_items
-              SET unit_price = ?, unit_cost_override = ?, craft_minutes_override = ?
-              WHERE id = ? AND order_id = ?`,
+              SET unit_price = CASE id ${priceCase} ELSE unit_price END,
+                  unit_cost_override = CASE id ${costCase} ELSE unit_cost_override END,
+                  craft_minutes_override = CASE id ${minCase} ELSE craft_minutes_override END
+              WHERE order_id = ? AND id IN (${idPlaceholders})`,
         args: [
-          override.unitPrice,
-          override.unitCostOverride,
-          override.craftMinutesOverride,
-          override.orderItemId,
+          ...overrides.flatMap((o) => [o.orderItemId, o.unitPrice]),
+          ...overrides.flatMap((o) => [o.orderItemId, o.unitCostOverride]),
+          ...overrides.flatMap((o) => [o.orderItemId, o.craftMinutesOverride]),
           params.orderId,
+          ...overrides.map((o) => o.orderItemId),
         ],
       })
     }
 
-    // Guarded atomic stock deductions using round2-normalized values.
+    // Validate all stock changes first, then execute one atomic CASE batch UPDATE (1 RTT).
     const lowStockItems: LowStockAlert[] = []
+    const stockUpdates: Array<{ id: string; nextQty: number }> = []
     for (const [materialId, neededQty] of bomNeeds.entries()) {
       const mat = materialMap.get(materialId)
       if (!mat) {
@@ -269,18 +277,7 @@ export async function commitOrderApproval(
           `Stok ${mat.name} tidak mencukupi (tersedia ${mat.stockQty} ${mat.unit}, butuh ${neededQty} ${mat.unit}).`
         )
       }
-      const stockUpdate = await tx.execute({
-        sql: `UPDATE materials
-              SET stock_qty = ?, updated_at = ?
-              WHERE id = ? AND store_id = ? AND stock_qty >= ?`,
-        args: [nextQty, now, materialId, params.storeId, neededQty],
-      })
-      if (stockUpdate.rowsAffected !== 1) {
-        throw new CommitConflictError(
-          "INSUFFICIENT_STOCK",
-          `Stok ${mat.name} berubah atau tidak mencukupi.`
-        )
-      }
+      stockUpdates.push({ id: materialId, nextQty })
       if (nextQty <= mat.minStock) {
         lowStockItems.push({
           materialId: mat.id,
@@ -290,6 +287,29 @@ export async function commitOrderApproval(
           minStock: mat.minStock,
           unitCost: mat.unitCost,
         })
+      }
+    }
+
+    if (stockUpdates.length > 0) {
+      const qtyCase = stockUpdates.map(() => "WHEN ? THEN ?").join(" ")
+      const idPlaceholders = stockUpdates.map(() => "?").join(", ")
+      const stockUpdate = await tx.execute({
+        sql: `UPDATE materials
+              SET stock_qty = CASE id ${qtyCase} ELSE stock_qty END,
+                  updated_at = ?
+              WHERE store_id = ? AND id IN (${idPlaceholders})`,
+        args: [
+          ...stockUpdates.flatMap((u) => [u.id, u.nextQty]),
+          now,
+          params.storeId,
+          ...stockUpdates.map((u) => u.id),
+        ],
+      })
+      if (stockUpdate.rowsAffected !== stockUpdates.length) {
+        throw new CommitConflictError(
+          "INSUFFICIENT_STOCK",
+          "Stok bahan baku berubah atau tidak mencukupi."
+        )
       }
     }
 
