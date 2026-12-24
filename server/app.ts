@@ -1,9 +1,17 @@
+import { eq } from "drizzle-orm"
 import { Hono } from "hono"
 import { cors } from "hono/cors"
 import { HTTPException } from "hono/http-exception"
-import { checkDbHealth } from "./db/client"
+import { checkDbHealth, getDb } from "./db/client"
+import { stores } from "./db/schema"
+import { tryVerifySellerJwt } from "./middleware/auth"
+import { authRouter, demoRouter } from "./routes/auth"
+import { catalogRouter } from "./routes/catalog"
+import { ledgerRouter } from "./routes/ledger"
+import { materialsRouter } from "./routes/materials"
+import { publicOrdersRouter } from "./routes/publicOrders"
 import { createWebhooksRouter } from "./routes/webhooks"
-import { createMockDeps } from "./stubs/mockDeps"
+import { createTursoAgentDeps } from "./services/agentDeps"
 
 export const app = new Hono().basePath("/api")
 
@@ -54,12 +62,25 @@ app.get("/health", async (c) => {
   return c.json({ ok: db !== "error", db }, status)
 })
 
-const webhookMockDeps = createMockDeps()
+app.route("/auth", authRouter)
+app.route("/demo", demoRouter)
+app.route("/materials", materialsRouter)
+app.route("/catalog", catalogRouter)
+app.route("/public", publicOrdersRouter)
+app.route("/ledger", ledgerRouter)
+
 app.route(
   "/webhooks",
   createWebhooksRouter({
-    deps: webhookMockDeps,
-    resolveStoreIdBySlug: async (slug) =>
-      slug === "arumpuspa-demo" ? "store_demo_01" : null,
+    deps: createTursoAgentDeps(),
+    verifySellerJwt: tryVerifySellerJwt,
+    resolveStoreIdBySlug: async (slug) => {
+      const [row] = await getDb()
+        .select({ id: stores.id })
+        .from(stores)
+        .where(eq(stores.slug, slug))
+        .limit(1)
+      return row?.id ?? null
+    },
   })
 )

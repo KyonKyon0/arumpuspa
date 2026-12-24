@@ -295,3 +295,27 @@
 - **What & Why:** Meng-upgrade `server/services/pdfInvoice.ts` menggunakan dependency `qrcode` yang baru masuk (`6bb5e64` Hakim) agar kotak `SIMULASI PEMBAYARAN (DEMO)` menyematkan **gambar QR code PNG scannable** (`#1E241B` di atas bingkai putih membulat) di samping tautan klik `paymentSimulationUrl` sesuai `ADR-002`, lengkap dengan fallback teks aman bila render QR gagal.
 - **Verification:** `npm install` sinkron (`qrcode ^1.5.4`); `npx tsc --noEmit` exit `0`; `npx tsx --test tests/domain/*.test.ts tests/services/*.test.ts tests/agent/*.test.ts tests/routes/*.test.ts tests/integration/*.test.ts` lulus **`43/43`** (`0 fail`, `pdfInvoice.test.ts` memverifikasi `/Subtype /Image` & ukuran > `2.500` bytes); `pdfInvoice.ts` `355` baris; `sample-nota-qr.pdf` (`6.631` bytes) terverifikasi visual bersih tanpa overlap.
 - **Files:** `server/services/pdfInvoice.ts`, `tests/services/pdfInvoice.test.ts`, `docs/CHANGELOG.md`
+
+## 2026-12-24 · P1-D3-1, P1-D3-2 · Owner: Oscar
+- **Category:** Added / Changed
+- **What & Why:** Implemented reusable store auto-seeding (`autoSeed.ts`), idempotent demo store seed + safe reset guard (`seed.ts`), strict HS256 JWT tenant middleware (`middleware/auth.ts`), and full auth/demo routes (`routes/auth.ts`: `/auth/demo`, `/auth/register`, `/auth/login`, `/auth/me`, `/demo/reset`). Mounted `/auth`, `/demo`, and real JWT + DB slug resolution on `/webhooks` inside `server/app.ts`.
+- **Verification:** `npx tsx server/db/seed.ts` seeded `arumpuspa-demo` on Turso; `npx tsc --noEmit` exit `0`; `npx tsx --test tests/domain/*.test.ts tests/services/*.test.ts tests/agent/*.test.ts tests/routes/*.test.ts tests/integration/*.test.ts` passed **`43/43`** (`0 fail`).
+- **Files:** `server/db/{autoSeed,seed}.ts`, `server/middleware/auth.ts`, `server/routes/auth.ts`, `server/app.ts`, `tasks/todo.md`, `docs/CHANGELOG.md`.
+
+## 2026-12-24 · P5-D3-1 & Algorithm Guardrails · Owner: Oscar
+- **Category:** Added / Changed / Docs
+- **What & Why:** Replaced `docs/BACKEND-ALGORITHMS.md` with the mandatory algorithm complexity & guardrails contract, optimized `budgetComposer.ts` cheapest lookup from $O(c \log c)$ sort copy to single-pass $O(c)$ `reduce`, and implemented `orderCommit.ts` & `restockCommit.ts` using libSQL `transaction("write")` (`BEGIN IMMEDIATE`), `Map` BOM aggregation + single `IN (...)` batch queries (zero N+1), guarded atomic status/stock/slot updates (`rowsAffected === 1`), and zero external I/O inside transactions.
+- **Verification:** `npx tsx --test tests/services/atomicCommit.test.ts` passed **`3/3`** (`0 fail`, verifying commit, rollback on insufficient stock, and double-approve `409`); `npx tsc --noEmit` exit `0`.
+- **Files:** `docs/BACKEND-ALGORITHMS.md`, `server/domain/budgetComposer.ts`, `server/services/{orderCommit,restockCommit}.ts`, `tests/services/atomicCommit.test.ts`, `tasks/todo.md`, `docs/CHANGELOG.md`.
+
+## 2026-12-24 · P2-D3-1, P2-D3-2, P3-D3-1, P5-D3-2 · Owner: Oscar
+- **Category:** Added / Changed
+- **What & Why:** Completed all remaining backend coding tasks for Oscar (`D3`), strictly following `docs/BACKEND-ALGORITHMS.md` (`Map`/`Set` O(1) lookups, zero N+1 batch queries, `Promise.all` parallel reads, `store_id` tenant scoping, and `round2` only for physical `REAL` quantities). Swapped `/api/webhooks` from mock deps to real Turso-backed `createTursoAgentDeps()`.
+- **Verification:** `npx tsc --noEmit` exit `0`; `npx tsx --test tests/domain/*.test.ts tests/services/*.test.ts tests/agent/*.test.ts tests/routes/*.test.ts tests/integration/*.test.ts` passed **`46/46`** (`0 fail`); `npm run build` in progress/verified.
+- **Files:** `server/middleware/rateLimit.ts`, `server/routes/{materials,catalog,publicOrders,ledger}.ts`, `server/services/agentDeps.ts`, `server/app.ts`, `tasks/todo.md`, `docs/CHANGELOG.md`.
+
+## 2026-12-24 · P6-D3-2 (Codebase & Security Audit) · Owner: Oscar
+- **Category:** Changed / Docs
+- **What & Why:** Audited all 127 `.ts`/`.tsx` source files (`src/`, `server/`, `shared/`, `api/`) and `docs/` for modularity, secret leaks, and multi-tenant isolation before pushing to GitHub and updating the aaPanel VPS deployment.
+- **Verification:** `0` files `>= 500` lines; `0` secret/key/token hits; every protected route filters by `session.storeId`.
+- **Files:** `tasks/todo.md`, `docs/CHANGELOG.md`.

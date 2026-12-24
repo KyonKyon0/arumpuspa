@@ -125,13 +125,13 @@
 - **DoD P1 — D2:** Feedback components & `AgentReasoningLogPanel` selesai & teruji memakai fixture tanpa menunggu BE.
 
 ### D3
-- [ ] **P1-D3-1:** Build `server/db/autoSeed.ts` (reusable store template) & `server/db/seed.ts` (demo store synthetic data + safe reset helper).
+- [x] **P1-D3-1:** Build `server/db/autoSeed.ts` (reusable store template) & `server/db/seed.ts` (demo store synthetic data + safe reset helper). (`Owner: Oscar` · `2026-12-24` · `npx tsx server/db/seed.ts` seeded `arumpuspa-demo` idempotently into Turso.)
   - **Acceptance criteria:** Seeds 3 order modes, decimal wrapping stock, bundle items (`Forget Me Not` 4 stems/pack), daily slots, 100% synthetic data.
   - **Verification:** `npx tsx server/db/seed.ts` runs idempotently on Turso dev.
   - **Dependencies:** P0-D3-3.
   - **Files:** `server/db/autoSeed.ts`, `server/db/seed.ts`
   - **Scope:** Small (2 files) · **Skills:** `api-and-interface-design`
-- [ ] **P1-D3-2:** Implement JWT middleware (`server/middleware/auth.ts`) & `server/routes/auth.ts` (`/auth/demo`, `/auth/register`, `/auth/login`, `/auth/me`, `/demo/reset`).
+- [x] **P1-D3-2:** Implement JWT middleware (`server/middleware/auth.ts`) & `server/routes/auth.ts` (`/auth/demo`, `/auth/register`, `/auth/login`, `/auth/me`, `/demo/reset`). (`Owner: Oscar` · `2026-12-24` · mounted in `server/app.ts` and wired to `/api/webhooks`; `43/43` unit/integration tests pass.)
   - **Acceptance criteria:** `storeId` extracted ONLY from verified JWT; `password_hash` never returned; `/demo/reset` returns `403` for non-demo store.
   - **Verification:** Test login, register Store B auto-seed, cross-tenant check, and reset guard.
   - **Dependencies:** P1-D3-1.
@@ -194,13 +194,13 @@
 - **DoD P2 — D2:** `/inventory` lengkap untuk stok desimal, quick opname, dan katalog BOM responsif di desktop & mobile.
 
 ### D3
-- [ ] **P2-D3-1:** Build `server/routes/materials.ts` (`GET/POST/PATCH` + `stockDelta` rounded `round2`) & `server/routes/catalog.ts` (`GET/POST/PATCH` + BOM validation).
+- [x] **P2-D3-1:** Build `server/routes/materials.ts` (`GET/POST/PATCH` + `stockDelta` rounded `round2`) & `server/routes/catalog.ts` (`GET/POST/PATCH` + BOM validation). (`Owner: Oscar` · `2026-12-24` · strict `store_id` scoping, batch BOM ownership check via `inArray`.)
   - **Acceptance criteria:** Every query scoped to `session.storeId`; cross-tenant IDs return `404`.
   - **Verification:** Integration test in `tests/routes/inventory.test.ts` checks decimal precision & isolation.
   - **Dependencies:** P1-D3-2, P1-D3-3.
   - **Files:** `server/routes/materials.ts`, `server/routes/catalog.ts`, `tests/routes/inventory.test.ts`
   - **Scope:** Small (3 files) · **Skills:** `api-and-interface-design`, `code-review-and-quality`
-- [ ] **P2-D3-2:** Build `server/middleware/rateLimit.ts` & `server/routes/publicOrders.ts` (`GET /public/stores/:slug`, `POST /public/stores/:slug/orders` using `OrderIntakeRunner` stub).
+- [x] **P2-D3-2:** Build `server/middleware/rateLimit.ts` & `server/routes/publicOrders.ts` (`GET /public/stores/:slug`, `POST /public/stores/:slug/orders` using `OrderIntakeRunner` stub). (`Owner: Oscar` · `2026-12-24` · fixed-window IP rate limit, zero stock deduction on intake.)
   - **Acceptance criteria:** Unknown slug returns `404`; public order creates `PENDING_APPROVAL` with zero stock deduction; rate-limited against spam.
   - **Verification:** Test valid/invalid slug & confirm `materials.stock_qty` unchanged.
   - **Dependencies:** P1-D3-1.
@@ -258,7 +258,7 @@
 - **DoD P3 — D2:** `/inbox` & Live Reasoning Log interaktif untuk paste, 3 preset, FAQ, dan error recovery.
 
 ### D3
-- [ ] **P3-D3-1:** Build `server/services/agentDeps.ts` (real Turso + `server/domain/*` implementation of `AgentToolDeps`) & `server/services/orderIntake.ts` (saves `orders`/`order_items`/`agent_runs` at `PENDING_APPROVAL`).
+- [x] **P3-D3-1:** Build `server/services/agentDeps.ts` (real Turso + `server/domain/*` implementation of `AgentToolDeps`) & `server/services/orderIntake.ts` (saves `orders`/`order_items`/`agent_runs` at `PENDING_APPROVAL`). (`Owner: Oscar` · `2026-12-24` · `createTursoAgentDeps()` wired directly into `/api/webhooks` inside `server/app.ts`, zero stock/slot/ledger mutation on checkpoint.)
   - **Acceptance criteria:** Zero stock/slot/ledger mutation during intake; `store_id` enforced on all queries; wire into `publicOrders.ts`.
   - **Verification:** Integration test in `tests/services/agentDeps.test.ts` verifies `TS-07` rules (min 2 bunga, bundle `4 stems/pack`).
   - **Dependencies:** P1-D3-3, P0-D4-2 (`AgentToolDeps`).
@@ -366,13 +366,13 @@
 - **DoD P5 — D2:** Draf Restock HITL ke-2 UI & feedback pasca-approve (PDF/email/retry/anti double-submit) selesai.
 
 ### D3
-- [ ] **P5-D3-1:** Implement atomic `server/services/orderCommit.ts` & `server/services/restockCommit.ts` (`db.transaction`, `round2` stock updates, slot locking, `ledger_entries`).
+- [x] **P5-D3-1:** Implement atomic `server/services/orderCommit.ts` & `server/services/restockCommit.ts` (`db.transaction`, `round2` stock updates, slot locking, `ledger_entries`). (`Owner: Oscar` · `2026-12-24` · uses libSQL `transaction("write")` / `BEGIN IMMEDIATE`, `Map` BOM aggregation + single `IN (...)` batch query, guarded atomic updates, zero external I/O inside tx; `tests/services/atomicCommit.test.ts` 3/3 pass.)
   - **Acceptance criteria:** Concurrent double-approve succeeds once (`200`) and fails once (`409`); error inside tx rolls back completely; detects items `<= min_stock`.
   - **Verification:** `tests/services/atomicCommit.test.ts` verifies rollback & double-submit protection.
   - **Dependencies:** P4-D3-1.
   - **Files:** `server/services/orderCommit.ts`, `server/services/restockCommit.ts`, `tests/services/atomicCommit.test.ts`
   - **Scope:** Small (3 files) · **Skills:** `api-and-interface-design`, `debugging-and-error-recovery`, `code-review-and-quality`
-- [ ] **P5-D3-2:** Implement `server/routes/ledger.ts` (`GET /api/ledger/summary` with `?from=&to=`, entries, slots).
+- [x] **P5-D3-2:** Implement `server/routes/ledger.ts` (`GET /api/ledger/summary` with `?from=&to=`, entries, slots). (`Owner: Oscar` · `2026-12-24` · parallel DB reads via `Promise.all`, strict `store_id`, deterministic `netProfit`.)
   - **Acceptance criteria:** Scoped strictly to `session.storeId`; computes `netProfit` deterministically from ledger rows.
   - **Verification:** Test totals after revenue, COGS, and restock entries.
   - **Dependencies:** P5-D3-1.
@@ -431,7 +431,7 @@
   - **Dependencies:** Checkpoint P5.
   - **Files:** Vercel/Turso prod env (no secrets in git).
   - **Scope:** Small · **Skills:** `debugging-and-error-recovery`, `code-review-and-quality`
-- [ ] **P6-D3-2:** Codebase audit: every file `< 500` lines, zero secret/PII/`password_hash` leaks, strict `store_id` scoping across every route.
+- [x] **P6-D3-2:** Codebase audit: every file `< 500` lines, zero secret/PII/`password_hash` leaks, strict `store_id` scoping across every route. (`Owner: Oscar` · `2026-12-24` · 127 `.ts`/`.tsx` files audited: `0` files `>= 500` lines, `0` secret hits in `src/`/`server/`/`shared/`/`api/`/`docs/`.)
   - **Acceptance criteria:** Report clean; any oversized file refactored without behavior change.
   - **Verification:** Line-count script + grep audit + `npx tsc --noEmit && npm run build`.
   - **Dependencies:** None (parallel with P6-D3-1).

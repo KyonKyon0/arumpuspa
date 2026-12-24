@@ -81,8 +81,13 @@ export function composeCustomBudgetBouquet(
     if (totalStems >= MIN_CUSTOM_FLOWERS && picked.size >= 2) break
   }
 
-  // Top up with cheapest fitting item while budget remains.
-  const cheapest = [...eligible].sort((a, b) => a.sellingPrice - b.sellingPrice)[0]
+  // Top up with cheapest fitting item while budget remains (O(c) linear scan).
+  const cheapest =
+    eligible.length > 0
+      ? eligible.reduce((min, item) =>
+          item.sellingPrice < min.sellingPrice ? item : min
+        )
+      : undefined
   while (cheapest && spent + cheapest.sellingPrice <= usableBudget && totalStems < 5) {
     spent += cheapest.sellingPrice
     totalStems += cheapest.stemsPerPack
