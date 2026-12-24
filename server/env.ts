@@ -10,10 +10,10 @@ const EnvSchema = z.object({
   TURSO_AUTH_TOKEN: z.string().optional(),
 
   GROQ_API_KEY: z.string().optional(),
-  GROQ_MODEL_TRIAGE: z.string().default("llama-3.1-8b-instant"),
-  GROQ_MODEL_ORCHESTRATOR: z.string().default("llama-3.3-70b-versatile"),
-  GROQ_MODEL_FALLBACK: z.string().default("openai/gpt-oss-120b"),
-  GROQ_MODEL_COMPOSER: z.string().default("llama-3.1-8b-instant"),
+  GROQ_MODEL_TRIAGE: z.string().default("openai/gpt-oss-20b"),
+  GROQ_MODEL_ORCHESTRATOR: z.string().default("openai/gpt-oss-120b"),
+  GROQ_MODEL_FALLBACK: z.string().default("qwen/qwen3.8-27b"),
+  GROQ_MODEL_COMPOSER: z.string().default("openai/gpt-oss-20b"),
 
   IMAGEKIT_PRIVATE_KEY: z.string().optional(),
   IMAGEKIT_URL_ENDPOINT: z.string().url().optional(),

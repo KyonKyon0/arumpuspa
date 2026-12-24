@@ -1,7 +1,7 @@
 import crypto from "node:crypto"
 import { and, desc, eq, inArray } from "drizzle-orm"
-import type { BouquetSize } from "../../shared/constants"
 import type { EmailStatus, OrderStatus } from "../../shared/schemas"
+import { createGroqAgentClient } from "../agent/groqClient"
 import { getDb } from "../db/client"
 import {
   agentRuns,
@@ -11,7 +11,6 @@ import {
   orders,
   productionSlots,
   restockDrafts,
-  stores,
 } from "../db/schema"
 import { round2 } from "../domain/inventoryWaste"
 import type {
@@ -19,12 +18,12 @@ import type {
   OrderRecord,
   OrdersStorePort,
 } from "../routes/orders"
+import { inferBouquetSize, loadInvoiceContext } from "./invoiceContext"
 import {
   CommitConflictError,
   CommitNotFoundError,
   commitOrderApproval,
 } from "./orderCommit"
-import type { InvoicePdfInput } from "./pdfInvoice"
 import { tryBuildPaymentSimulationUrl } from "./paymentToken"
 import { runPostApprovalFulfillment } from "./postApproval"
 
@@ -71,14 +70,6 @@ function toOrderRecord(row: typeof orders.$inferSelect): OrderRecord {
   }
 }
 
-function inferBouquetSize(raw: unknown): BouquetSize {
-  if (raw && typeof raw === "object") {
-    const size = (raw as { bouquetSize?: unknown }).bouquetSize
-    if (size === "MINI" || size === "MEDIUM" || size === "LARGE") return size
-  }
-  return "MEDIUM"
-}
-
 function mapAgentRun(row: typeof agentRuns.$inferSelect | undefined): Record<string, unknown> | null {
   if (!row) return null
   return {
@@ -101,86 +92,6 @@ function mapAgentRun(row: typeof agentRuns.$inferSelect | undefined): Record<str
     warnings: row.warningsJson ?? [],
     reviewedAt: row.reviewedAt,
     createdAt: row.createdAt,
-  }
-}
-
-/**
- * Shared batch loader for Nota PDF input (store + order + items + catalog names)
- * reused by both post-approval fulfillment and on-demand PDF/resend routes.
- */
-async function loadInvoiceContext(
-  storeId: string,
-  orderId: string,
-  emailOverride?: string | null
-): Promise<{
-  storeRow: typeof stores.$inferSelect
-  orderRow: typeof orders.$inferSelect
-  invoiceInput: InvoicePdfInput
-} | null> {
-  const db = getDb()
-  const [[storeRow], [orderRow], itemRows] = await Promise.all([
-    db.select().from(stores).where(eq(stores.id, storeId)).limit(1),
-    db
-      .select()
-      .from(orders)
-      .where(and(eq(orders.id, orderId), eq(orders.storeId, storeId)))
-      .limit(1),
-    db.select().from(orderItems).where(eq(orderItems.orderId, orderId)),
-  ])
-  if (!storeRow || !orderRow) return null
-
-  const catIds = Array.from(
-    new Set(
-      itemRows
-        .map((i) => i.catalogItemId)
-        .filter((id): id is string => Boolean(id))
-    )
-  )
-  const catNameMap = new Map<string, string>()
-  if (catIds.length > 0) {
-    const catRows = await db
-      .select({ id: catalogItems.id, name: catalogItems.name })
-      .from(catalogItems)
-      .where(
-        and(eq(catalogItems.storeId, storeId), inArray(catalogItems.id, catIds))
-      )
-    for (const c of catRows) catNameMap.set(c.id, c.name)
-  }
-
-  return {
-    storeRow,
-    orderRow,
-    invoiceInput: {
-      storeName: storeRow.name,
-      storeSlug: storeRow.slug,
-      orderCode: orderRow.orderCode,
-      issuedAt: orderRow.updatedAt,
-      pickupDatetime: orderRow.pickupDatetime,
-      customerName: orderRow.customerName,
-      customerEmail: emailOverride?.trim() || orderRow.customerEmail,
-      customerContact: orderRow.customerContact,
-      wrappingColor: orderRow.wrappingColor,
-      cardText: orderRow.cardText,
-      items: itemRows.map((i) => ({
-        name:
-          (i.catalogItemId ? catNameMap.get(i.catalogItemId) : undefined) ??
-          i.customItemName ??
-          "Item Custom",
-        qty: i.qtyPacks,
-        unitLabel: "pack",
-        unitPrice: i.unitPrice,
-        subtotal: i.unitPrice * i.qtyPacks,
-        isNonCatalog: i.isNonCatalog === 1,
-      })),
-      serviceFee: orderRow.serviceFee,
-      totalPrice: orderRow.totalPrice,
-      paymentStatus: orderRow.paymentStatus as InvoicePdfInput["paymentStatus"],
-      paymentSimulationUrl: tryBuildPaymentSimulationUrl({
-        orderCode: orderRow.orderCode,
-        orderId: orderRow.id,
-        storeId: orderRow.storeId,
-      }),
-    },
   }
 }
 
@@ -366,13 +277,18 @@ export function createTursoOrdersStore(): OrdersStorePort {
         }
         const { storeRow, orderRow, invoiceInput } = ctx
 
-        const fulfillment = await runPostApprovalFulfillment({
-          storeSlug: storeRow.slug,
-          orderCode: orderRow.orderCode,
-          invoice: invoiceInput,
-          customerEmail: invoiceInput.customerEmail,
-          lowStockItems: committed.lowStockItems,
-        })
+        const fulfillment = await runPostApprovalFulfillment(
+          {
+            storeSlug: storeRow.slug,
+            orderCode: orderRow.orderCode,
+            invoice: invoiceInput,
+            customerEmail: invoiceInput.customerEmail,
+            lowStockItems: committed.lowStockItems,
+          },
+          committed.lowStockItems.length > 0
+            ? { groqClient: createGroqAgentClient() }
+            : undefined
+        )
 
         const now = new Date().toISOString()
         await db

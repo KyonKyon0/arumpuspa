@@ -1,3 +1,4 @@
+import QRCode from "qrcode"
 import { Resend } from "resend"
 import { getEnv } from "../env"
 
@@ -19,6 +20,13 @@ export interface SendInvoiceEmailResult {
   error?: string
 }
 
+export interface ResendEmailAttachment {
+  filename: string
+  content: Buffer
+  contentType?: string
+  inlineContentId?: string
+}
+
 export interface ResendEmailSender {
   emails: {
     send(payload: {
@@ -26,7 +34,7 @@ export interface ResendEmailSender {
       to: string[]
       subject: string
       html: string
-      attachments?: Array<{ filename: string; content: Buffer }>
+      attachments?: ResendEmailAttachment[]
     }): Promise<{ data: { id?: string } | null; error: { message?: string } | null }>
   }
 }
@@ -44,9 +52,26 @@ function formatRupiah(amount: number): string {
   return `Rp${Math.round(amount).toLocaleString("id-ID")}`
 }
 
+const QR_INLINE_CID = "payment-qr"
+
+async function buildPaymentQrBuffer(url: string): Promise<Buffer | null> {
+  try {
+    return await QRCode.toBuffer(url, {
+      type: "png",
+      width: 180,
+      margin: 1,
+      errorCorrectionLevel: "M",
+      color: { dark: "#1E241B", light: "#FFFFFF" },
+    })
+  } catch {
+    return null
+  }
+}
+
 /**
  * Sends the order invoice PDF via Resend with isolated error handling.
- * Never throws uncaught errors and never logs RESEND_API_KEY.
+ * Embeds an inline CID QR code (`cid:payment-qr`) for ADR-002 simulated payment
+ * when `paymentSimulationUrl` is supplied. Never logs RESEND_API_KEY.
  */
 export async function sendInvoiceEmail(
   input: SendInvoiceEmailInput,
@@ -74,9 +99,37 @@ export async function sendInvoiceEmail(
   const pdfLinkSection = input.invoicePdfUrl
     ? `<p style="margin:12px 0 0;"><a href="${escapeHtml(input.invoicePdfUrl)}" style="color:#4A5A35;font-weight:600;">Unduh Nota PDF Online</a></p>`
     : ""
-  const paymentSection = input.paymentSimulationUrl
-    ? `<p style="margin:12px 0 0;"><a href="${escapeHtml(input.paymentSimulationUrl)}" style="color:#4A5A35;font-weight:600;">Buka Simulasi Pembayaran QR (Demo)</a></p>`
+
+  const paymentUrl = input.paymentSimulationUrl?.trim()
+  const qrBuffer = paymentUrl ? await buildPaymentQrBuffer(paymentUrl) : null
+  const qrImageHtml = qrBuffer
+    ? `<div style="margin:12px 0;"><img src="cid:${QR_INLINE_CID}" alt="QR Simulasi Pembayaran ${safeCode}" width="160" height="160" style="display:block;border:1px solid #E2E5DC;border-radius:8px;background:#FFFFFF;padding:4px;" /></div>`
     : ""
+  const paymentSection = paymentUrl
+    ? `
+      <div style="margin:16px 0 0;padding:14px;background:#EDF2E4;border:1px solid #CFD9C2;border-radius:10px;">
+        <p style="margin:0 0 4px;font-size:12px;font-weight:700;color:#4A5A35;">SIMULASI PEMBAYARAN (DEMO)</p>
+        <p style="margin:0;font-size:13px;color:#4E5649;">Pindai QR di bawah atau klik tautan untuk mengonfirmasi pembayaran simulasi.</p>
+        ${qrImageHtml}
+        <p style="margin:8px 0 0;"><a href="${escapeHtml(paymentUrl)}" style="color:#1E241B;font-weight:700;text-decoration:underline;">Buka Simulasi Pembayaran QR (Demo)</a></p>
+      </div>
+    `.trim()
+    : ""
+
+  const attachments: ResendEmailAttachment[] = [
+    {
+      filename: `Nota-${input.orderCode}.pdf`,
+      content: input.invoicePdfBuffer,
+    },
+  ]
+  if (qrBuffer) {
+    attachments.push({
+      filename: `QR-${input.orderCode}.png`,
+      content: qrBuffer,
+      contentType: "image/png",
+      inlineContentId: QR_INLINE_CID,
+    })
+  }
 
   const html = `
     <div style="font-family:Arial,sans-serif;color:#1E241B;background:#FAF9F5;padding:24px;">
@@ -100,12 +153,7 @@ export async function sendInvoiceEmail(
       to: [recipient],
       subject: `Nota Pesanan ${input.orderCode} — ${input.storeName}`,
       html,
-      attachments: [
-        {
-          filename: `Nota-${input.orderCode}.pdf`,
-          content: input.invoicePdfBuffer,
-        },
-      ],
+      attachments,
     })
 
     if (error) {

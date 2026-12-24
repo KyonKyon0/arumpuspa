@@ -76,10 +76,12 @@ flowchart LR
 
 | Tahap | Env Variable | Rekomendasi Model Groq | Fungsi |
 |---|---|---|---|
-| **Tahap 1 — Fast Triage** | `GROQ_MODEL_TRIAGE` | `llama-3.1-8b-instant` | Klasifikasi cepat `ORDER_REQUEST` vs `FAQ_GREETING` (JSON mode). |
-| **Tahap 2 — Reasoning & Tool Calling** | `GROQ_MODEL_ORCHESTRATOR` | `llama-3.3-70b-versatile` | Ekstraksi detail + *adaptive tool calling loop* (dukung *parallel tool use*). |
-| **Cadangan Tahap 2 (*Fallback*)** | `GROQ_MODEL_FALLBACK` | `openai/gpt-oss-120b` | Dipanggil otomatis jika model utama gagal/429 (*set `parallel_tool_calls: false`*). |
-| **Tahap 3 — Reply & Restock Composer** | `GROQ_MODEL_COMPOSER` | `llama-3.1-8b-instant` | Menyusun draf balasan DM/WA ramah & ringkasan draf belanja *restock*. |
+| **Tahap 1 — Fast Triage** | `GROQ_MODEL_TRIAGE` | `openai/gpt-oss-20b` | Klasifikasi cepat `ORDER_REQUEST` vs `FAQ_GREETING` (JSON mode). |
+| **Tahap 2 — Reasoning & Tool Calling** | `GROQ_MODEL_ORCHESTRATOR` | `openai/gpt-oss-120b` | Ekstraksi detail + *adaptive tool calling loop* (dukung *parallel tool use*). |
+| **Cadangan Tahap 2 (*Fallback*)** | `GROQ_MODEL_FALLBACK` | `qwen/qwen3.8-27b` | Dipanggil otomatis jika model utama gagal/429 (*set `parallel_tool_calls: false`*). |
+| **Tahap 3 — Reply & Restock Composer** | `GROQ_MODEL_COMPOSER` | `openai/gpt-oss-20b` | Menyusun draf balasan DM/WA ramah & ringkasan draf belanja *restock*. |
+
+> *Catatan sinkronisasi 2026-12-24:* Model `llama-3.1-8b-instant` & `llama-3.3-70b-versatile` tidak tersedia pada akun Groq proyek sehingga default `server/env.ts` & `.env.example` diselaraskan ke model aktif terverifikasi di atas.
 
 ---
 

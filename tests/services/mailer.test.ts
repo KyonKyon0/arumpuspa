@@ -42,4 +42,39 @@ describe("mailer service (Resend isolated error handling)", () => {
     assert.equal(res.status, "FAILED")
     assert.equal(res.error, "Domain unverified")
   })
+
+  it("embeds an inline CID QR PNG attachment when paymentSimulationUrl is provided", async () => {
+    let capturedHtml = ""
+    let capturedAttachments: Array<{
+      filename: string
+      content: Buffer
+      contentType?: string
+      inlineContentId?: string
+    }> = []
+
+    const res = await sendInvoiceEmail(
+      {
+        ...baseInput,
+        to: "rani@example.com",
+        paymentSimulationUrl: "https://arumpuspa.simgun.my.id/bayar/ARP-20261223-01?token=abc",
+      },
+      {
+        emails: {
+          send: async (payload) => {
+            capturedHtml = payload.html
+            capturedAttachments = payload.attachments ?? []
+            return { data: { id: "msg_qr" }, error: null }
+          },
+        },
+      }
+    )
+
+    assert.equal(res.status, "SENT")
+    assert.match(capturedHtml, /src="cid:payment-qr"/)
+    assert.match(capturedHtml, /SIMULASI PEMBAYARAN \(DEMO\)/)
+    const qrAtt = capturedAttachments.find((a) => a.inlineContentId === "payment-qr")
+    assert.ok(qrAtt, "expected inline QR attachment")
+    assert.equal(qrAtt.contentType, "image/png")
+    assert.ok(qrAtt.content.byteLength > 100)
+  })
 })
