@@ -164,7 +164,7 @@ export function LedgerPage() {
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.24, ease: [0.23, 1, 0.32, 1] }}
-      maxW="1280px"
+      w="full"
     >
       <Stack gap={5}>
         {/* Mobile-only title (desktop uses DashboardTopbar) + Filter & Refresh bar */}
@@ -306,7 +306,6 @@ export function LedgerPage() {
 
         <SimpleGrid columns={{ base: 1, xl: 12 }} gap={5} alignItems="start">
           <Stack gridColumn={{ xl: "span 8" }} gap={4} minW={0}>
-            {/* Proportional Revenue Composition bar (inspired by Finance Unit Economics) */}
             {!ledgerQuery.isLoading && revenue > 0 && (
               <Box className="glass-dash-pane" borderRadius="22px" p={{ base: 4, md: 5 }}>
                 <Stack gap={3}>
