@@ -454,3 +454,9 @@
   - **Smart Admin Polling (`src/api/hooks/{approvals,inbox}.ts`, `src/api/types.ts`):** Menambahkan `refetchInterval` `3 dtk` **hanya saat** ada pesanan berstatus `ANALYZING` sehingga penjual melihat kartu pesanan berubah otomatis ke `PENDING_APPROVAL` lengkap dengan jejak agen, harga, HPP, dan draf balasan (nol polling saat idle).
 - **Verification:** `npx tsc --noEmit` exit `0`; **`56/56` tests pass** (`18` suites, termasuk `tests/routes/publicOrdersAsync.test.ts` `2/2`); `npm run build` exit `0` (`5.89s`). Seluruh file `< 500` baris (`publicOrders.ts`: 263, `agentDeps.ts`: 377, `contracts.ts`: 176, `runner.ts`: 123).
 - **Files:** `server/routes/publicOrders.ts`, `server/agent/{contracts,runner}.ts`, `server/services/agentDeps.ts`, `src/api/types.ts`, `src/api/hooks/{approvals,inbox}.ts`, `tests/routes/publicOrdersAsync.test.ts`, `docs/CHANGELOG.md`
+
+## 2026-12-26 · FIX-PDF-STREAM (Stream Nota PDF Directly From Server) · Owner: Oscar
+- **Category:** Fixed
+- **What & Why:** Menambahkan `?stream=1` pada `downloadOrderInvoicePdf` di `src/api/hooks/ledger.ts` agar unduhan Nota PDF selalu di-stream langsung dari endpoint backend `GET /api/orders/:id/invoice.pdf?stream=1` dengan header `Authorization: Bearer ...`, menghindari error CORS / `302` redirect ke CDN ImageKit.
+- **Verification:** `npx tsc --noEmit` & `npm run build` (dijalankan setelah edit). Catatan: untuk menghilangkan pesan `MOCK_PDF_UNAVAILABLE` di server produksi, pastikan `VITE_USE_MOCKS=false` pada environment build server.
+- **Files:** `src/api/hooks/ledger.ts`, `docs/CHANGELOG.md`

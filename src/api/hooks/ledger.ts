@@ -62,6 +62,7 @@ export function useResendOrderEmail() {
 
 /**
  * Download an order's Nota PDF via same-origin Bearer auth without leaking JWTs in query strings.
+ * Uses `?stream=1` so the server streams PDF bytes directly without cross-origin CDN redirect/CORS issues.
  * Throws a friendly ApiClientError in mock mode or when the PDF stream fails.
  */
 export async function downloadOrderInvoicePdf(
@@ -83,10 +84,13 @@ export async function downloadOrderInvoicePdf(
     headers.Authorization = `Bearer ${token}`
   }
 
-  const response = await fetch(`${base}/orders/${encodeURIComponent(orderId)}/invoice.pdf`, {
-    method: "GET",
-    headers,
-  })
+  const response = await fetch(
+    `${base}/orders/${encodeURIComponent(orderId)}/invoice.pdf?stream=1`,
+    {
+      method: "GET",
+      headers,
+    }
+  )
   if (!response.ok) {
     throw new ApiClientError(
       `PDF_${response.status}`,
